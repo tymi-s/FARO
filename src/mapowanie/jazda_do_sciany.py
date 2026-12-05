@@ -11,9 +11,8 @@ Przebieg:
   4. Stoi jeszcze 1 s (koncowe skany), zapisuje dane i rysuje mape.
 Ctrl+C w kazdej chwili zatrzymuje silniki; zebrane do tej pory dane i tak zostana zapisane.
 
-Ograniczenie: lidar A1M8 nie mierzy blizej niz ok. 0,15 m od srodka glowicy (karta katalogowa).
-Przy celu 10 cm od przodu robota ostatnie centymetry robot pokonuje z przewidywania, a koncowej
-odleglosci lidar juz nie zmierzy (mapa szacuje ja ze sciany za robotem).
+Lidar A1M8 nie mierzy blizej niz ok. 0,15 m od srodka glowicy (karta katalogowa), dlatego cel ma zapas:
+20 cm od przodu robota to ok. 24 cm od srodka lidaru, wiec lidar widzi sciane do konca jazdy.
 
 Uruchomienie (z folderu src):  uv run python mapowanie/jazda_do_sciany.py
 """
@@ -32,7 +31,7 @@ from rplidar import RPLidar, RPLidarException
 from smbus2 import SMBus
 
 # ============================ USTAWIENIA ============================
-CEL_OD_SCIANY = 0.10        # [m] docelowa odleglosc przodu robota od sciany
+CEL_OD_SCIANY = 0.20        # [m] docelowa odleglosc przodu robota od sciany (z zapasem na martwa strefe lidaru)
 PRZOD_OD_LIDARU = 0.04      # [m] od srodka glowicy lidaru do najbardziej wysunietego punktu przodu robota - ZMIERZ!
 ZAPAS_HAMOWANIA = 0.02      # [m] silniki wylaczane o tyle wczesniej (droga hamowania); popraw po przejezdzie
 MOC_JAZDY = 0.5             # moc (0-1) z daleka od sciany

@@ -52,6 +52,31 @@ uv run python tests/hardware_tests/test_przod_2s.py
 
 Konfiguracja Raspberry Pi i połączenie przez SSH: [SETUP.md](SETUP.md).
 
+## Orientacja robota
+
+Przód robota to strona lidaru, tył to strona powerbanku. Kąt 0° lidaru wskazuje do tyłu robota,
+więc przód to 180° w układzie lidaru (`KAT_PRZODU = 180`). Głowica lidaru obraca się zgodnie
+z ruchem wskazówek zegara (karta katalogowa RPLIDAR A1).
+
+## Mapowanie (pierwsza wersja)
+
+| Skrypt | Działanie |
+|--------|-----------|
+| `mapowanie/jazda_do_sciany.py` | Robot jedzie prosto i zatrzymuje się ok. 10 cm przed ścianą. Zapisuje wszystkie punkty lidaru, kurs z żyroskopu i sterowanie do `dane/przejazd_RRRRMMDD_GGMMSS/` i rysuje mapę `mapa.png` |
+| `mapowanie/mapa_przejazdu.py` | Rysuje mapę z zapisanego przejazdu (na Pi albo na laptopie) |
+
+```bash
+cd ~/FARO/src
+uv run python mapowanie/jazda_do_sciany.py
+```
+
+Kopia przejazdu na laptopa (PowerShell):
+```
+scp -r tymon@faro.local:~/FARO/src/dane/przejazd_RRRRMMDD_GGMMSS C:\Users\Tymon\Desktop\FARO\src\dane\
+```
+Folder `dane/` nie trafia do repozytorium. Położenie robota na mapie jest liczone w uproszczony sposób
+(odległość do ścian przed i za robotem + kurs z żyroskopu), więc działa tylko przy jeździe prosto na ścianę.
+
 ## Stan projektu
 
 Zrobione: montaż i uruchomienie napędu na czterech kołach, sterowanie w przód, tył, w bok i obrót

@@ -33,3 +33,6 @@ Thumbs.db
 token.txt   
 .cursor/
 praca/
+
+# logi z testow sprzetowych
+*_log.csv

@@ -43,6 +43,7 @@ z wolnym miejscem wokół kół albo na podstawce, a zasilanie silników musi by
 | `test_kola_po_kolei.py` | Każde koło po kolei do przodu przez 2 s |
 | `test_imu.py` | Odczyt przyspieszenia i żyroskopu z LSM6DSOX oraz kąta obrotu (robot stoi, nie jedzie) |
 | `test_lidar.py` | Odczyt kilku skanów z lidaru RPLIDAR A1M8, statystyki pomiarów i kontrola napięcia zasilania (robot stoi) |
+| `test_wspolpraca.py` | Jazda do przodu z jednoczesnym użyciem lidaru (zatrzymanie przed przeszkodą) i żyroskopu (zmiana kursu) |
 
 ```bash
 cd ~/FARO/src

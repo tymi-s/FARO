@@ -53,6 +53,22 @@ vcgencmd get_throttled
 Bity: 0 = niskie napięcie teraz, 2 = throttling teraz, 16 = niskie napięcie od startu,
 18 = throttling od startu. Wartość zeruje się dopiero po restarcie Pi.
 
+## Temperatura Raspberry Pi
+
+```bash
+vcgencmd measure_temp
+```
+Wynik wygląda np. tak: `temp=48.3'C`. To samo w milistopniach (48300 = 48,3°C):
+```bash
+cat /sys/class/thermal/thermal_zone0/temp
+```
+Podgląd na żywo co sekundę (przerwanie: Ctrl+C):
+```bash
+watch -n 1 vcgencmd measure_temp
+```
+Gdy temperatura jest zbyt wysoka, Pi zmniejsza taktowanie, co widać też w `vcgencmd get_throttled`
+(wartość inna niż `0x0`). Temperaturę warto sprawdzać po dłuższej pracy lidaru i SLAM-u w zamkniętej obudowie.
+
 Przydatne też: `pinout` (opis pinów GPIO), `hostname -I` (adres IP).
 
 ## Bezpieczne wyłączenie Raspberry Pi
@@ -76,10 +92,12 @@ Restart: `sudo reboot`.
 Zależności są w `src/pyproject.toml`. Biblioteki tylko dla Pi (gpiozero, lgpio, smbus2) są w grupie `robot`,
 więc na laptopie wystarczy zwykłe `uv sync`.
 
-Instalacja uv na Pi (jednorazowo) i środowiska:
+Instalacja uv na Pi (jednorazowo) i środowiska. Biblioteka `lgpio` nie ma gotowej wersji dla Pythona 3.13
+na Pi, więc jest budowana ze źródeł i wymaga pakietów systemowych:
 ```bash
+sudo apt install -y swig liblgpio-dev python3-dev build-essential
 curl -LsSf https://astral.sh/uv/install.sh | sh
-# otwórz terminal od nowa, potem:
+source $HOME/.local/bin/env   # albo otwórz terminal od nowa
 cd ~/FARO/src
 uv sync --group robot --python /usr/bin/python3
 ```

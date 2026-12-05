@@ -62,7 +62,7 @@ z ruchem wskazówek zegara (karta katalogowa RPLIDAR A1).
 
 | Skrypt | Działanie |
 |--------|-----------|
-| `mapowanie/jazda_do_sciany.py` | Robot jedzie prosto i zatrzymuje się ok. 10 cm przed ścianą. Zapisuje wszystkie punkty lidaru, kurs z żyroskopu i sterowanie do `dane/przejazd_RRRRMMDD_GGMMSS/` i rysuje mapę `mapa.png` |
+| `mapowanie/jazda_do_sciany.py` | Robot jedzie prosto i zatrzymuje się ok. 20 cm przed ścianą (liczone od przodu robota). Zapisuje wszystkie punkty lidaru, kurs z żyroskopu i sterowanie do `dane/przejazd_RRRRMMDD_GGMMSS/` i rysuje mapę `mapa.png` |
 | `mapowanie/mapa_przejazdu.py` | Rysuje mapę z zapisanego przejazdu (na Pi albo na laptopie) |
 
 ```bash

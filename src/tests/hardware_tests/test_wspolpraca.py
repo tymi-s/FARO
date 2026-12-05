@@ -36,6 +36,9 @@ rl = Motor(forward=20, backward=16, enable=23, pwm=True)  # tylne lewe
 rr = Motor(forward=8,  backward=7,  enable=12, pwm=True)  # tylne prawe
 KOLA = (fl, fr, rl, rr)
 
+# korekta mocy kol (fl, fr, rl, rr): lewe wolniejsze od prawych => robot skreca w lewo => lewe +, prawe -
+KOR = (1.03, 0.97, 1.03, 0.97)
+
 # ---- IMU LSM6DSOX ----
 BUS, ADRES = 1, 0x6A
 MDPS_NA_LSB = 8.75         # zyroskop +-250 dps
@@ -143,8 +146,8 @@ def main():
             yaw = 0.0
             t0 = t_prev = monotonic()
             try:
-                for k in KOLA:
-                    k.value = MOC
+                for k, kor in zip(KOLA, KOR):
+                    k.value = min(1.0, MOC * kor)
                 while True:
                     t = monotonic()
                     yaw += (gyro_z(bus) - bias) * (t - t_prev)

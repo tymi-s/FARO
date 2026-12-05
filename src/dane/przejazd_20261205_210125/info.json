@@ -1,0 +1,40 @@
+{
+  "data": "2026-12-05T21:01:05",
+  "ustawienia": {
+    "CEL_OD_SCIANY": 0.2,
+    "PRZOD_OD_LIDARU": 0.04,
+    "ZAPAS_HAMOWANIA": 0.02,
+    "MOC_JAZDY": 0.5,
+    "MOC_DOJAZDU": 0.4,
+    "STREFA_ZWALNIANIA": 0.5,
+    "POLOWA_KORYTARZA": 0.14,
+    "KOR": [
+      1.05,
+      0.95,
+      1.05,
+      0.95
+    ],
+    "TRZYMAJ_KURS": true,
+    "KP_KURSU": 0.01,
+    "KAT_PRZODU": 180.0,
+    "LIDAR_ZGODNIE_Z_ZEGAREM": true,
+    "ZASIEG_MIN": 0.15,
+    "DLUGOSC_ROBOTA": 0.2,
+    "SZEROKOSC_ROBOTA": 0.22
+  },
+  "wyniki": {
+    "powod": "cel osiagniety",
+    "throttled_przed": "throttled=0x0",
+    "bias_gz_dps": -1.0564,
+    "t_start_jazdy_s": 2.007,
+    "czas_jazdy_s": 12.52,
+    "t_stop_s": 14.528,
+    "kurs_przy_stopie_deg": 1.19,
+    "maks_odchylenie_kursu_deg": 1.32,
+    "ostatni_odczyt_przodu_m": 0.261,
+    "przewidywana_przy_stopie_m": 0.258,
+    "predkosc_przy_stopie_mps": 0.259,
+    "kurs_koncowy_deg": 1.41,
+    "throttled_po": "throttled=0x0"
+  }
+}

@@ -37,7 +37,7 @@ rr = Motor(forward=8,  backward=7,  enable=12, pwm=True)  # tylne prawe
 KOLA = (fl, fr, rl, rr)
 
 # korekta mocy kol (fl, fr, rl, rr): lewe wolniejsze od prawych => robot skreca w lewo => lewe +, prawe -
-KOR = (1.03, 0.97, 1.03, 0.97)
+KOR = (1.06, 0.94, 1.06, 0.94)
 
 # ---- IMU LSM6DSOX ----
 BUS, ADRES = 1, 0x6A

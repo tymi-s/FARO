@@ -1,0 +1,16 @@
+{
+  "droga_m": 3.718,
+  "czas_jazdy_s": 12.34,
+  "predkosc_srednia_mps": 0.301,
+  "przod_robota_od_przeszkody_na_koncu_m": 0.193,
+  "kurs_koncowy_deg": 2.26,
+  "poprawka_kursu_zyroskopu_deg": 1.5,
+  "przeszkoda_przed_na_starcie_m": 4.84,
+  "przeszkoda_za_na_starcie_m": 0.878,
+  "lewo_na_starcie_m": 0.403,
+  "prawo_na_starcie_m": 1.26,
+  "kontrola_drogi_z_przeszkody_przed_m": 4.608,
+  "zgodnosc_skanow_mediana": 0.987,
+  "liczba_punktow": 25887,
+  "liczba_obrotow_lidaru": 113
+}

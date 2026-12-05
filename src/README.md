@@ -62,13 +62,17 @@ z ruchem wskazówek zegara (karta katalogowa RPLIDAR A1).
 
 | Skrypt | Działanie |
 |--------|-----------|
-| `mapowanie/jazda_do_sciany.py` | Robot jedzie prosto i zatrzymuje się ok. 20 cm przed ścianą (liczone od przodu robota). Zapisuje wszystkie punkty lidaru, kurs z żyroskopu i sterowanie do `dane/przejazd_RRRRMMDD_GGMMSS/` i rysuje mapę `mapa.png` |
+| `mapowanie/jazda_do_sciany.py` | Robot jedzie prosto i zatrzymuje się ok. 20 cm przed ścianą (liczone od przodu robota). Nie rusza, gdy tuż przed nim coś stoi, i staje, gdy coś nagle wejdzie mu w drogę. Zapisuje wszystkie punkty lidaru, kurs z żyroskopu i sterowanie do `dane/przejazd_RRRRMMDD_GGMMSS/` i rysuje mapy `mapa.png` i `mapa_czysta.png` |
 | `mapowanie/mapa_przejazdu.py` | Rysuje mapę z zapisanego przejazdu (na Pi albo na laptopie) |
+| `mapowanie/czysta_mapa.py` | Czysta mapa z przejazdu: ściany jako odcinki z długościami, kąty w narożnikach, nóżki mebli (`mapa_czysta.png`, `mapa_czysta.json`). Skrypt jazdy rysuje ją sam po przejeździe |
 
 ```bash
 cd ~/FARO/src
 uv run python mapowanie/jazda_do_sciany.py
 ```
+
+Pomiar taśmą dla przejazdu `przejazd_20261205_210554`: ściana 1,84 m (mapa 1,84 m), ściana 1,87 m (mapa 1,88 m),
+kąt między nimi z mapy 89,4°.
 
 Kopia przejazdu na laptopa (PowerShell):
 ```

@@ -254,7 +254,11 @@ def _zaokr(w, n=3):
     return None if w is None else round(w, n)
 
 
-def zbuduj_mape(folder):
+def chmura(folder):
+    """Wczytuje przejazd, liczy polozenie robota (dopasowanie skanow) i punkty w ukladzie mapy.
+
+    Uklad mapy: u w prawo, v do przodu, poczatek w srodku lidaru na starcie. Wynik jest wspolny
+    dla mapy pogladowej (zbuduj_mape) i czystej mapy (czysta_mapa.py)."""
     folder = Path(folder)
     info, p, imu = wczytaj(folder)
     ust, wyn = info["ustawienia"], info["wyniki"]
@@ -264,8 +268,6 @@ def zbuduj_mape(folder):
     t, nr, kat, odl = p[:, 0], p[:, 1], p[:, 2], p[:, 3]
     xr, yr = uklad_robota(kat, odl, ust)
     t_ruchu, t_stopu = wyn.get("t_start_jazdy_s"), wyn.get("t_stop_s")
-
-    # ---- polozenie robota z dopasowania skanow ----
     tk, xk, yk, dthk, zgk = dopasuj_skany(t, nr, xr, yr, imu, t_ruchu, t_stopu)
 
     def kurs(tt):
@@ -275,7 +277,19 @@ def zbuduj_mape(folder):
     rx, ry, rk = np.interp(t, tk, xk), np.interp(t, tk, yk), kurs(t)
     xw = rx + np.cos(rk) * xr - np.sin(rk) * yr
     yw = ry + np.sin(rk) * xr + np.cos(rk) * yr
-    u, v, ru, rv = -yw, xw, -ry, rx                 # uklad rysunku: u w prawo, v do przodu (start)
+    return {"folder": folder, "ust": ust, "wyn": wyn, "t": t, "nr": nr, "xr": xr, "yr": yr,
+            "u": -yw, "v": xw, "ru": -ry, "rv": rx,
+            "tk": tk, "xk": xk, "yk": yk, "kurs_k": kurs(tk), "dthk": dthk, "zgk": zgk}
+
+
+def zbuduj_mape(folder, c=None):
+    """Mapa pogladowa (chmura punktow + siatka zajetosci). c: wynik chmura(folder), jesli juz policzony."""
+    c = chmura(folder) if c is None else c
+    folder, ust, wyn = c["folder"], c["ust"], c["wyn"]
+    t, nr, xr, yr = c["t"], c["nr"], c["xr"], c["yr"]
+    u, v, ru, rv = c["u"], c["v"], c["ru"], c["rv"]
+    tk, xk, yk, dthk, zgk = c["tk"], c["xk"], c["yk"], c["dthk"], c["zgk"]
+    t_ruchu, t_stopu = wyn.get("t_start_jazdy_s"), wyn.get("t_stop_s")
 
     # ---- wyniki liczbowe ----
     droga = float(math.hypot(xk[-1] - xk[0], yk[-1] - yk[0]))
@@ -283,7 +297,7 @@ def zbuduj_mape(folder):
     koniec = przeszkody(t, nr, xr, yr, od=None if t_stopu is None else t_stopu + 0.3)
     przod_k = koniec["przod"]
     zg = zgk[np.isfinite(zgk)]
-    kurs_k = float(np.degrees(kurs(np.array([tk[-1]]))[0]))
+    kurs_k = float(np.degrees(c["kurs_k"][-1]))
     metryki = {
         "droga_m": round(droga, 3),
         "czas_jazdy_s": wyn.get("czas_jazdy_s"),
@@ -299,7 +313,7 @@ def zbuduj_mape(folder):
         "kontrola_drogi_z_przeszkody_przed_m": None if start["przod"] is None or przod_k is None
         else round(start["przod"] - przod_k, 3),
         "zgodnosc_skanow_mediana": None if len(zg) == 0 else round(float(np.median(zg)), 3),
-        "liczba_punktow": int(len(p)),
+        "liczba_punktow": int(len(t)),
         "liczba_obrotow_lidaru": int(len(tk)),
     }
 
@@ -314,7 +328,7 @@ def zbuduj_mape(folder):
     sc = ax1.scatter(u, v, c=t, s=1.5, cmap="viridis", linewidths=0)
     fig.colorbar(sc, ax=ax1, label="czas pomiaru [s]", shrink=0.8)
     ax2.imshow(obraz, cmap="gray", vmin=0, vmax=1, origin="lower", extent=zakres, interpolation="nearest")
-    kurs_k_rad = kurs(tk)
+    kurs_k_rad = c["kurs_k"]
     for ax in (ax1, ax2):
         ax.plot(-yk, xk, "-", color="red", lw=2, label="tor robota (srodek lidaru)")
         for i, kolor, opis in ((0, "tab:blue", "start"), (-1, "tab:red", "koniec")):

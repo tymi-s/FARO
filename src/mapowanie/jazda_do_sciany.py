@@ -5,10 +5,13 @@ Przez caly czas zapisuje kazdy pomiar lidaru, kurs z zyroskopu i sterowanie siln
 src/dane/przejazd_RRRRMMDD_GGMMSS/, a na koncu rysuje z nich pogladowa mape (mapa.png w tym folderze).
 
 Przebieg:
-  1. Sprawdzenie IMU i lidaru, odczyt odleglosci przed robotem i najblizszego obiektu.
-  2. Enter = start. Robot stoi 2 s (kalibracja zyroskopu i skany na postoju), potem jedzie.
+  1. Sprawdzenie IMU i lidaru, odczyt odleglosci przed robotem (z ostatniej sekundy) i najblizszego obiektu.
+  2. Enter = start. Robot stoi 2 s (kalibracja zyroskopu i skany na postoju). Jesli w tym czasie cos
+     stanie tuz przed nim, nie rusza i mowi, gdzie to jest. Potem jedzie.
   3. Blisko sciany zwalnia, a silniki wylacza z wyprzedzeniem (przewidywanie z predkosci zblizania).
-  4. Stoi jeszcze 1 s (koncowe skany), zapisuje dane i rysuje mape.
+     Gdy cos nagle wejdzie przed robota, zatrzymuje sie i podaje, gdzie to jest.
+  4. Stoi jeszcze 1 s (koncowe skany), zapisuje dane i rysuje mapy: mapa.png (chmura punktow
+     i siatka zajetosci) oraz mapa_czysta.png (sciany z dlugosciami, katy w naroznikach, nozki).
 Ctrl+C w kazdej chwili zatrzymuje silniki; zebrane do tej pory dane i tak zostana zapisane.
 
 Lidar A1M8 nie mierzy blizej niz ok. 0,15 m od srodka glowicy (karta katalogowa), dlatego cel ma zapas:
@@ -50,6 +53,8 @@ KAT_PRZODU = 180.0          # kat lidaru wskazujacy przod robota (wyznaczony w t
 LIDAR_ZGODNIE_Z_ZEGAREM = True  # glowica A1 obraca sie zgodnie z ruchem wskazowek zegara (karta katalogowa)
 ZASIEG_MIN = 0.15           # [m] minimalny zasieg A1M8-R5 (karta katalogowa: 0,15-12 m)
 OKNO_PRZODU = 0.25          # [s] punkty przed robotem brane z tego okresu (ok. 1,4 obrotu lidaru)
+OKNO_STARTU = 1.0           # [s] przed ruszeniem sprawdzamy dluzszy okres (bliskie przedmioty lidar lapie co kilka obrotow)
+NAGLA_PRZESZKODA = 0.30     # [m] odczyt blizszy od przewidywanego o tyle = cos weszlo przed robota
 DLUGOSC_ROBOTA = 0.20       # [m] tylko do rysunku
 SZEROKOSC_ROBOTA = 0.22     # [m] tylko do rysunku (z kolami)
 PORT_LIDARU = "/dev/ttyUSB0"
@@ -110,7 +115,7 @@ class WatekLidaru(threading.Thread):
     def __init__(self):
         super().__init__(daemon=True)
         self.lock = threading.Lock()
-        self.korytarz = deque()          # (czas, x) punktow w pasie przed robotem
+        self.korytarz = deque()          # (czas, x, kat lidaru, odleglosc) punktow w pasie przed robotem
         self.ostatni_obrot = []          # [(kat, odl)] ostatni pelny obrot
         self.nr_obrotu = 0
         self.t_pomiaru = None            # czas ostatniego pomiaru (takze niewaznego)
@@ -170,18 +175,19 @@ class WatekLidaru(threading.Thread):
             x, y = do_ukladu_robota(kat, odl)
             if x > 0 and abs(y) < POLOWA_KORYTARZA:
                 with self.lock:
-                    self.korytarz.append((t, x))
-                    while t - self.korytarz[0][0] > 4 * OKNO_PRZODU:
+                    self.korytarz.append((t, x, kat, odl))
+                    while t - self.korytarz[0][0] > max(4 * OKNO_PRZODU, OKNO_STARTU + 0.5):
                         self.korytarz.popleft()
 
-    def przod(self, teraz):
-        """(odleglosc [m], czas pomiaru) najblizszej przeszkody przed robotem albo (None, None)."""
+    def przod(self, teraz, okno=OKNO_PRZODU):
+        """Najblizsza przeszkoda przed robotem z ostatnich `okno` s: (odleglosc x [m], czas pomiaru,
+        (kat lidaru, odleglosc)) albo (None, None, None)."""
         with self.lock:
-            punkty = [p for p in self.korytarz if teraz - p[0] <= OKNO_PRZODU]
+            punkty = [p for p in self.korytarz if teraz - p[0] <= okno]
         if not punkty:
-            return None, None
-        t, x = min(punkty, key=lambda p: p[1])
-        return x, t
+            return None, None, None
+        t, x, kat, odl = min(punkty, key=lambda p: p[1])
+        return x, t, (kat, odl)
 
     def najblizszy(self):
         with self.lock:
@@ -198,12 +204,17 @@ def opis_kierunku(x, y):
     return f"{abs(kat):.0f} stopni w {'lewo' if kat > 0 else 'prawo'} od przodu robota"
 
 
-def pokaz_otoczenie(przod, najblizszy):
+def opis_punktu(kat_odl):
+    kat, odl = kat_odl
+    return f"{opis_kierunku(*do_ukladu_robota(kat, odl))}, kat lidaru {kat:.0f}"
+
+
+def pokaz_otoczenie(przod, punkt, najblizszy):
     if przod is None:
         print("Przed robotem: brak odczytu.")
     else:
         print(f"Przed robotem: {przod:.2f} m od srodka lidaru, czyli ok. {przod - PRZOD_OD_LIDARU:.2f} m "
-              f"od przodu robota.")
+              f"od przodu robota ({opis_punktu(punkt)}).")
     if najblizszy:
         kat, odl = najblizszy
         x, y = do_ukladu_robota(kat, odl)
@@ -244,6 +255,7 @@ def jedz(bus, lidar, bias, t_ref, prog_stopu, imu_log, ster_log, wyniki):
     przewid = None
     v = 0.0
     w_strefie = False
+    nowa_przeszkoda = None      # przeszkoda, ktora pojawila sie w trakcie jazdy dalej od robota
     powod = None
     t_start = t_prev = monotonic()
     wyniki["t_start_jazdy_s"] = round(t_start - t_ref, 3)
@@ -256,7 +268,12 @@ def jedz(bus, lidar, bias, t_ref, prog_stopu, imu_log, ster_log, wyniki):
             maks_yaw = max(maks_yaw, abs(yaw))
             imu_log.append((t - t_ref, gz, yaw))
 
-            x, tx = lidar.przod(t)
+            x, tx, punkt = lidar.przod(t)
+            nagla = None                # cos weszlo przed robota: odczyt duzo blizszy od przewidywanego
+            if x is not None and przewid is not None and x < przewid - NAGLA_PRZESZKODA:
+                nagla = (x, punkt)
+                if x > STREFA_ZWALNIANIA:   # daleko: robot podjedzie do niej jak do sciany, ale to zapamietujemy
+                    nowa_przeszkoda = nagla
             if x is not None:
                 if not historia or tx != historia[-1][0]:
                     historia.append((tx, x))
@@ -278,8 +295,12 @@ def jedz(bus, lidar, bias, t_ref, prog_stopu, imu_log, ster_log, wyniki):
                 powod = "lidar przestal wysylac dane"
             elif abs(yaw) > MAX_ODCHYLENIA:
                 powod = f"kurs odchylil sie o {yaw:+.0f} stopni"
+            elif nagla is not None and nagla[0] <= STREFA_ZWALNIANIA:
+                powod = f"nagla przeszkoda {nagla[0]:.2f} m przed lidarem ({opis_punktu(nagla[1])})"
             elif przewid is not None and przewid <= prog_stopu:
-                powod = "cel osiagniety"
+                powod = "cel osiagniety" if nowa_przeszkoda is None else (
+                    "zatrzymano przed przeszkoda, ktora pojawila sie w trakcie jazdy "
+                    f"({nowa_przeszkoda[0]:.2f} m przed lidarem, {opis_punktu(nowa_przeszkoda[1])})")
             elif ostatni is None and t - t_start > 0.5:
                 powod = "brak odczytu przed robotem"
             elif ostatni is not None and t - ostatni[1] > 0.4:
@@ -380,14 +401,15 @@ def main():
             bus.write_byte_data(ADRES_IMU, 0x11, 0x40)   # zyroskop 104 Hz, +-250 dps
             if not lidar.gotowy.wait(10) or lidar.blad:
                 raise SystemExit(f"Lidar nie odpowiada: {lidar.blad}")
-            sleep(0.5)
-            przod, _ = lidar.przod(monotonic())
-            pokaz_otoczenie(przod, lidar.najblizszy())
+            sleep(OKNO_STARTU)                       # zbieramy pelna sekunde odczytow przed ocena
+            przod, _, punkt = lidar.przod(monotonic(), OKNO_STARTU)
+            pokaz_otoczenie(przod, punkt, lidar.najblizszy())
             if przod is None or przod > MAX_START:
                 raise SystemExit(f"Nie widze przeszkody przed robotem blizej niz {MAX_START:.0f} m - "
                                  "ustaw robota przodem do sciany.")
             if przod < prog_stopu + 0.15:
-                raise SystemExit("Za blisko przeszkody - odsun robota.")
+                raise SystemExit(f"Za blisko przeszkody: {przod:.2f} m od srodka lidaru ({opis_punktu(punkt)}). "
+                                 "Usun ja albo odsun robota.")
             input("Enter = start (robot najpierw stoi 2 s), Ctrl+C = przerwij: ")
 
             t_ref = monotonic()
@@ -395,6 +417,12 @@ def main():
             print("Kalibracja zyroskopu 2 s - nie dotykaj robota...")
             bias = kalibruj(bus, 2.0)
             wyniki["bias_gz_dps"] = round(bias, 4)
+            przod, _, punkt = lidar.przod(monotonic(), OKNO_STARTU)   # cos moglo wejsc przed robota
+            if przod is None or przod < prog_stopu + 0.15:
+                wyniki["powod"] = "przeszkoda przed robotem przy starcie"
+                opis = "brak odczytu" if przod is None else f"{przod:.2f} m od srodka lidaru ({opis_punktu(punkt)})"
+                print(f"Nie ruszam: przed robotem pojawila sie przeszkoda - {opis}.")
+                return
             yaw = jedz(bus, lidar, bias, t_ref, prog_stopu, imu_log, ster_log, wyniki)
             yaw = postoj(bus, bias, 1.0, t_ref, yaw, imu_log)
             wyniki["kurs_koncowy_deg"] = round(yaw, 2)
@@ -413,9 +441,12 @@ def main():
             zapisz(folder, t_ref, list(lidar.zapis), imu_log, ster_log, info)
             print(f"Zapisano dane: {folder} ({len(lidar.zapis)} punktow)")
             try:
-                from mapa_przejazdu import zbuduj_mape
-                zbuduj_mape(folder)
-            except Exception as e:      # mapa nie jest potrzebna do zapisu danych
+                from mapa_przejazdu import chmura, zbuduj_mape
+                from czysta_mapa import zbuduj_czysta_mape
+                c = chmura(folder)      # dopasowanie skanow liczone raz, wspolne dla obu map
+                zbuduj_mape(folder, c)
+                zbuduj_czysta_mape(folder, c)
+            except Exception as e:      # mapy nie sa potrzebne do zapisu danych
                 print(f"Nie udalo sie narysowac mapy ({e}). Dane sa zapisane - mape mozna zrobic pozniej.")
             print("Kopia na laptopa (PowerShell):\n"
                   f"  scp -r tymon@faro.local:~/FARO/src/dane/{folder.name} "

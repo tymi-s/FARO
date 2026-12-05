@@ -70,3 +70,44 @@ Restart: `sudo reboot`.
 - Najpierw podłącz zasilanie Pi, potem akumulatory sterowników.
 - Wspólna masa (GND) sterowników i Pi jest połączona w jednym punkcie (WAGO).
 - Po zakończeniu testów odłącz akumulatory.
+
+## Środowisko Python na Raspberry Pi (uv)
+
+Zależności są w `src/pyproject.toml`. Biblioteki tylko dla Pi (gpiozero, lgpio, smbus2) są w grupie `robot`,
+więc na laptopie wystarczy zwykłe `uv sync`.
+
+Instalacja uv na Pi (jednorazowo) i środowiska:
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+# otwórz terminal od nowa, potem:
+cd ~/FARO/src
+uv sync --group robot --python /usr/bin/python3
+```
+Skrypty uruchamia się z folderu `src`:
+```bash
+uv run python tests/hardware_tests/test_przod_2s.py
+```
+Opcja `--python /usr/bin/python3` zmusza uv do użycia systemowego Pythona zamiast pobierania własnego.
+
+## Czujnik IMU LSM6DSOX (I2C)
+
+Podłączenie (4 przewody, Pi wyłączone podczas podłączania):
+
+| Pin płytki LSM6DSOX | Pin fizyczny Raspberry Pi | Funkcja |
+|---------------------|---------------------------|---------|
+| VIN | 1 | 3,3 V |
+| GND | 6 | masa |
+| SDA | 3 | GPIO2 (SDA) |
+| SCL | 5 | GPIO3 (SCL) |
+
+Pozostałe piny zostają wolne. Pin `3Vo` jest wyjściem regulatora płytki, nie zasilaniem. Pin `DO` wolny
+daje adres 0x6A (po podciągnięciu do 3,3 V adres to 0x6B).
+
+Pierwsze uruchomienie:
+```bash
+sudo raspi-config nonint do_i2c 0
+sudo apt install -y i2c-tools
+sudo reboot
+i2cdetect -y 1        # w tabeli powinno być 6a
+cd ~/FARO/src && uv run python tests/hardware_tests/test_imu.py
+```

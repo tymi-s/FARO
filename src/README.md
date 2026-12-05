@@ -41,10 +41,11 @@ z wolnym miejscem wokół kół albo na podstawce, a zasilanie silników musi by
 | `test_tyl_2s.py` | 2 s do tyłu |
 | `test_przod_tyl_2s.py` | 2 s do przodu, potem 2 s do tyłu |
 | `test_kola_po_kolei.py` | Każde koło po kolei do przodu przez 2 s |
+| `test_imu.py` | Odczyt przyspieszenia i żyroskopu z LSM6DSOX oraz kąta obrotu (robot stoi, nie jedzie) |
 
 ```bash
-cd ~/FARO/src/tests/hardware_tests
-python3 test_przod_2s.py
+cd ~/FARO/src
+uv run python tests/hardware_tests/test_przod_2s.py
 ```
 
 Konfiguracja Raspberry Pi i połączenie przez SSH: [SETUP.md](SETUP.md).

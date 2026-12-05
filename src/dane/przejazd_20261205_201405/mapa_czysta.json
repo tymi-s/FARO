@@ -1,0 +1,514 @@
+{
+  "sciany": [
+    {
+      "nr": 1,
+      "rodzaj": "sciana",
+      "od": [
+        1.094,
+        1.118
+      ],
+      "do": [
+        -0.773,
+        1.112
+      ],
+      "dlugosc_m": 1.867,
+      "rozrzut_punktow_m": 0.0033,
+      "punktow": 323
+    },
+    {
+      "nr": 2,
+      "rodzaj": "sciana",
+      "od": [
+        -0.763,
+        -0.749
+      ],
+      "do": [
+        -0.773,
+        1.112
+      ],
+      "dlugosc_m": 1.862,
+      "rozrzut_punktow_m": 0.0059,
+      "punktow": 401
+    },
+    {
+      "nr": 3,
+      "rodzaj": "sciana",
+      "od": [
+        0.164,
+        -0.744
+      ],
+      "do": [
+        -0.763,
+        -0.749
+      ],
+      "dlugosc_m": 0.927,
+      "rozrzut_punktow_m": 0.0048,
+      "punktow": 205
+    },
+    {
+      "nr": 4,
+      "rodzaj": "sciana",
+      "od": [
+        1.972,
+        0.674
+      ],
+      "do": [
+        1.971,
+        1.405
+      ],
+      "dlugosc_m": 0.732,
+      "rozrzut_punktow_m": 0.0081,
+      "punktow": 149
+    },
+    {
+      "nr": 5,
+      "rodzaj": "sciana",
+      "od": [
+        1.124,
+        -2.683
+      ],
+      "do": [
+        0.46,
+        -2.691
+      ],
+      "dlugosc_m": 0.664,
+      "rozrzut_punktow_m": 0.0103,
+      "punktow": 174
+    },
+    {
+      "nr": 6,
+      "rodzaj": "sciana",
+      "od": [
+        1.971,
+        1.405
+      ],
+      "do": [
+        1.408,
+        1.395
+      ],
+      "dlugosc_m": 0.564,
+      "rozrzut_punktow_m": 0.0046,
+      "punktow": 70
+    },
+    {
+      "nr": 7,
+      "rodzaj": "krotki",
+      "od": [
+        1.503,
+        -3.136
+      ],
+      "do": [
+        1.502,
+        -2.717
+      ],
+      "dlugosc_m": 0.418,
+      "rozrzut_punktow_m": 0.0056,
+      "punktow": 51
+    },
+    {
+      "nr": 8,
+      "rodzaj": "krotki",
+      "od": [
+        1.4,
+        -1.63
+      ],
+      "do": [
+        1.398,
+        -1.228
+      ],
+      "dlugosc_m": 0.402,
+      "rozrzut_punktow_m": 0.011,
+      "punktow": 80
+    },
+    {
+      "nr": 9,
+      "rodzaj": "krotki",
+      "od": [
+        1.916,
+        -1.577
+      ],
+      "do": [
+        1.795,
+        -1.223
+      ],
+      "dlugosc_m": 0.374,
+      "rozrzut_punktow_m": 0.0111,
+      "punktow": 34
+    },
+    {
+      "nr": 10,
+      "rodzaj": "krotki",
+      "od": [
+        2.257,
+        -1.245
+      ],
+      "do": [
+        1.979,
+        -1.346
+      ],
+      "dlugosc_m": 0.295,
+      "rozrzut_punktow_m": 0.0142,
+      "punktow": 56
+    },
+    {
+      "nr": 11,
+      "rodzaj": "krotki",
+      "od": [
+        1.4,
+        -1.551
+      ],
+      "do": [
+        1.127,
+        -1.64
+      ],
+      "dlugosc_m": 0.287,
+      "rozrzut_punktow_m": 0.0133,
+      "punktow": 68
+    }
+  ],
+  "narozniki": [
+    {
+      "sciany": [
+        2,
+        1
+      ],
+      "punkt": [
+        -0.773,
+        1.112
+      ],
+      "kat_deg": 89.9
+    },
+    {
+      "sciany": [
+        2,
+        3
+      ],
+      "punkt": [
+        -0.763,
+        -0.749
+      ],
+      "kat_deg": 90.0
+    },
+    {
+      "sciany": [
+        4,
+        6
+      ],
+      "punkt": [
+        1.971,
+        1.405
+      ],
+      "kat_deg": 88.9
+    }
+  ],
+  "nozki": [
+    {
+      "nr": 1,
+      "srodek": [
+        1.087,
+        0.098
+      ],
+      "rozmiar_m": 0.052
+    },
+    {
+      "nr": 2,
+      "srodek": [
+        1.325,
+        -0.132
+      ],
+      "rozmiar_m": 0.055
+    },
+    {
+      "nr": 3,
+      "srodek": [
+        1.423,
+        1.042
+      ],
+      "rozmiar_m": 0.06
+    },
+    {
+      "nr": 4,
+      "srodek": [
+        1.483,
+        0.721
+      ],
+      "rozmiar_m": 0.06
+    },
+    {
+      "nr": 5,
+      "srodek": [
+        1.55,
+        0.104
+      ],
+      "rozmiar_m": 0.052
+    },
+    {
+      "nr": 6,
+      "srodek": [
+        1.598,
+        -0.495
+      ],
+      "rozmiar_m": 0.054
+    },
+    {
+      "nr": 7,
+      "srodek": [
+        1.747,
+        -0.066
+      ],
+      "rozmiar_m": 0.063
+    },
+    {
+      "nr": 8,
+      "srodek": [
+        1.746,
+        1.086
+      ],
+      "rozmiar_m": 0.042
+    },
+    {
+      "nr": 9,
+      "srodek": [
+        1.799,
+        0.776
+      ],
+      "rozmiar_m": 0.065
+    },
+    {
+      "nr": 10,
+      "srodek": [
+        1.884,
+        -0.365
+      ],
+      "rozmiar_m": 0.043
+    },
+    {
+      "nr": 11,
+      "srodek": [
+        1.911,
+        0.501
+      ],
+      "rozmiar_m": 0.072
+    },
+    {
+      "nr": 12,
+      "srodek": [
+        1.951,
+        -0.544
+      ],
+      "rozmiar_m": 0.087
+    },
+    {
+      "nr": 13,
+      "srodek": [
+        1.989,
+        -0.03
+      ],
+      "rozmiar_m": 0.048
+    },
+    {
+      "nr": 14,
+      "srodek": [
+        2.704,
+        -1.202
+      ],
+      "rozmiar_m": 0.067
+    },
+    {
+      "nr": 15,
+      "srodek": [
+        3.287,
+        0.727
+      ],
+      "rozmiar_m": 0.059
+    },
+    {
+      "nr": 16,
+      "srodek": [
+        3.663,
+        -0.112
+      ],
+      "rozmiar_m": 0.067
+    },
+    {
+      "nr": 17,
+      "srodek": [
+        3.951,
+        0.697
+      ],
+      "rozmiar_m": 0.101
+    },
+    {
+      "nr": 18,
+      "srodek": [
+        5.038,
+        0.216
+      ],
+      "rozmiar_m": 0.072
+    }
+  ],
+  "inne_obiekty": [
+    {
+      "srodek": [
+        1.143,
+        -1.728
+      ],
+      "rozmiar_m": 0.162
+    },
+    {
+      "srodek": [
+        1.173,
+        -1.587
+      ],
+      "rozmiar_m": 0.101
+    },
+    {
+      "srodek": [
+        1.187,
+        -2.605
+      ],
+      "rozmiar_m": 0.18
+    },
+    {
+      "srodek": [
+        1.283,
+        -1.634
+      ],
+      "rozmiar_m": 0.116
+    },
+    {
+      "srodek": [
+        1.318,
+        0.324
+      ],
+      "rozmiar_m": 0.059
+    },
+    {
+      "srodek": [
+        1.364,
+        0.407
+      ],
+      "rozmiar_m": 0.077
+    },
+    {
+      "srodek": [
+        1.426,
+        -1.261
+      ],
+      "rozmiar_m": 0.038
+    },
+    {
+      "srodek": [
+        1.454,
+        -0.21
+      ],
+      "rozmiar_m": 0.059
+    },
+    {
+      "srodek": [
+        1.455,
+        -0.127
+      ],
+      "rozmiar_m": 0.039
+    },
+    {
+      "srodek": [
+        1.452,
+        -1.336
+      ],
+      "rozmiar_m": 0.089
+    },
+    {
+      "srodek": [
+        1.52,
+        -2.809
+      ],
+      "rozmiar_m": 0.055
+    },
+    {
+      "srodek": [
+        1.528,
+        -2.632
+      ],
+      "rozmiar_m": 0.22
+    },
+    {
+      "srodek": [
+        1.739,
+        -1.492
+      ],
+      "rozmiar_m": 0.143
+    },
+    {
+      "srodek": [
+        1.687,
+        -0.787
+      ],
+      "rozmiar_m": 0.184
+    },
+    {
+      "srodek": [
+        1.755,
+        -1.254
+      ],
+      "rozmiar_m": 0.106
+    },
+    {
+      "srodek": [
+        1.845,
+        -1.532
+      ],
+      "rozmiar_m": 0.085
+    },
+    {
+      "srodek": [
+        1.903,
+        0.805
+      ],
+      "rozmiar_m": 0.08
+    },
+    {
+      "srodek": [
+        1.959,
+        1.121
+      ],
+      "rozmiar_m": 0.052
+    },
+    {
+      "srodek": [
+        1.99,
+        -1.528
+      ],
+      "rozmiar_m": 0.159
+    },
+    {
+      "srodek": [
+        1.999,
+        -1.344
+      ],
+      "rozmiar_m": 0.186
+    },
+    {
+      "srodek": [
+        4.876,
+        0.714
+      ],
+      "rozmiar_m": 0.153
+    },
+    {
+      "srodek": [
+        4.95,
+        0.072
+      ],
+      "rozmiar_m": 0.129
+    },
+    {
+      "srodek": [
+        5.004,
+        0.63
+      ],
+      "rozmiar_m": 0.096
+    }
+  ],
+  "uklad": "u w prawo, v do przodu; poczatek w srodku lidaru na starcie przejazdu [m]"
+}

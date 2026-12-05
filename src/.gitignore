@@ -30,4 +30,6 @@ Thumbs.db
 !.env.example
 
 #files
-token.txt
+token.txt   
+.cursor/
+praca/

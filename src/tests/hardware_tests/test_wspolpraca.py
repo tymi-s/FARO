@@ -12,6 +12,7 @@ skrypt wypisuje kat najblizszego obiektu przed ruszeniem.
 Wymaga grupy zaleznosci robot: uv sync --group robot
 """
 import csv
+import math
 import subprocess
 import threading
 from time import monotonic, sleep
@@ -37,7 +38,7 @@ rr = Motor(forward=8,  backward=7,  enable=12, pwm=True)  # tylne prawe
 KOLA = (fl, fr, rl, rr)
 
 # korekta mocy kol (fl, fr, rl, rr): lewe wolniejsze od prawych => robot skreca w lewo => lewe +, prawe -
-KOR = (1.06, 0.94, 1.06, 0.94)
+KOR = (1.05, 0.95, 1.05, 0.95)
 
 # ---- IMU LSM6DSOX ----
 BUS, ADRES = 1, 0x6A
@@ -67,6 +68,22 @@ def gyro_z(bus):
     return v * MDPS_NA_LSB / 1000       # [dps]
 
 
+def srednii_kat(katy):
+    """Srednia kolowa katow [stopnie]."""
+    sx = sum(math.cos(math.radians(k)) for k in katy)
+    sy = sum(math.sin(math.radians(k)) for k in katy)
+    return math.degrees(math.atan2(sy, sx)) % 360
+
+
+def kierunek_ruchu(przed, po, prog=0.20):
+    """Z porownania map przed/po jazdy: katy, w ktorych odleglosc malala (kierunek jazdy) i rosla (tyl)."""
+    zmiany = {b: po[b] - przed[b] for b in set(przed) & set(po)}
+    mniej = [b for b, z in zmiany.items() if z <= -prog]
+    wiecej = [b for b, z in zmiany.items() if z >= prog]
+    return (srednii_kat(mniej) if mniej else None, len(mniej),
+            srednii_kat(wiecej) if wiecej else None, len(wiecej))
+
+
 class WatekLidaru(threading.Thread):
     """Czyta skany w tle. Watek sam otwiera i zamyka lidar."""
 
@@ -75,6 +92,7 @@ class WatekLidaru(threading.Thread):
         self.przod = None            # najblizszy punkt w sektorze przodu [m]
         self.najblizszy = None       # (kat, odleglosc [m]) najblizszego punktu w calym skanie
         self.czas_skanu = None
+        self.mapa = {}               # stopien (0-359) -> najmniejsza odleglosc [m] w ostatnim skanie
         self.blad = None
         self.gotowy = threading.Event()
         self.koniec = threading.Event()
@@ -85,6 +103,11 @@ class WatekLidaru(threading.Thread):
             lidar = RPLidar(PORT_LIDARU)
             for skan in lidar.iter_scans():
                 punkty = [(kat, dyst / 1000) for _, kat, dyst in skan if dyst > 0]
+                mapa = {}
+                for kat, d in punkty:
+                    b = int(kat) % 360
+                    mapa[b] = min(d, mapa.get(b, d))
+                self.mapa = mapa
                 if punkty:
                     self.najblizszy = min(punkty, key=lambda p: p[1])
                     sektor = [d for k, d in punkty if roznica_kata(k, KAT_PRZODU) <= POLOWA_SEKTORA]
@@ -140,6 +163,7 @@ def main():
             if przod_start < DYSTANS_STOP + 0.30:
                 raise SystemExit(f"Za blisko przeszkody ({przod_start:.2f} m) - odsun robota.")
             input("Enter = jedz (Ctrl+C = przerwij): ")
+            mapa_start = dict(lidar.mapa)
 
             dane = []
             powod = f"uplynal czas {CZAS_JAZDY:.1f} s"
@@ -173,6 +197,15 @@ def main():
 
             sleep(1.0)                                  # chwila na ustalenie sie odczytu lidaru
             przod_koniec = lidar.przod
+            mapa_koniec = dict(lidar.mapa)
+            kat_mniej, n_mniej, kat_wiecej, n_wiecej = kierunek_ruchu(mapa_start, mapa_koniec)
+            if kat_mniej is not None:
+                print(f"Odleglosc MALALA w kierunku lidaru ok. {kat_mniej:.0f} stopni ({n_mniej} punktow) "
+                      f"- tam jest przod robota (wpisz to w KAT_PRZODU)")
+            if kat_wiecej is not None:
+                print(f"Odleglosc ROSLA w kierunku lidaru ok. {kat_wiecej:.0f} stopni ({n_wiecej} punktow) - tam jest tyl")
+            if kat_mniej is None and kat_wiecej is None:
+                print("Brak wyraznych zmian odleglosci - kierunku jazdy nie da sie okreslic.")
             print(f"Czas jazdy:             {dane[-1][0]:.2f} s")
             print(f"Zmiana kursu (zyro):    {yaw:+.1f} stopni (+ = przeciwnie do wskazowek zegara)")
             if przod_koniec is not None:

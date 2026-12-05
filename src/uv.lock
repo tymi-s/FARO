@@ -50,6 +50,8 @@ dependencies = [
 robot = [
     { name = "gpiozero" },
     { name = "lgpio" },
+    { name = "pyserial" },
+    { name = "rplidar-roboticia" },
     { name = "smbus2" },
 ]
 
@@ -65,6 +67,8 @@ requires-dist = [
 robot = [
     { name = "gpiozero", specifier = ">=2.0" },
     { name = "lgpio", specifier = ">=0.2" },
+    { name = "pyserial", specifier = ">=3.5" },
+    { name = "rplidar-roboticia", specifier = ">=0.9.5" },
     { name = "smbus2", specifier = ">=0.4" },
 ]
 
@@ -335,6 +339,15 @@ wheels = [
 ]
 
 [[package]]
+name = "pyserial"
+version = "3.5"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/1e/7d/ae3f0a63f41e4d2f6cb66a5b57197850f919f59e558159a4dd3a818f5082/pyserial-3.5.tar.gz", hash = "sha256:3c77e014170dfffbd816e6ffc205e9842efb10be9f58ec16d3e8675b4925cddb", size = 159125, upload-time = "2020-11-23T03:59:15.045Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/07/bc/587a445451b253b285629263eb51c2d8e9bcea4fc97826266d186f96f558/pyserial-3.5-py2.py3-none-any.whl", hash = "sha256:c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0", size = 90585, upload-time = "2020-11-23T03:59:13.41Z" },
+]
+
+[[package]]
 name = "pytest"
 version = "9.1.1"
 source = { registry = "https://pypi.org/simple" }
@@ -361,6 +374,15 @@ sdist = { url = "https://files.pythonhosted.org/packages/66/c0/0c8b6ad9f17a802ee
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ec/57/56b9bcc3c9c6a792fcbaf139543cee77261f3651ca9da0c93f5c1221264b/python_dateutil-2.9.0.post0-py2.py3-none-any.whl", hash = "sha256:a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427", size = 229892, upload-time = "2024-03-01T18:36:18.57Z" },
 ]
+
+[[package]]
+name = "rplidar-roboticia"
+version = "0.9.5"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pyserial" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/3e/7a/fdcaba934ee5d2809d3637a854e0fe2bf8fe912bd0fbe4af6912ed26f5d7/rplidar-roboticia-0.9.5.tar.gz", hash = "sha256:709e9143f7701d69e8439231b065e676f7d5a6086cd2922113b055bedf99f0e3", size = 6149, upload-time = "2017-07-11T08:46:34.645Z" }
 
 [[package]]
 name = "ruff"

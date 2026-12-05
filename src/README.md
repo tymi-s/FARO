@@ -42,6 +42,7 @@ z wolnym miejscem wokół kół albo na podstawce, a zasilanie silników musi by
 | `test_przod_tyl_2s.py` | 2 s do przodu, potem 2 s do tyłu |
 | `test_kola_po_kolei.py` | Każde koło po kolei do przodu przez 2 s |
 | `test_imu.py` | Odczyt przyspieszenia i żyroskopu z LSM6DSOX oraz kąta obrotu (robot stoi, nie jedzie) |
+| `test_lidar.py` | Odczyt kilku skanów z lidaru RPLIDAR A1M8, statystyki pomiarów i kontrola napięcia zasilania (robot stoi) |
 
 ```bash
 cd ~/FARO/src

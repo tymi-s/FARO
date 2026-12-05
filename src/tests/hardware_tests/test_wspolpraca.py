@@ -24,7 +24,7 @@ from smbus2 import SMBus
 # ---- ustawienia ----
 MOC = 0.5                  # moc silnikow (0-1)
 CZAS_JAZDY = 2.0           # maksymalny czas jazdy [s]
-KAT_PRZODU = 0.0           # kat lidaru wskazujacy przod robota [stopnie]
+KAT_PRZODU = 180.0         # kat lidaru wskazujacy przod robota [stopnie] (zmierzone: lidar zamontowany "do tylu")
 POLOWA_SEKTORA = 20.0      # sektor przodu: KAT_PRZODU +- ta wartosc [stopnie]
 DYSTANS_STOP = 0.40        # zatrzymaj, gdy z przodu jest blizej niz tyle [m] (od srodka lidaru)
 PORT_LIDARU = "/dev/ttyUSB0"

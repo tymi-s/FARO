@@ -5,14 +5,16 @@ Uzycie (z folderu src):
     uv run python mapowanie/mapa_przejazdu.py dane/przejazd_XXXX    # wskazany przejazd
 Wynik: mapa.png i mapa_wyniki.json w folderze przejazdu.
 
-Jak liczone jest polozenie robota (wersja uproszczona, tylko dla jazdy prosto na sciane):
-  - kurs: calka z zyroskopu (imu.csv),
-  - przejechana droga: zmiana odleglosci do sciany przed robotem i do sciany za robotem, mierzonych
-    lidarem w waskim pasie wzdluz osi robota; wygladzona i niemalejaca (robot jedzie tylko do przodu),
-  - polozenie: droga odkladana wzdluz biezacego kursu.
-Kazdy punkt lidaru dostaje polozenie robota z chwili swojego pomiaru (robot jedzie w trakcie obrotu
-glowicy, wiec bez tego sciany bylyby rozmyte o kilka cm).
-To nie jest pelny SLAM: przy skretach albo bez scian przed i za robotem polozenie bedzie bledne.
+Polozenie robota liczone jest przez dopasowanie skanow (korelacyjne dopasowanie do mapy):
+  - mapa z dotychczasowych obrotow lidaru jest rozmyta gaussem ("pole podobienstwa": im blizej
+    wczesniej widzianego punktu, tym wieksza wartosc),
+  - kazdy kolejny obrot przesuwamy (do przodu i w bok) i lekko obracamy tak, zeby jego punkty
+    trafialy w miejsca o najwiekszej wartosci pola; kurs bierzemy z zyroskopu i szukamy tylko
+    malej poprawki,
+  - robot jedzie w trakcie obrotu glowicy, wiec kazdy punkt dostaje polozenie robota z chwili
+    swojego pomiaru.
+Metoda potrzebuje stalych elementow otoczenia (sciany, meble). W pustym, dlugim korytarzu
+przesuniecie wzdluz niego bedzie niepewne.
 """
 import csv
 import json
@@ -26,10 +28,19 @@ import matplotlib
 matplotlib.use("Agg")                      # rysowanie bez ekranu (tez na Raspberry Pi przez SSH)
 import matplotlib.pyplot as plt  # noqa: E402
 
-KAT_PASMA = 5.0         # [stopnie] polowa szerokosci katowej pasa do pomiaru odleglosci do scian
-KOMORKA = 0.02          # [m] rozmiar komorki siatki zajetosci
+KOMORKA = 0.02          # [m] komorka siatki zajetosci na rysunku
 MAX_ZASIEG = 8.0        # [m] dalsze punkty pomijamy (rzadkie i mniej dokladne)
 FOLDER_DANYCH = Path(__file__).resolve().parent.parent / "dane"
+
+# ---- dopasowanie skanow ----
+DOP_KOMORKA = 0.02      # [m] komorka pola podobienstwa
+DOP_SIGMA = 1.5         # [komorki] rozmycie punktow w polu podobienstwa
+DOP_ZASIEG = 6.0        # [m] do dopasowania bierzemy punkty blizsze niz to
+ZGRUBNE = (0.20, 0.06, 0.02)        # okno szukania: +-do przodu, +-w bok, krok [m]
+DOKLADNE = (0.02, 0.02, 0.005)
+KATY = np.radians([-0.6, -0.3, 0.0, 0.3, 0.6])   # sprawdzane poprawki kursu z zyroskopu
+KARA = 0.02             # kara za odejscie od przewidywanego ruchu (przy niejednoznacznym dopasowaniu)
+PROG_ZGODNOSCI = 0.5    # punkt "zgodny", gdy wartosc pola w jego miejscu przekracza ten prog
 
 
 def _tabela(sciezka):
@@ -46,92 +57,151 @@ def wczytaj(folder):
 
 
 def uklad_robota(kat, odl, ust):
-    """Pomiary lidaru -> uklad robota (x do przodu, y w lewo) i kierunek wzgledem przodu [stopnie, -180..180]."""
+    """Pomiary lidaru -> uklad robota: x do przodu, y w lewo [m]."""
     znak = 1.0 if ust["LIDAR_ZGODNIE_Z_ZEGAREM"] else -1.0
-    phi_deg = (znak * (ust["KAT_PRZODU"] - kat) + 180.0) % 360.0 - 180.0
-    phi = np.radians(phi_deg)
-    return odl * np.cos(phi), odl * np.sin(phi), phi_deg
+    phi = np.radians(znak * (ust["KAT_PRZODU"] - kat))
+    return odl * np.cos(phi), odl * np.sin(phi)
 
 
-def odleglosci_do_scian(t, nr, xr, yr, phi_deg):
-    """Dla kazdego obrotu lidaru: (czas, mediana odleglosci) do sciany przed (F), za (B), z lewej (L), z prawej (R)."""
-    pasma = {
-        "F": (np.abs(phi_deg) < KAT_PASMA, xr),
-        "B": (np.abs(phi_deg) > 180.0 - KAT_PASMA, -xr),
-        "L": (np.abs(phi_deg - 90.0) < KAT_PASMA, yr),
-        "R": (np.abs(phi_deg + 90.0) < KAT_PASMA, -yr),
-    }
-    wynik = {k: [] for k in pasma}
+def _obroty(nr):
+    """Indeksy punktow pogrupowane wedlug obrotu lidaru (w kolejnosci czasu)."""
     kolejnosc = np.argsort(nr, kind="stable")
     granice = np.flatnonzero(np.diff(nr[kolejnosc])) + 1
-    for idx in np.split(kolejnosc, granice):
-        for klucz, (maska, wart) in pasma.items():
-            sel = idx[maska[idx]]
-            if len(sel) >= 2:
-                wynik[klucz].append((np.median(t[sel]), np.median(wart[sel])))
-    return {k: np.array(v, dtype=float).reshape(-1, 2) for k, v in wynik.items()}
+    return np.split(kolejnosc, granice)
 
 
-def _mediana_ruchoma(y, okno=5):
-    if len(y) < okno:
-        return y.copy()
-    p = okno // 2
-    yp = np.pad(y, p, mode="edge")
-    return np.array([np.median(yp[i:i + okno]) for i in range(len(y))])
-
-
-def _niemalejacy(y):
-    """Regresja izotoniczna (algorytm PAVA): najblizszy w sensie MNK ciag niemalejacy."""
-    bloki = []
-    for v in y:
-        bloki.append([float(v), 1])
-        while len(bloki) > 1 and bloki[-2][0] / bloki[-2][1] > bloki[-1][0] / bloki[-1][1]:
-            s, c = bloki.pop()
-            bloki[-1][0] += s
-            bloki[-1][1] += c
-    return np.concatenate([np.full(c, s / c) for s, c in bloki]) if bloki else np.array([])
-
-
-def _w_przedziale(a, od=None, do=None):
-    m = np.ones(len(a), dtype=bool)
-    if od is not None:
-        m &= a[:, 0] >= od
-    if do is not None:
-        m &= a[:, 0] < do
-    return a[m, 1]
-
-
-def _mediana(w):
-    return float(np.median(w)) if len(w) else None
-
-
-def droga_robota(sciany, t_ruchu):
-    """Probki (czas, przejechana droga [m]) z odleglosci do scian przed i za robotem + odleglosci bazowe."""
-    bazy, probki = {}, []
-    for klucz, znak in (("F", -1.0), ("B", 1.0)):     # przod: droga = F0 - F, tyl: droga = B - B0
-        a = sciany[klucz]
-        baza = _mediana(_w_przedziale(a, do=t_ruchu)) if t_ruchu is not None else _mediana(a[:, 1])
-        if baza is None:
+def przeszkody(t, nr, xr, yr, od=None, do=None, pol_szer=0.14, pol_dl=0.10):
+    """Najblizsza przeszkoda przed, za, z lewej i z prawej robota (mediana z obrotow w podanym czasie)."""
+    zbior = {k: [] for k in ("przod", "tyl", "lewo", "prawo")}
+    for idx in _obroty(nr):
+        tt = t[idx]
+        if (od is not None and tt.max() < od) or (do is not None and tt.min() >= do):
             continue
-        bazy[klucz] = baza
-        probki.append(np.column_stack([a[:, 0], znak * (a[:, 1] - baza)]))
-    if not probki:
-        return None, bazy
-    pr = np.vstack(probki)
-    pr = pr[np.argsort(pr[:, 0])]
-    if t_ruchu is not None:
-        pr[pr[:, 0] < t_ruchu, 1] = 0.0               # przed ruszeniem robot stoi
-    pr[:, 1] = _niemalejacy(_mediana_ruchoma(pr[:, 1]))
-    return pr, bazy
+        x, y = xr[idx], yr[idx]
+        for klucz, wart in (("przod", x[(x > 0) & (np.abs(y) < pol_szer)]),
+                            ("tyl", -x[(x < 0) & (np.abs(y) < pol_szer)]),
+                            ("lewo", y[(y > 0) & (np.abs(x) < pol_dl)]),
+                            ("prawo", -y[(y < 0) & (np.abs(x) < pol_dl)])):
+            if len(wart):
+                zbior[klucz].append(float(wart.min()))
+    return {k: (float(np.median(v)) if v else None) for k, v in zbior.items()}
 
 
-def trajektoria(probki, imu, t_od, t_do, krok=0.005):
-    """Polozenie (x, y) i kurs robota na gestej siatce czasu."""
-    tt = np.arange(t_od, t_do + krok, krok)
-    s = np.interp(tt, probki[:, 0], probki[:, 1]) if probki is not None else np.zeros_like(tt)
-    kurs = np.radians(np.interp(tt, imu[:, 0], imu[:, 2])) if len(imu) else np.zeros_like(tt)
-    ds = np.diff(s, prepend=s[0])
-    return tt, np.cumsum(ds * np.cos(kurs)), np.cumsum(ds * np.sin(kurs)), kurs
+class PolePodobienstwa:
+    """Pole podobienstwa z punktow dotychczasowych obrotow: exp(-d^2 / 2 sigma^2), gdzie d to odleglosc
+    do najblizszego punktu mapy. Wartosc nie rosnie od liczby obrotow, ktore widzialy to samo miejsce,
+    wiec szczyt przy scianie zostaje ostry (suma trafien nasycala sie i dawala szerokie plateau)."""
+
+    def __init__(self, polowa_boku, komorka, sigma):
+        self.k = komorka
+        self.p0 = -polowa_boku
+        self.n = int(math.ceil(2 * polowa_boku / komorka)) + 1
+        self.pole = np.zeros((self.n, self.n), dtype=np.float32)
+        r = int(math.ceil(3 * sigma))
+        oy, ox = np.mgrid[-r:r + 1, -r:r + 1]
+        self.przes = list(zip(ox.ravel(), oy.ravel(),
+                              np.exp(-(ox ** 2 + oy ** 2) / (2 * sigma ** 2)).ravel().astype(np.float32)))
+
+    def _indeksy(self, x, y):
+        ix = np.rint((x - self.p0) / self.k).astype(np.int64)
+        iy = np.rint((y - self.p0) / self.k).astype(np.int64)
+        ok = (ix >= 0) & (ix < self.n) & (iy >= 0) & (iy < self.n)
+        return ix, iy, ok
+
+    def dodaj(self, x, y):
+        ix, iy, ok = self._indeksy(x, y)
+        komorki = np.unique(iy[ok] * self.n + ix[ok])
+        iy, ix = np.divmod(komorki, self.n)
+        for ox, oy, w in self.przes:
+            jx, jy = ix + ox, iy + oy
+            m = (jx >= 0) & (jx < self.n) & (jy >= 0) & (jy < self.n)
+            np.maximum.at(self.pole, (jy[m], jx[m]), w)
+
+    def wartosc(self, x, y):
+        ix, iy, ok = self._indeksy(x, y)
+        v = np.zeros(np.shape(x), dtype=np.float32)
+        v[ok] = self.pole[iy[ok], ix[ok]]
+        return v
+
+
+def dopasuj_skany(t, nr, xr, yr, kurs_imu, t_ruchu, t_stopu):
+    """Polozenie robota (srodka lidaru) dla kazdego obrotu lidaru.
+
+    Zwraca tablice: czas srodka obrotu, x, y, poprawka kursu [rad], zgodnosc z mapa (0..1 albo nan).
+    """
+    def kurs(tt):
+        if len(kurs_imu) == 0:
+            return np.zeros(np.shape(tt))
+        return np.radians(np.interp(tt, kurs_imu[:, 0], kurs_imu[:, 2]))
+
+    t_kon = float(t.max())
+    czas_ruchu = max(0.0, (t_stopu if t_stopu is not None else t_kon) - (t_ruchu or 0.0))
+    pole = PolePodobienstwa(0.6 * czas_ruchu + DOP_ZASIEG + 1.0, DOP_KOMORKA, DOP_SIGMA)
+
+    wynik = []
+    x = y = dth = v = 0.0
+    t_poprz = None
+    for idx in _obroty(nr):
+        idx = idx[xr[idx] ** 2 + yr[idx] ** 2 <= DOP_ZASIEG ** 2]
+        if len(idx) < 30:
+            continue
+        ti, px_l, py_l = t[idx], xr[idx], yr[idx]
+        tm = float(np.median(ti))
+        th_i = kurs(ti)
+        th_m = float(kurs(np.array([tm]))[0])
+        przed_ruchem = t_ruchu is None or tm < t_ruchu
+        po_stopie = t_stopu is not None and tm > t_stopu + 0.4
+        v_pred = 0.0 if (przed_ruchem or po_stopie) else v
+        dt = 0.0 if t_poprz is None else tm - t_poprz
+
+        def punkty(sx, sy, poprawka, v_pred=v_pred, ti=ti, th_i=th_i, tm=tm, px_l=px_l, py_l=py_l):
+            """Punkty obrotu w ukladzie mapy, gdy w chwili tm robot jest w (sx, sy)."""
+            th = th_i + poprawka
+            c, s = np.cos(th), np.sin(th)
+            droga = v_pred * (ti - tm)          # ruch robota w trakcie obrotu glowicy
+            return sx + droga * c + c * px_l - s * py_l, sy + droga * s + s * px_l + c * py_l
+
+        if przed_ruchem:
+            bx, by, bdth, zgodnosc = 0.0, 0.0, 0.0, float("nan")     # robot stoi na starcie
+        else:
+            kier = th_m + dth
+            pred_x, pred_y = x + v_pred * dt * math.cos(kier), y + v_pred * dt * math.sin(kier)
+
+            def szukaj(sx, sy, okno, katy):
+                zp, zb, krok = okno
+                fw, bk = np.meshgrid(np.arange(-zp, zp + 1e-9, krok), np.arange(-zb, zb + 1e-9, krok))
+                fw, bk = fw.ravel(), bk.ravel()
+                c, s = math.cos(kier), math.sin(kier)
+                ox, oy = c * fw - s * bk, s * fw + c * bk
+                # odleglosc kandydatow od przewidywania, w ukladzie robota (do przodu / w bok)
+                dx, dy = sx + ox - pred_x, sy + oy - pred_y
+                kara = KARA * (((c * dx + s * dy) / 0.10) ** 2 + ((-s * dx + c * dy) / 0.05) ** 2)
+                najlepszy = None
+                for dk in katy:
+                    wx, wy = punkty(sx, sy, dth + dk)
+                    ocena = pole.wartosc(wx[None, :] + ox[:, None], wy[None, :] + oy[:, None]).mean(axis=1)
+                    ocena = ocena - kara - KARA * (dk / math.radians(0.5)) ** 2
+                    i = int(np.argmax(ocena))
+                    if najlepszy is None or ocena[i] > najlepszy[0]:
+                        najlepszy = (ocena[i], sx + ox[i], sy + oy[i], dth + dk)
+                return najlepszy
+
+            _, gx, gy, _ = szukaj(pred_x, pred_y, ZGRUBNE, [0.0])
+            _, bx, by, bdth = szukaj(gx, gy, DOKLADNE, KATY)
+            bdth = max(-math.radians(3), min(math.radians(3), bdth))
+            wx, wy = punkty(bx, by, bdth)
+            zgodnosc = float(np.mean(pole.wartosc(wx, wy) > PROG_ZGODNOSCI))
+            if dt > 0 and not po_stopie:
+                v_nowa = ((bx - x) * math.cos(kier) + (by - y) * math.sin(kier)) / dt
+                v = 0.5 * v + 0.5 * min(max(v_nowa, 0.0), 0.8)
+            if po_stopie:
+                v = 0.0
+
+        x, y, dth, t_poprz = bx, by, bdth, tm
+        wynik.append((tm, x, y, dth, zgodnosc))
+        pole.dodaj(*punkty(x, y, dth))
+    w = np.array(wynik, dtype=float).reshape(-1, 5)
+    return w[:, 0], w[:, 1], w[:, 2], w[:, 3], w[:, 4]
 
 
 def siatka_zajetosci(u, v, ru, rv, nr, zakres):
@@ -147,26 +217,19 @@ def siatka_zajetosci(u, v, ru, rv, nr, zakres):
         iv = np.clip(((pv - vmin) / KOMORKA).astype(int), 0, nv - 1)
         return iv, iu
 
-    kolejnosc = np.argsort(nr, kind="stable")
-    granice = np.flatnonzero(np.diff(nr[kolejnosc])) + 1
-    for idx in np.split(kolejnosc, granice):          # obrot po obrocie, zeby nie zuzyc pamieci
+    for idx in _obroty(nr):                                  # obrot po obrocie, zeby oszczedzac pamiec
         su, sv, eu, ev = ru[idx], rv[idx], u[idx], v[idx]
         dl = np.hypot(eu - su, ev - sv)
         k = int(math.ceil(dl.max() / KOMORKA)) + 1
         f = (np.arange(k) / k)[:, None]
-        ok = f * dl < dl - 1.5 * KOMORKA                # bez komorki, w ktorej promien sie konczy
-        pu = (su + f * (eu - su))[ok]
-        pv = (sv + f * (ev - sv))[ok]
-        np.add.at(wolne, indeksy(pu, pv), 1)
+        ok = f * dl < dl - 1.5 * KOMORKA                     # bez komorki, w ktorej promien sie konczy
+        np.add.at(wolne, indeksy((su + f * (eu - su))[ok], (sv + f * (ev - sv))[ok]), 1)
         np.add.at(trafienia, indeksy(eu, ev), 1)
 
     obraz = np.full((nv, nu), 0.75)
     obraz[wolne > 0] = 1.0
-    # przeszkoda: co najmniej 2 trafienia (pojedyncze moga byc szumem), albo 1 trafienie w miejscu,
-    # przez ktore prawie nie przechodzily promienie
     przeszkoda = (trafienia >= 2) | ((trafienia == 1) & (wolne <= 2))
-    # pogrubienie o 1 komorke, zeby sciany widziane pod ostrym katem nie wychodzily przerywane
-    grube = przeszkoda.copy()
+    grube = przeszkoda.copy()                                # pogrubienie o 1 komorke dla czytelnosci
     grube[1:, :] |= przeszkoda[:-1, :]
     grube[:-1, :] |= przeszkoda[1:, :]
     grube[:, 1:] |= przeszkoda[:, :-1]
@@ -176,7 +239,7 @@ def siatka_zajetosci(u, v, ru, rv, nr, zakres):
 
 
 def _obrys_robota(x, y, kurs, ust):
-    """Prostokat robota (uklad mapy: u w prawo, v do przodu)."""
+    """Prostokat robota w ukladzie rysunku (u w prawo, v do przodu)."""
     przod = ust["PRZOD_OD_LIDARU"]
     tyl = przod - ust["DLUGOSC_ROBOTA"]
     pol = ust["SZEROKOSC_ROBOTA"] / 2
@@ -187,6 +250,10 @@ def _obrys_robota(x, y, kurs, ust):
     return -ys, xs
 
 
+def _zaokr(w, n=3):
+    return None if w is None else round(w, n)
+
+
 def zbuduj_mape(folder):
     folder = Path(folder)
     info, p, imu = wczytaj(folder)
@@ -195,57 +262,45 @@ def zbuduj_mape(folder):
     if len(p) == 0:
         raise ValueError("brak punktow lidaru w zapisie")
     t, nr, kat, odl = p[:, 0], p[:, 1], p[:, 2], p[:, 3]
-    xr, yr, phi_deg = uklad_robota(kat, odl, ust)
+    xr, yr = uklad_robota(kat, odl, ust)
+    t_ruchu, t_stopu = wyn.get("t_start_jazdy_s"), wyn.get("t_stop_s")
 
-    t_ruchu = wyn.get("t_start_jazdy_s")
-    t_stopu = wyn.get("t_stop_s")
-    sciany = odleglosci_do_scian(t, nr, xr, yr, phi_deg)
-    probki, bazy = droga_robota(sciany, t_ruchu)
-    tt, px, py, pk = trajektoria(probki, imu, float(t.min()), float(t.max()))
+    # ---- polozenie robota z dopasowania skanow ----
+    tk, xk, yk, dthk, zgk = dopasuj_skany(t, nr, xr, yr, imu, t_ruchu, t_stopu)
 
-    # punkty w ukladzie mapy (poczatek: srodek lidaru na starcie, v = do przodu, u = w prawo)
-    rx, ry, rk = np.interp(t, tt, px), np.interp(t, tt, py), np.interp(t, tt, pk)
+    def kurs(tt):
+        baza = np.radians(np.interp(tt, imu[:, 0], imu[:, 2])) if len(imu) else np.zeros(np.shape(tt))
+        return baza + np.interp(tt, tk, dthk)
+
+    rx, ry, rk = np.interp(t, tk, xk), np.interp(t, tk, yk), kurs(t)
     xw = rx + np.cos(rk) * xr - np.sin(rk) * yr
     yw = ry + np.sin(rk) * xr + np.cos(rk) * yr
-    u, v, ru, rv = -yw, xw, -ry, rx
+    u, v, ru, rv = -yw, xw, -ry, rx                 # uklad rysunku: u w prawo, v do przodu (start)
 
     # ---- wyniki liczbowe ----
-    droga = float(probki[-1, 1]) if probki is not None else 0.0
-    F0, B0 = bazy.get("F"), bazy.get("B")
-    po_stopie = None if t_stopu is None else t_stopu + 0.3
-    Fk = _mediana(_w_przedziale(sciany["F"], od=po_stopie)) if po_stopie else None
-    Bk = _mediana(_w_przedziale(sciany["B"], od=po_stopie)) if po_stopie else None
-    if Fk is not None:
-        przod_koniec, skad = Fk, "lidar, sciana przed robotem"
-    elif F0 is not None and B0 is not None and Bk is not None:
-        przod_koniec, skad = F0 + B0 - Bk, "ze sciany za robotem (przednia poza zasiegiem lidaru)"
-    elif F0 is not None:
-        przod_koniec, skad = F0 - droga, "z przejechanej drogi"
-    else:
-        przod_koniec, skad = None, "brak danych"
-    reszty = []
-    if probki is not None:
-        for klucz, znak in (("F", -1.0), ("B", 1.0)):
-            a = sciany[klucz]
-            if klucz in bazy and len(a):
-                reszty.append(znak * (a[:, 1] - bazy[klucz]) - np.interp(a[:, 0], probki[:, 0], probki[:, 1]))
-    rms = float(np.sqrt(np.mean(np.concatenate(reszty) ** 2))) if reszty else None
-    L0 = _mediana(_w_przedziale(sciany["L"], do=t_ruchu))
-    R0 = _mediana(_w_przedziale(sciany["R"], do=t_ruchu))
-    kurs_koniec = float(np.degrees(pk[-1]))
+    droga = float(math.hypot(xk[-1] - xk[0], yk[-1] - yk[0]))
+    start = przeszkody(t, nr, xr, yr, do=t_ruchu)
+    koniec = przeszkody(t, nr, xr, yr, od=None if t_stopu is None else t_stopu + 0.3)
+    przod_k = koniec["przod"]
+    zg = zgk[np.isfinite(zgk)]
+    kurs_k = float(np.degrees(kurs(np.array([tk[-1]]))[0]))
     metryki = {
         "droga_m": round(droga, 3),
         "czas_jazdy_s": wyn.get("czas_jazdy_s"),
         "predkosc_srednia_mps": round(droga / wyn["czas_jazdy_s"], 3) if wyn.get("czas_jazdy_s") else None,
-        "przod_robota_od_sciany_na_koncu_m": None if przod_koniec is None
-        else round(przod_koniec - ust["PRZOD_OD_LIDARU"], 3),
-        "przod_robota_od_sciany_skad": skad,
-        "kurs_koncowy_deg": round(kurs_koniec, 2),
-        "odleglosc_przod_tyl_na_starcie_m": None if F0 is None or B0 is None else round(F0 + B0, 3),
-        "odleglosc_lewo_prawo_na_starcie_m": None if L0 is None or R0 is None else round(L0 + R0, 3),
-        "spojnosc_polozenia_rms_m": None if rms is None else round(rms, 4),
+        "przod_robota_od_przeszkody_na_koncu_m": None if przod_k is None
+        else round(przod_k - ust["PRZOD_OD_LIDARU"], 3),
+        "kurs_koncowy_deg": round(kurs_k, 2),
+        "poprawka_kursu_zyroskopu_deg": round(float(np.degrees(dthk[-1])), 2),
+        "przeszkoda_przed_na_starcie_m": _zaokr(start["przod"]),
+        "przeszkoda_za_na_starcie_m": _zaokr(start["tyl"]),
+        "lewo_na_starcie_m": _zaokr(start["lewo"]),
+        "prawo_na_starcie_m": _zaokr(start["prawo"]),
+        "kontrola_drogi_z_przeszkody_przed_m": None if start["przod"] is None or przod_k is None
+        else round(start["przod"] - przod_k, 3),
+        "zgodnosc_skanow_mediana": None if len(zg) == 0 else round(float(np.median(zg)), 3),
         "liczba_punktow": int(len(p)),
-        "liczba_obrotow_lidaru": int(len(np.unique(nr))),
+        "liczba_obrotow_lidaru": int(len(tk)),
     }
 
     # ---- rysunek ----
@@ -259,11 +314,11 @@ def zbuduj_mape(folder):
     sc = ax1.scatter(u, v, c=t, s=1.5, cmap="viridis", linewidths=0)
     fig.colorbar(sc, ax=ax1, label="czas pomiaru [s]", shrink=0.8)
     ax2.imshow(obraz, cmap="gray", vmin=0, vmax=1, origin="lower", extent=zakres, interpolation="nearest")
-    tor_u, tor_v = -py, px
+    kurs_k_rad = kurs(tk)
     for ax in (ax1, ax2):
-        ax.plot(tor_u, tor_v, "-", color="red", lw=2, label="tor robota (srodek lidaru)")
-        for idx, kolor, opis in ((0, "tab:blue", "start"), (-1, "tab:red", "koniec")):
-            ou, ov = _obrys_robota(px[idx], py[idx], pk[idx], ust)
+        ax.plot(-yk, xk, "-", color="red", lw=2, label="tor robota (srodek lidaru)")
+        for i, kolor, opis in ((0, "tab:blue", "start"), (-1, "tab:red", "koniec")):
+            ou, ov = _obrys_robota(xk[i], yk[i], kurs_k_rad[i], ust)
             ax.plot(ou, ov, "-", color=kolor, lw=1.5, label=f"robot: {opis}")
         ax.set_aspect("equal")
         ax.set_xlim(umin, umax)
@@ -275,16 +330,19 @@ def zbuduj_mape(folder):
     ax2.set_title("Siatka zajetosci: czarne = przeszkoda, biale = wolne, szare = nieznane")
     ax1.legend(loc="lower left", fontsize=8)
 
-    linie = [f"droga: {droga:.2f} m" + (f" w {wyn['czas_jazdy_s']:.1f} s" if wyn.get("czas_jazdy_s") else ""),
-             f"kurs na koncu: {kurs_koniec:+.1f} st."]
-    if metryki["przod_robota_od_sciany_na_koncu_m"] is not None:
-        linie.append(f"przod robota - sciana na koncu: ok. {metryki['przod_robota_od_sciany_na_koncu_m'] * 100:.0f} cm")
-    if metryki["odleglosc_przod_tyl_na_starcie_m"] is not None:
-        linie.append(f"sciana przed - sciana za (start): {metryki['odleglosc_przod_tyl_na_starcie_m']:.2f} m")
-    if metryki["odleglosc_lewo_prawo_na_starcie_m"] is not None:
-        linie.append(f"lewo - prawo (start): {metryki['odleglosc_lewo_prawo_na_starcie_m']:.2f} m")
-    if rms is not None:
-        linie.append(f"spojnosc polozenia (RMS): {rms * 100:.1f} cm")
+    linie = [f"droga (dopasowanie skanow): {droga:.2f} m"
+             + (f" w {wyn['czas_jazdy_s']:.1f} s" if wyn.get("czas_jazdy_s") else "")]
+    if metryki["kontrola_drogi_z_przeszkody_przed_m"] is not None:
+        linie.append(f"kontrola: przeszkoda przed robotem {start['przod']:.2f} -> {przod_k:.2f} m "
+                     f"(roznica {metryki['kontrola_drogi_z_przeszkody_przed_m']:.2f} m)")
+    linie.append(f"kurs na koncu: {kurs_k:+.1f} st. (poprawka zyroskopu {metryki['poprawka_kursu_zyroskopu_deg']:+.1f} st.)")
+    if metryki["przod_robota_od_przeszkody_na_koncu_m"] is not None:
+        linie.append(f"przod robota - przeszkoda na koncu: ok. "
+                     f"{metryki['przod_robota_od_przeszkody_na_koncu_m'] * 100:.0f} cm")
+    if start["lewo"] is not None and start["prawo"] is not None:
+        linie.append(f"na starcie: lewo {start['lewo']:.2f} m, prawo {start['prawo']:.2f} m")
+    if metryki["zgodnosc_skanow_mediana"] is not None:
+        linie.append(f"zgodnosc skanow z mapa: {metryki['zgodnosc_skanow_mediana'] * 100:.0f}% punktow")
     ax2.text(0.02, 0.02, "\n".join(linie), transform=ax2.transAxes, fontsize=8, va="bottom",
              bbox=dict(boxstyle="round", facecolor="white", alpha=0.85))
     fig.suptitle(f"{folder.name}: {wyn.get('powod', '')}", fontsize=11)

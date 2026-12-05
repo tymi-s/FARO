@@ -74,8 +74,10 @@ Kopia przejazdu na laptopa (PowerShell):
 ```
 scp -r tymon@faro.local:~/FARO/src/dane/przejazd_RRRRMMDD_GGMMSS C:\Users\Tymon\Desktop\FARO\src\dane\
 ```
-Folder `dane/` nie trafia do repozytorium. Położenie robota na mapie jest liczone w uproszczony sposób
-(odległość do ścian przed i za robotem + kurs z żyroskopu), więc działa tylko przy jeździe prosto na ścianę.
+Położenie robota na mapie jest liczone przez dopasowanie skanów: każdy obrót lidaru jest przesuwany
+i lekko obracany tak, żeby jego punkty pokryły się z mapą z poprzednich obrotów (kurs z żyroskopu,
+korekta ruchu w trakcie obrotu głowicy). Kontrola: droga z dopasowania zgadza się ze zmianą odległości
+do przeszkody przed robotem z dokładnością ok. 1% (przejazdy z 5.12.2026).
 
 ## Stan projektu
 

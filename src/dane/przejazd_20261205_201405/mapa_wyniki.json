@@ -1,0 +1,13 @@
+{
+  "droga_m": 0.887,
+  "czas_jazdy_s": 3.03,
+  "predkosc_srednia_mps": 0.293,
+  "przod_robota_od_sciany_na_koncu_m": 0.188,
+  "przod_robota_od_sciany_skad": "lidar, sciana przed robotem",
+  "kurs_koncowy_deg": 0.41,
+  "odleglosc_przod_tyl_na_starcie_m": 1.855,
+  "odleglosc_lewo_prawo_na_starcie_m": 2.754,
+  "spojnosc_polozenia_rms_m": 0.001,
+  "liczba_punktow": 10949,
+  "liczba_obrotow_lidaru": 45
+}

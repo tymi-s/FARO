@@ -1,0 +1,19 @@
+nr,t_s,plan,opis,kierunek_deg,dlugosc_plan_m,beta_deg,klasa,v_model,czas_jazdy_s,powod_stopu,droga_m,w_bok_m,t_planu_ms
+0,6.288,do granicy,ukosnie w tyl i w lewo 0.42 m,135.0,0.424,135.0,skos,0.18,2.448,czas,0.41,0.01,263.4154
+1,10.863,do granicy,ukosnie w tyl i w lewo 0.49 m,135.0,0.495,137.4,skos,0.177,2.906,czas,0.51,-0.01,286.6095
+2,14.314,do granicy,w prawo 0.25 m,-90.0,0.25,-92.4,bok,0.22,1.238,czas,0.26,-0.01,369.8973
+3,19.231,do granicy,w lewo 0.60 m,90.0,0.6,91.5,bok,0.222,2.78,czas,0.66,-0.02,296.3169
+4,23.147,do granicy,w lewo 0.50 m,90.0,0.5,92.8,bok,0.233,2.226,czas,0.5,-0.02,284.6719
+5,27.17,do granicy,ukosnie w przod i w lewo 0.28 m,45.0,0.283,42.4,skos,0.179,1.684,czas,0.32,0.0,502.1939
+6,30.465,do granicy,do tylu 0.30 m,180.0,0.3,177.9,tyl,0.28,1.169,czas,0.32,0.01,768.27
+7,33.13,do granicy,do przodu 0.25 m,0.0,0.25,-0.5,przod,0.28,0.989,czas,0.27,0.01,277.3188
+8,38.39,do granicy,ukosnie w tyl i w prawo 0.57 m,-135.0,0.566,-137.2,skos,0.189,3.077,czas,0.6,0.04,757.5511
+9,41.277,do granicy,do tylu 0.20 m,180.0,0.2,182.0,tyl,0.287,0.795,czas,0.21,-0.01,278.4578
+10,46.332,do granicy,ukosnie w tyl i w prawo 0.49 m,-135.0,0.495,-136.2,skos,0.192,2.659,czas,0.5,0.0,576.0237
+11,49.223,obejrzenie przeszkody,w lewo 0.25 m,90.0,0.25,89.3,bok,0.233,1.153,czas,0.26,-0.01,314.8075
+12,53.056,obejrzenie przeszkody,do tylu 0.60 m,180.0,0.6,181.3,tyl,0.29,2.147,czas,0.61,0.0,316.9179
+13,56.977,powrot na start,do przodu 0.60 m,0.0,0.6,2.5,przod,0.288,2.18,czas,0.59,0.02,60.5032
+14,61.533,powrot na start,ukosnie w przod i w prawo 0.57 m,-45.0,0.566,-44.7,skos,0.193,3.024,czas,0.52,0.01,60.0747
+15,66.112,powrot na start,ukosnie w przod i w prawo 0.57 m,-45.0,0.566,-47.5,skos,0.188,3.11,czas,0.57,0.02,59.6718
+16,71.031,powrot na start,ukosnie w przod i w prawo 0.57 m,-45.0,0.566,-43.8,skos,0.188,3.11,czas,0.56,-0.01,50.536
+17,73.431,powrot na start,do przodu 0.25 m,0.0,0.25,2.3,przod,0.285,0.973,czas,0.25,0.0,43.3965

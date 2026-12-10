@@ -1,0 +1,70 @@
+{
+  "data": "2026-12-10T22:48:59",
+  "argumenty": {
+    "krokowo": false,
+    "tak": false,
+    "max_czas": 15.0,
+    "bez_powrotu": false,
+    "podglad": false,
+    "kierunki": 8,
+    "margines": 0.1,
+    "max_odcinek": 0.6,
+    "max_promien": 8.0,
+    "zasieg": 3.0,
+    "dane": "/home/tymon/FARO/src/dane",
+    "max_temp": 75.0
+  },
+  "ustawienia": {
+    "MOC": 0.5,
+    "KP_KURSU": 0.012,
+    "PROG_OBROTU": 3.0,
+    "SPOKOJ": 0.25,
+    "SKAN": 0.8,
+    "MARGINES_BOCZNY": 0.04,
+    "WYPRZEDZENIE": 0.12
+  },
+  "robot": {
+    "KAT_PRZODU": 180.0,
+    "LIDAR_ZGODNIE_Z_ZEGAREM": true,
+    "KOR": [
+      1.05,
+      0.95,
+      1.05,
+      0.95
+    ],
+    "PRZOD_OD_LIDARU": 0.04,
+    "DLUGOSC_ROBOTA": 0.2,
+    "SZEROKOSC_ROBOTA": 0.22
+  },
+  "planowanie": {
+    "MARGINES": 0.1,
+    "R_OBSERWACJI": 0.6,
+    "MAX_ODCINEK": 0.6,
+    "KIERUNKI": 8,
+    "MAX_PROMIEN": 8.0,
+    "ZASIEG_MAPY": 3.0
+  },
+  "wyniki": {
+    "powod": "mapa kompletna: pozostale fragmenty (0 granic, 2 przeszkod) nie do obejrzenia z miejsc, gdzie robot sie miesci",
+    "t_ref_monotonic": 4308.783148151,
+    "bias_zyro_dps": -1.0397,
+    "powrot": "robot na starcie",
+    "throttled_po": "throttled=0x0",
+    "temp_max_C": 57.458,
+    "postojow": 19,
+    "odcinkow": 18,
+    "czas_s": 74.0,
+    "droga_m": 7.92,
+    "predkosci_mps": {
+      "przod": 0.282,
+      "tyl": 0.293,
+      "bok": 0.236,
+      "skos": 0.187
+    },
+    "restarty_lidaru": 0,
+    "bledy_i2c": 0,
+    "lidar_przerwy_ponad_0.3_s": 0,
+    "lidar_najdluzsza_przerwa_s": 0.04,
+    "czekanie_na_lidar_przed_jazda_s": []
+  }
+}

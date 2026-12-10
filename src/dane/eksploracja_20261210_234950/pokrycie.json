@@ -1,0 +1,39 @@
+{
+  "folder": "eksploracja_20261210_234950",
+  "powod_konca": "przerwano (Ctrl+C)",
+  "domykanie": null,
+  "postojow_w_fazach": {
+    "skan startowy": 1,
+    "eksploracja": 33,
+    "domykanie": 12
+  },
+  "odrzucone_cele": 6,
+  "odrzucone_cele_powody": {
+    "eksploracja: granica: robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)": 1,
+    "eksploracja: przeszkoda: nadal widziana tylko z daleka albo pod katem": 4,
+    "eksploracja: granica: robot krazy w jednym miejscu": 1
+  },
+  "postojow": 46,
+  "droga_m": 7.44,
+  "czas_s": 120.6,
+  "zobaczone_m2": 13.97,
+  "wolne_m2": 11.54,
+  "dostepne_m2": 3.89,
+  "odwiedzone_m2": 2.92,
+  "odwiedzone_proc": 75.0,
+  "promien_odwiedzin_m": 0.5,
+  "nieodwiedzone_plamy": [
+    {
+      "pole_m2": 0.49,
+      "x": 0.57,
+      "y": 3.28
+    }
+  ],
+  "pozostale_granice": 2,
+  "pozostale_granice_dl_m": 1.9,
+  "zgodnosc_min": 0.969,
+  "zgodnosc_mediana": 0.997,
+  "poprawka_max_cm": 8.0,
+  "zatrzymania_przez_przeszkode": 29,
+  "temp_max_C": 60.686
+}

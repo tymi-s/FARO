@@ -1,0 +1,46 @@
+nr,t_s,faza,plan,cel_x,cel_y,opis,kierunek_deg,dlugosc_plan_m,beta_deg,klasa,v_model,czas_jazdy_s,powod_stopu,droga_m,w_bok_m,t_planu_ms
+0,6.759,eksploracja,do granicy,0.93,1.93,w lewo 0.63 m,87.7,0.625,87.7,bok,0.22,2.939,czas,0.7,-0.03,260.5471
+1,11.668,eksploracja,obejrzenie przeszkody,1.23,0.38,ukosnie w przod i w lewo 0.56 m,42.1,0.562,43.4,skos,0.18,3.222,czas,0.64,-0.01,320.6005
+2,16.469,eksploracja,obejrzenie przeszkody,2.28,1.43,ukosnie w przod i w lewo 0.56 m,46.4,0.559,48.8,skos,0.192,2.997,czas,0.58,-0.07,318.4605
+3,21.267,eksploracja,obejrzenie przeszkody,2.28,1.43,w lewo 0.58 m,91.5,0.583,89.0,bok,0.232,2.602,czas,0.63,-0.04,326.5283
+4,24.151,eksploracja,obejrzenie przeszkody,2.28,1.43,ukosnie w przod i w lewo 0.22 m,43.4,0.222,43.5,skos,0.195,1.232,czas,0.23,-0.0,308.2749
+5,27.491,eksploracja,do granicy,1.43,2.68,ukosnie w tyl i w lewo 0.21 m,137.2,0.213,136.7,skos,0.197,1.16,czas,0.2,0.0,817.3069
+6,31.671,eksploracja,obejrzenie przeszkody,1.95,-0.27,w prawo 0.59 m,-90.9,0.592,-90.7,bok,0.241,2.555,czas,0.6,0.0,296.3388
+7,34.86,eksploracja,obejrzenie przeszkody,1.94,-0.27,w prawo 0.34 m,-90.0,0.342,-91.8,bok,0.242,1.506,czas,0.34,-0.01,299.0267
+8,39.857,eksploracja,obejrzenie przeszkody,-0.88,-0.4,ukosnie w tyl i w prawo 0.56 m,-134.2,0.56,-136.1,skos,0.194,2.994,czas,0.57,-0.01,571.736
+9,43.878,eksploracja,obejrzenie przeszkody,2.63,1.43,do przodu 0.61 m,0.0,0.614,-0.7,przod,0.28,2.287,czas,0.66,0.03,303.1348
+10,46.997,eksploracja,do granicy,2.28,-0.02,w prawo 0.33 m,-89.3,0.33,-91.8,bok,0.241,1.472,czas,0.32,-0.02,288.8497
+11,50.848,eksploracja,obejrzenie przeszkody,1.53,2.44,do przodu 0.62 m,-0.9,0.62,-3.7,przod,0.29,2.225,czas,0.61,0.04,289.638
+12,54.64,eksploracja,obejrzenie przeszkody,1.68,0.18,do przodu 0.46 m,1.2,0.46,3.5,przod,0.287,1.685,czas,0.46,-0.0,286.3797
+13,57.92,eksploracja,do granicy,2.0,0.28,ukosnie w przod i w prawo 0.21 m,-45.1,0.212,-45.0,skos,0.194,1.172,czas,0.2,0.0,777.7292
+14,60.341,eksploracja,do granicy,2.09,-0.7,w prawo 0.16 m,-87.0,0.159,-88.6,bok,0.237,0.765,czas,0.15,-0.0,292.5096
+15,64.616,eksploracja,do granicy,2.07,-0.7,w prawo 0.51 m,-89.9,0.509,-88.3,bok,0.232,2.275,czas,0.53,-0.0,281.9751
+16,66.441,eksploracja,do granicy,1.92,-0.57,do przodu 0.05 m,23.1,0.054,22.9,skos,0.191,0.218,przeszkoda na drodze,0.02,0.0,279.317
+17,68.023,eksploracja,do granicy,1.92,-0.57,do przodu 0.03 m,23.1,0.034,21.9,przod,0.287,0.007,przeszkoda na drodze,0.0,0.0,285.5308
+18,69.33,eksploracja,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,21.9,przod,0.287,0.002,przeszkoda na drodze,0.0,0.0,21.5269
+19,70.645,eksploracja,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.002,przeszkoda na drodze,0.0,0.0,28.3493
+20,71.984,eksploracja,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.002,przeszkoda na drodze,0.0,0.0,20.3004
+21,73.286,eksploracja,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.002,przeszkoda na drodze,0.0,0.0,20.1725
+22,74.591,eksploracja,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.002,przeszkoda na drodze,0.0,0.0,20.2221
+23,75.898,eksploracja,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.004,przeszkoda na drodze,0.0,0.0,28.0325
+24,77.242,eksploracja,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.002,przeszkoda na drodze,0.0,-0.0,24.7648
+25,78.555,eksploracja,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.005,przeszkoda na drodze,0.0,0.0,24.4437
+26,79.862,eksploracja,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.002,przeszkoda na drodze,0.0,0.0,27.6712
+27,81.169,eksploracja,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.002,przeszkoda na drodze,0.0,0.0,28.1055
+28,82.523,eksploracja,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.002,przeszkoda na drodze,0.0,0.0,24.6918
+29,83.836,eksploracja,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.006,przeszkoda na drodze,0.0,0.0,25.2551
+30,85.144,eksploracja,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.002,przeszkoda na drodze,0.0,0.0,20.106
+31,86.447,eksploracja,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.004,przeszkoda na drodze,0.0,0.0,21.1096
+32,87.79,eksploracja,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.008,przeszkoda na drodze,0.0,0.0,22.0518
+33,90.344,domykanie,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.002,przeszkoda na drodze,0.0,0.0,446.022
+34,92.939,domykanie,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.002,przeszkoda na drodze,0.0,0.0,444.5804
+35,95.493,domykanie,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.002,przeszkoda na drodze,0.0,0.0,445.2912
+36,98.101,domykanie,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.002,przeszkoda na drodze,0.0,0.0,447.8494
+37,100.655,domykanie,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.004,przeszkoda na drodze,0.0,0.0,443.8837
+38,103.261,domykanie,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.01,przeszkoda na drodze,0.0,0.0,435.9467
+39,105.829,domykanie,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.007,przeszkoda na drodze,0.0,0.0,453.2275
+40,108.449,domykanie,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.003,przeszkoda na drodze,0.0,0.0,450.7188
+41,111.01,domykanie,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.007,przeszkoda na drodze,0.0,0.0,442.9477
+42,113.6,domykanie,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.002,przeszkoda na drodze,0.0,0.0,447.4652
+43,116.164,domykanie,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.006,przeszkoda na drodze,0.0,0.0,453.9807
+44,118.757,domykanie,odjazd od przeszkody,,,do przodu 0.03 m,23.1,0.034,22.0,przod,0.287,0.002,przeszkoda na drodze,0.0,0.0,448.8405

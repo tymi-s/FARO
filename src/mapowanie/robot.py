@@ -26,6 +26,13 @@ DLUGOSC_ROBOTA = 0.20           # [m] ZMIERZ!
 SZEROKOSC_ROBOTA = 0.22         # [m] z kolami - ZMIERZ!
 OBRYS = (PRZOD_OD_LIDARU - DLUGOSC_ROBOTA, PRZOD_OD_LIDARU, -SZEROKOSC_ROBOTA / 2, SZEROKOSC_ROBOTA / 2)
 # (x_tyl, x_przod, y_prawo, y_lewo) wzgledem srodka lidaru
+PROMIEN_BEZPIECZNY = 0.16       # [m] robot do planowania i hamowania to kwadrat +-16 cm wokol lidaru (> ZASIEG_MIN)
+_R = max(PROMIEN_BEZPIECZNY, -OBRYS[0], OBRYS[1], -OBRYS[2], OBRYS[3])   # nigdy mniej niz prawdziwy obrys
+OBRYS_BEZPIECZNY = (-_R, _R, -_R, _R)
+# Lidar nie widzi blizej niz ZASIEG_MIN: gdyby robot planowal z obrysem rzeczywistym (np. 0,11 m z boku), mogl by
+# podjechac do przeszkody, ktorej lidar juz nie widzi. Obrys bezpieczny jest rowny w kazdym kierunku i wiekszy
+# od martwej strefy, wiec wszystko, co moze dotknac robota, jest dla lidaru widoczne. OBRYS sluzy tylko do
+# odfiltrowania odbic od samego robota.
 
 # ---- IMU LSM6DSOX (I2C) ----
 BUS, ADRES_IMU = 1, 0x6A

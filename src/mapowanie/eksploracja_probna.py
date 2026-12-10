@@ -21,15 +21,15 @@ o pokoju, wiec dziala tak samo na prawdziwym robocie i w symulatorze:
     miedzy kolejnymi postojami);
   - pozostale granice: wolne komorki sasiadujace z niewidzianymi (planowanie.Planer._granice, bez czarnej
     listy), czyli miejsca, ktorych robot jeszcze nie obejrzal;
+  - domykanie pokrycia: ile postojow i czasu zajelo, jakie miejsca zostaly i dlaczego (info.json);
   - jakosc lokalizacji: zgodnosc dopasowania skanow i najwieksza poprawka polozenia po dopasowaniu.
-Metoda granic wymaga, zeby robot WIDZIAL kazde miejsce, a nie by w nim stanal, wiec duze zielone pole
-to nie cel sam w sobie. Odwiedzone miejsca pokazuja natomiast, gdzie robot na pewno potrafi dojechac
-(przyda sie przy jezdzie do wezlow siatki pomiarowej Wi-Fi).
+Odwiedzone liczy sie tak samo jak w domykaniu pokrycia (planowanie.maska_toru), wiec po domykaniu
+nieodwiedzone plamy co najmniej MIN_PLAMA zostaja tylko tam, gdzie robot nie dal rady wjechac.
+Tor na rysunku ma kolory faz: eksploracja, domykanie, powrot.
 """
 import argparse
 import csv
 import json
-import math
 import sys
 from pathlib import Path
 
@@ -44,27 +44,21 @@ import planowanie as pl  # noqa: E402
 import robot  # noqa: E402
 import siatka  # noqa: E402
 
-PROMIEN_ODWIEDZIN = 0.50    # [m] miejsce dostepne jest odwiedzone, gdy tor robota przeszedl nie dalej niz tyle
-MIN_PLAMA = 0.25            # [m2] mniejszych nieodwiedzonych plam nie opisujemy (szczeliny przy scianach)
+PROMIEN_ODWIEDZIN = pl.PROMIEN_ODWIEDZIN   # [m] miejsce dostepne jest odwiedzone, gdy tor przeszedl nie dalej
+MIN_PLAMA = pl.MIN_PLAMA                   # [m2] mniejszych nieodwiedzonych plam nie opisujemy (szczeliny)
+KOLORY_FAZ = {"eksploracja": "#d32f2f", "domykanie": "#6a1b9a", "powrot": "#757575"}
 PROFIL_OSTROZNY = ["--max-odcinek", "0.30", "--max-czas", "5"]
 WYMIARY_Z_KODU = (0.04, 0.20, 0.22)     # PRZOD_OD_LIDARU, DLUGOSC_ROBOTA, SZEROKOSC_ROBOTA oznaczone w robot.py "ZMIERZ!"
 
 
 # ---------------------------------------------------------------- raport pokrycia
-def _tarcza(maska, r):
-    """Maska powiekszona o kolo o promieniu r komorek."""
-    wynik = np.zeros_like(maska)
-    for dy in range(-r, r + 1):
-        for dx in range(-r, r + 1):
-            if dy * dy + dx * dx <= r * r:
-                wynik |= pl._przesun(maska, dy, dx, False)
-    return wynik
-
-
-def wczytaj_postoje(folder):
-    """Polozenia robota na kolejnych postojach (z dopasowania skanow): tablica (n, 2) [m, uklad mapy]."""
+def wczytaj_postoje(folder, z_fazami=False):
+    """Polozenia robota na kolejnych postojach (z dopasowania skanow): tablica (n, 2) [m, uklad mapy];
+    z_fazami=True: takze lista faz (eksploracja, domykanie, powrot; puste w starszych zapisach)."""
     with open(Path(folder) / "klatki.csv", newline="", encoding="utf-8") as f:
-        return np.array([(float(w["x"]), float(w["y"])) for w in csv.DictReader(f)])
+        w = list(csv.DictReader(f))
+    p = np.array([(float(a["x"]), float(a["y"])) for a in w])
+    return (p, [a.get("faza", "") or "" for a in w]) if z_fazami else p
 
 
 def _ruchy(folder):
@@ -77,19 +71,7 @@ def _ruchy(folder):
 
 def _maska_toru(m, s, postoje, promien):
     """Komorki wycinka s, ktore leza nie dalej niz promien [m] od toru (odcinki proste miedzy postojami)."""
-    ny, nx = s["ok"].shape
-    tor = np.zeros((ny, nx), dtype=bool)
-    punkty = [postoje[:1]]
-    for (x1, y1), (x2, y2) in zip(postoje[:-1], postoje[1:]):
-        n = int(math.ceil(math.hypot(x2 - x1, y2 - y1) / (m.k / 2))) + 1
-        f = np.linspace(0.0, 1.0, n)
-        punkty.append(np.column_stack([x1 + f * (x2 - x1), y1 + f * (y2 - y1)]))
-    p = np.vstack(punkty)
-    iy, ix = m.komorka(p[:, 0], p[:, 1])
-    iy, ix = iy - s["y0"], ix - s["x0"]
-    w = (iy >= 0) & (iy < ny) & (ix >= 0) & (ix < nx)
-    tor[iy[w], ix[w]] = True
-    return _tarcza(tor, int(round(promien / m.k)))
+    return pl.maska_toru(m, s["y0"], s["x0"], s["ok"].shape, [tuple(p) for p in postoje], promien)
 
 
 def raport(folder, promien=PROMIEN_ODWIEDZIN):
@@ -98,7 +80,7 @@ def raport(folder, promien=PROMIEN_ODWIEDZIN):
     if not (folder / "klatki.csv").exists() or not (folder / "mapa_zajetosci.npz").exists():
         raise SystemExit(f"W {folder} nie ma danych eksploracji (klatki.csv, mapa_zajetosci.npz).")
     m = siatka.wczytaj_mape(folder)
-    postoje = wczytaj_postoje(folder)
+    postoje, fazy = wczytaj_postoje(folder, z_fazami=True)
     info = json.loads((folder / "info.json").read_text(encoding="utf-8"))
     pole = m.k * m.k
     s = siatka.dostepne(m)
@@ -127,9 +109,15 @@ def raport(folder, promien=PROMIEN_ODWIEDZIN):
     poprawki = [float(k["poprawka_m"]) for k in klatki if k.get("poprawka_m")]
     ruchy = _ruchy(folder)
     wyniki = info.get("wyniki", {})
+    dom = wyniki.get("domykanie")
+    odrzucone = wyniki.get("odrzucone_cele") or []
     wynik = {
         "folder": folder.name,
         "powod_konca": wyniki.get("powod"),
+        "domykanie": dom,
+        "postojow_w_fazach": {f: fazy.count(f) for f in dict.fromkeys(fazy) if f},
+        "odrzucone_cele": len(odrzucone),
+        "odrzucone_cele_powody": _powody(odrzucone),
         "postojow": len(klatki),
         "droga_m": wyniki.get("droga_m"),
         "czas_s": wyniki.get("czas_s"),
@@ -149,9 +137,18 @@ def raport(folder, promien=PROMIEN_ODWIEDZIN):
         "temp_max_C": wyniki.get("temp_max_C"),
     }
     (folder / "pokrycie.json").write_text(json.dumps(wynik, indent=2, ensure_ascii=False), encoding="utf-8")
-    rysuj(m, s, postoje, dojechane, niedojechane, granice, plamy, wynik, folder / "pokrycie.png")
+    rysuj(m, s, postoje, dojechane, niedojechane, granice, plamy, wynik, folder / "pokrycie.png", fazy)
     drukuj(wynik)
     return wynik
+
+
+def _powody(odrzucone):
+    """Ile celow odrzucono z jakiego powodu, osobno w eksploracji i w domykaniu."""
+    licz = {}
+    for d in odrzucone:
+        klucz = f"{d.get('faza')}: {d.get('typ')}: {d.get('powod')}"
+        licz[klucz] = licz.get(klucz, 0) + 1
+    return licz
 
 
 def drukuj(w):
@@ -165,9 +162,20 @@ def drukuj(w):
         for a in w["nieodwiedzone_plamy"][:5]:
             print(f"    {a['pole_m2']} m2 przy x = {a['x']:+.2f}, y = {a['y']:+.2f} (x do przodu, y w lewo)")
     uwaga = ""
-    if w["pozostale_granice"] and str(w["powod_konca"]).startswith("mapa kompletna"):
+    dom = w.get("domykanie")
+    if w["pozostale_granice"] and dom:
+        uwaga = " - robot ogladal je z bliska w domykaniu i nadal ich nie widzi (np. szyba, lustro) albo nie ma skad"
+    elif w["pozostale_granice"] and str(w["powod_konca"]).startswith("mapa kompletna"):
         uwaga = " - program uznal je za niemozliwe do obejrzenia (czarna lista) i je porzucil"
     print(f"  pozostale granice: {w['pozostale_granice']} (lacznie {w['pozostale_granice_dl_m']} m){uwaga}")
+    if dom:
+        print(f"  domykanie pokrycia: {dom.get('postojow')} postojow, {dom.get('czas_s')} s; {dom.get('powod')}")
+        for c in (dom.get("pozostale") or [])[:5]:
+            print(f"    nie do obejrzenia: {c.get('typ')} przy x = {c.get('x')}, y = {c.get('y')}")
+    if w.get("odrzucone_cele_powody"):
+        print("  odrzucone cele (faza: typ: powod -> ile razy):")
+        for k, v in w["odrzucone_cele_powody"].items():
+            print(f"    {k} -> {v}")
     if w["zgodnosc_mediana"] is not None:
         print(f"  zgodnosc dopasowania skanow: mediana {w['zgodnosc_mediana']}, minimum {w['zgodnosc_min']}; "
               f"najwieksza poprawka polozenia {w['poprawka_max_cm']} cm")
@@ -175,7 +183,7 @@ def drukuj(w):
           f"zatrzymania przez przeszkode: {w['zatrzymania_przez_przeszkode']}")
 
 
-def rysuj(m, s, postoje, dojechane, niedojechane, granice, plamy, w, sciezka):
+def rysuj(m, s, postoje, dojechane, niedojechane, granice, plamy, w, sciezka, fazy=None):
     """Widok z gory (do przodu = do gory, w prawo = -y) z polami: dojechane, nieodwiedzone i granicami."""
     k = m.k
     ny, nx = s["ok"].shape
@@ -205,8 +213,11 @@ def rysuj(m, s, postoje, dojechane, niedojechane, granice, plamy, w, sciezka):
     gy, gx = np.nonzero(granice)
     if len(gy):
         ax.plot(-m.srodek(gy + s["y0"]), m.srodek(gx + s["x0"]), "s", color="#c2185b", ms=2.5, zorder=3)
-    ax.plot(-postoje[:, 1], postoje[:, 0], "-", color="#d32f2f", lw=1.3, zorder=4)
-    ax.plot(-postoje[:, 1], postoje[:, 0], "o", color="#d32f2f", ms=3.5, zorder=5)
+    fazy = list(fazy) if fazy is not None else [""] * len(postoje)
+    for i in range(1, len(postoje)):
+        kolor = KOLORY_FAZ.get(fazy[i], "#d32f2f")
+        ax.plot(-postoje[i - 1:i + 1, 1], postoje[i - 1:i + 1, 0], "-", color=kolor, lw=1.3, zorder=4)
+        ax.plot(-postoje[i, 1], postoje[i, 0], "o", color=kolor, ms=3.5, zorder=5)
     ax.plot(-postoje[0, 1], postoje[0, 0], "^", color="tab:green", ms=8, mec="black", mew=0.6, zorder=6)
     ax.plot(-postoje[-1, 1], postoje[-1, 0], "s", color="tab:blue", ms=6, mec="black", mew=0.6, zorder=6)
     for a in plamy[:5]:
@@ -219,7 +230,9 @@ def rysuj(m, s, postoje, dojechane, niedojechane, granice, plamy, w, sciezka):
         Line2D([], [], marker="s", ls="", color=(0.86, 0.86, 0.86), mec="0.5", ms=9, label="nieznane"),
         Line2D([], [], marker="s", ls="", color=(0.12, 0.12, 0.12), ms=9, label="przeszkoda"),
         Line2D([], [], marker="s", ls="", color="#c2185b", ms=4, label="granica, której robot nie obejrzał"),
-        Line2D([], [], color="#d32f2f", marker="o", ms=4, label="tor robota i postoje"),
+        Line2D([], [], color="#d32f2f", marker="o", ms=4, label="tor i postoje: eksploracja"),
+        Line2D([], [], color=KOLORY_FAZ["domykanie"], marker="o", ms=4, label="domykanie pokrycia"),
+        Line2D([], [], color=KOLORY_FAZ["powrot"], marker="o", ms=4, label="powrót na start"),
         Line2D([], [], marker="^", ls="", color="tab:green", mec="black", label="start"),
         Line2D([], [], marker="s", ls="", color="tab:blue", mec="black", ms=6, label="koniec"),
     ]
@@ -231,6 +244,8 @@ def rysuj(m, s, postoje, dojechane, niedojechane, granice, plamy, w, sciezka):
             f"(promień odwiedzin {w['promien_odwiedzin_m']:.2f} m od toru)",
             f"pozostałe granice: {w['pozostale_granice']}",
             f"postojów: {w['postojow']}, droga {w['droga_m']} m"]
+    if w.get("domykanie"):
+        opis.append(f"domykanie: {w['domykanie'].get('postojow')} postojów, {w['domykanie'].get('czas_s')} s")
     if w["zgodnosc_mediana"] is not None:
         opis.append(f"zgodność skanów: mediana {w['zgodnosc_mediana']}, min {w['zgodnosc_min']}")
     ax_opis.text(0.03, 0.0, "\n".join(opis), transform=ax_opis.transAxes, fontsize=8, va="bottom", ha="left")
@@ -252,6 +267,10 @@ def kontrola_przed_startem(profil):
     wym = (robot.PRZOD_OD_LIDARU, robot.DLUGOSC_ROBOTA, robot.SZEROKOSC_ROBOTA)
     print(f"Wymiary robota w robot.py: przod od lidaru {wym[0]:.2f} m, dlugosc {wym[1]:.2f} m, "
           f"szerokosc {wym[2]:.2f} m")
+    ob = robot.OBRYS_BEZPIECZNY
+    print(f"Obrys bezpieczny (do planowania i hamowania): kwadrat +-{ob[1]:.2f} m wokol lidaru "
+          f"(min. zasieg lidaru {robot.ZASIEG_MIN:.2f} m), przejscie musi miec co najmniej "
+          f"{(ob[1] - ob[0]) + 2 * pl.MARGINES:.2f} m")
     if tuple(round(v, 3) for v in wym) == WYMIARY_Z_KODU:
         print("  UWAGA: to nadal wartosci poczatkowe z komentarzem ZMIERZ! - zmierz robota linijka i popraw robot.py.")
     print("Przed startem sprawdz:")

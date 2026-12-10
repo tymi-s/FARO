@@ -111,3 +111,46 @@ def test_brak_odczytu_temperatury_nie_przerywa(monkeypatch):
     monkeypatch.setattr(eksploracja.robot, "temperatura", lambda: None)
     e.sprawdz_temp()
     assert e.temp_max is None
+
+
+class LidarZPrzerwa:
+    """Atrapa lidaru: ostatni pomiar jest stary przez kilka pierwszych pytan, potem swiezy."""
+
+    def __init__(self, stary_n):
+        self.n, self.stary_n = 0, stary_n
+
+    def wiek(self):
+        self.n += 1
+        return 0.55 if self.n <= self.stary_n else 0.02
+
+
+def zegar_testowy(monkeypatch):
+    t = [0.0]
+    monkeypatch.setattr(eksploracja, "czas", lambda: t[0])
+    monkeypatch.setattr(eksploracja, "czekaj", lambda s: t.__setitem__(0, t[0] + s))
+
+
+def test_czeka_na_swiezy_lidar_przed_jazda(monkeypatch):
+    zegar_testowy(monkeypatch)
+    lidar = LidarZPrzerwa(stary_n=10)
+    e = eksploracja.Eksploracja(eksploracja.argumenty([]), None, None, lidar)
+    monkeypatch.setattr(e, "sprawdz_temp", lambda: None)
+    assert e.czekaj_na_lidar()
+    assert lidar.n > 10                              # poczekal, az dane sie odnowia
+    assert 0.1 < e.czekanie_lidar[0] < eksploracja.LIDAR_CZEKAJ_MAX
+
+
+def test_martwy_lidar_nie_blokuje_na_zawsze(monkeypatch):
+    zegar_testowy(monkeypatch)
+    e = eksploracja.Eksploracja(eksploracja.argumenty([]), None, None, LidarZPrzerwa(stary_n=10 ** 9))
+    monkeypatch.setattr(e, "sprawdz_temp", lambda: None)
+    assert not e.czekaj_na_lidar()                   # po limicie oddaje sterowanie (jazda zatrzyma sie sama)
+    assert abs(e.czekanie_lidar[0] - eksploracja.LIDAR_CZEKAJ_MAX) < 0.05
+
+
+def test_swiezy_lidar_nie_opoznia_jazdy(monkeypatch):
+    zegar_testowy(monkeypatch)
+    e = eksploracja.Eksploracja(eksploracja.argumenty([]), None, None, LidarZPrzerwa(stary_n=0))
+    monkeypatch.setattr(e, "sprawdz_temp", lambda: None)
+    assert e.czekaj_na_lidar()
+    assert e.czekanie_lidar == []

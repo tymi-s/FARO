@@ -1,0 +1,37 @@
+{
+  "folder": "eksploracja_20261210_220011",
+  "powod_konca": "mapa kompletna: pozostale fragmenty (1 granic, 3 przeszkod) nie do obejrzenia z miejsc, gdzie robot sie miesci",
+  "postojow": 33,
+  "droga_m": 8.82,
+  "czas_s": 205.8,
+  "zobaczone_m2": 14.57,
+  "wolne_m2": 12.19,
+  "dostepne_m2": 5.09,
+  "odwiedzone_m2": 2.14,
+  "odwiedzone_proc": 42.0,
+  "promien_odwiedzin_m": 0.5,
+  "nieodwiedzone_plamy": [
+    {
+      "pole_m2": 1.41,
+      "x": 2.2,
+      "y": -1.14
+    },
+    {
+      "pole_m2": 1.05,
+      "x": 2.85,
+      "y": 1.1
+    },
+    {
+      "pole_m2": 0.5,
+      "x": -0.75,
+      "y": -0.37
+    }
+  ],
+  "pozostale_granice": 4,
+  "pozostale_granice_dl_m": 1.9,
+  "zgodnosc_min": 0.946,
+  "zgodnosc_mediana": 0.993,
+  "poprawka_max_cm": 5.1,
+  "zatrzymania_przez_przeszkode": 0,
+  "temp_max_C": 58.534
+}

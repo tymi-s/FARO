@@ -39,8 +39,18 @@ def wczytaj(folder):
     if (folder / "klatki.csv").exists():
         with open(folder / "klatki.csv", newline="", encoding="utf-8") as f:
             for w in csv.DictReader(f):
-                klatki.append({k: (float(v) if v not in ("", None) else None) for k, v in w.items()})
+                klatki.append({k: _liczba(v) for k, v in w.items()})
     return info, pomiary, klatki
+
+
+def _liczba(v):
+    """Pole z klatki.csv: liczba, None (puste) albo tekst (np. faza: eksploracja, domykanie, powrot)."""
+    if v in ("", None):
+        return None
+    try:
+        return float(v)
+    except ValueError:
+        return v
 
 
 def chmura_eksploracji(folder, zasieg=None):

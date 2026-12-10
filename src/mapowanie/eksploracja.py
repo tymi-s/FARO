@@ -10,7 +10,11 @@ Jak to dziala (jedz - stan - skanuj):
      znieksztalcony ruchem, wiec dopasowanie do mapy (slam.py) daje dokladne polozenie robota. Gdy robot
      prawie sie nie przesunal, choc jechal, utknal na czyms niewidocznym dla lidaru: to miejsce trafia
      do mapy jako przeszkoda.
-  5. Skan trafia do mapy i wracamy do punktu 2. Gdy celow nie ma, robot wraca na start.
+  5. Skan trafia do mapy i wracamy do punktu 2.
+  6. Domykanie pokrycia (planowanie.py, tryb 'domykanie'): dokladnosc jest wazniejsza niz krotka trasa,
+     wiec robot dojezdza jeszcze do kazdego miejsca, w ktorym sie miesci, a nie byl blizej niz 0,5 m,
+     i oglada z bliska miejsca niepewne (takze granice odrzucone w eksploracji). Na tych postojach
+     skanuje dluzej (SKAN_DOKLADNY). Potem robot wraca na start.
 Na koniec zapisuje dane do src/dane/eksploracja_RRRRMMDD_GGMMSS/ i rysuje mapy (mapa_eksploracji.py):
 mapa.png (siatka zajetosci i chmura punktow), mapa_czysta.png (sciany, katy, nozki) oraz
 mapa_zajetosci.npz (do pozniejszego przejazdu z pomiarem Wi-Fi).
@@ -48,10 +52,11 @@ PROG_OBROTU = 3.0           # [st.] wiekszy blad kursu (z dopasowania) = obrot w
 SPOKOJ = 0.25               # [s] postoj przed skanem (robot przestaje sie toczyc)
 SKAN = 0.8                  # [s] skan na postoju
 SKAN_STARTU = 2.0           # [s] skan na starcie (w tym czasie kalibracja zyroskopu)
+SKAN_DOKLADNY = 1.6         # [s] skan na postoju przy domykaniu pokrycia (miejsca niepewne)
 PREDKOSCI = {"przod": 0.28, "tyl": 0.28, "bok": 0.22, "skos": 0.18}   # [m/s] przy MOC; uczone w trakcie
 NARZUT_CZASU = 0.08         # [s] dodatkowy czas odcinka na rozpedzanie
 # bezpieczenstwo w trakcie jazdy
-MARGINES_BOCZNY = 0.04      # [m] pas wokol obrysu robota, ktory musi byc pusty na drodze
+MARGINES_BOCZNY = 0.02      # [m] pas wokol obrysu bezpiecznego (+-16 cm), ktory musi byc pusty na drodze
 WYPRZEDZENIE = 0.12         # [m] + predkosc * 0.3 s: jak daleko przed robotem sprawdzamy
 OKNO_BEZP = 0.30            # [s] punkty lidaru z tylu czasu (ok. 2 obroty glowicy)
 MIN_PKT_PRZESZKODY = 2      # tyle punktow na drodze = stop
@@ -62,6 +67,11 @@ MAX_UTKNIEC = 3             # tyle razy z rzedu = koniec
 MAX_BEZ_POSTEPU = 6         # tyle postojow w kole 0,25 m = porzucenie celu
 MAX_POSTOJOW = 400
 MAX_POSTOJOW_POWROTU = 80
+MAX_POSTOJOW_DOMYKANIA = 250
+FAZY = {"granice": "eksploracja", "domykanie": "domykanie", "start": "powrot"}
+# powody konca, po ktorych robot jedzie dalej (domykanie, powrot); inne (awaria, zgubione polozenie) = stop
+KONCZACE = ("mapa kompletna", "pokrycie domkniete", "do pozostalych", "limit czasu", "zbyt wiele", "brak postepu",
+            "limit liczby")
 FOLDER_DANYCH = Path(__file__).resolve().parent.parent / "dane"
 MAX_TEMP = 75.0             # [st. C] powyzej tego przerywamy (Pi 3 zaczyna zwalniac przy 80)
 TEMP_CO = 1.0               # [s] jak czesto czytac temperature procesora
@@ -101,7 +111,7 @@ def _wejscie(px, py, ux, uy, prost):
     return np.maximum(a1, a2), np.minimum(b1, b2)
 
 
-def punkty_na_drodze(px, py, beta, zasieg, obrys=robot.OBRYS, margines=MARGINES_BOCZNY):
+def punkty_na_drodze(px, py, beta, zasieg, obrys=robot.OBRYS_BEZPIECZNY, margines=MARGINES_BOCZNY):
     """Maska punktow (uklad robota), na ktore robot najedzie w ciagu drogi `zasieg` jadac w kierunku beta.
     Liczy sie obrys z marginesem; punkty w samym obrysie (odbicia od robota) i obok drogi sa pomijane."""
     ux, uy = math.cos(beta), math.sin(beta)
@@ -139,6 +149,7 @@ class Eksploracja:
         self._t_temp = -1e9            # kiedy ostatnio czytano temperature
         self.temp_max = None           # najwyzsza zmierzona temperatura procesora [st. C]
         self.czekanie_lidar = []       # ile sekund czekano na swiezy pomiar lidaru przed jazda (gdy dluzej niz 0,05 s)
+        self.faza = "skan startowy"
 
     # ---- pomocnicze ----
     def kurs_mapy(self):
@@ -195,7 +206,7 @@ class Eksploracja:
         self.mapa.dodaj_skan(poza, px, py, obrys=robot.OBRYS)
         k = {"nr": len(self.klatki), "t0": t0 - self.t_ref, "t1": t1 - self.t_ref, "i0": i0, "i1": i1,
              "x": poza[0], "y": poza[1], "kurs_deg": math.degrees(poza[2]), "punktow": len(px),
-             "t_wstawienia_ms": (czas() - t_wst) * 1000}
+             "t_wstawienia_ms": (czas() - t_wst) * 1000, "faza": self.faza}
         if dop is not None:
             k.update(zgodnosc=dop["zgodnosc"], ocena=dop["ocena"], niejednoznacznosc=dop["niejednoznacznosc"],
                      poprawka_m=math.hypot(poza[0] - przewid[0], poza[1] - przewid[1]),
@@ -284,12 +295,12 @@ class Eksploracja:
                 "v": v, "beta_deg": math.degrees(beta), "punkty_na_drodze": n_przeszk}
 
     # ---- glowna petla ----
-    def postoj_i_dopasowanie(self, start, kierunek, droga):
+    def postoj_i_dopasowanie(self, start, kierunek, droga, czas_skanu=SKAN):
         """Skan na postoju, dopasowanie do mapy (okno obejmuje caly odcinek od startu) i dodanie do mapy.
         Zwraca (dopasowanie, ok)."""
         czekaj(SPOKOJ)
         for proba in range(2):
-            i0, i1, t0, t1, yaw = self.skan(SKAN)
+            i0, i1, t0, t1, yaw = self.skan(czas_skanu)
             th_pred = math.radians(yaw) + self.offset_kursu
             px, py = self.punkty(i0, i1)
             t_dop = czas()
@@ -304,10 +315,13 @@ class Eksploracja:
         return dop, False
 
     def petla(self, tryb, max_postojow):
-        """Kolejne odcinki w trybie 'granice' (eksploracja) albo 'start' (powrot). Zwraca powod konca."""
+        """Kolejne odcinki w trybie 'granice' (eksploracja), 'domykanie' (dojazd do nieodwiedzonych miejsc
+        i ogladanie z bliska miejsc niepewnych) albo 'start' (powrot). Zwraca powod konca."""
         bez_postepu = 0
+        self.faza = FAZY[tryb]
+        czas_skanu = SKAN_DOKLADNY if tryb == "domykanie" else SKAN
         for _ in range(max_postojow):
-            if tryb == "granice" and self.t() > self.args.max_czas * 60:
+            if tryb != "start" and self.t() > self.args.max_czas * 60:
                 return f"limit czasu {self.args.max_czas:.0f} min"
             t_planu = czas()
             ruch = self.planer.plan(self.poza, tryb)
@@ -315,18 +329,25 @@ class Eksploracja:
             if ruch["typ"] == "koniec":
                 return ruch["powod"]
             x, y, th = self.poza
-            info_gr = self.planer.ostatni.get("liczba_granic")
-            info_ob = self.planer.ostatni.get("liczba_obejrzen")
-            print(f"[{len(self.klatki):3d}] ({x:+.2f}, {y:+.2f}) kurs {math.degrees(th):+.1f} st."
-                  + (f" | granice: {info_gr}, do obejrzenia: {info_ob}" if info_gr is not None else "")
-                  + f" | {ruch['powod']}: {ruch['opis']} (plan {t_planu * 1000:.0f} ms)")
+            o = self.planer.ostatni
+            if tryb == "domykanie":
+                info = (f" | nieodwiedzone: {o.get('liczba_plam')}, niepewne: {o.get('liczba_granic')}, "
+                        f"przeszkody: {o.get('liczba_obejrzen')}")
+            elif o.get("liczba_granic") is not None:
+                info = f" | granice: {o.get('liczba_granic')}, do obejrzenia: {o.get('liczba_obejrzen')}"
+            else:
+                info = ""
+            cel = ruch.get("cel_opis")
+            gdzie = f" przy ({cel['x']:+.2f}, {cel['y']:+.2f})" if cel and cel.get("x") is not None else ""
+            print(f"[{len(self.klatki):3d}] ({x:+.2f}, {y:+.2f}) kurs {math.degrees(th):+.1f} st.{info}"
+                  f" | {ruch['powod']}{gdzie}: {ruch['opis']} (plan {t_planu * 1000:.0f} ms)")
             if self.args.krokowo:
                 print(pl.ascii_mapa(self.planer, self.poza, ruch=ruch))
                 odp = input("Enter = jedz, p = porzuc ten cel, q = koniec: ").strip().lower()
                 if odp == "q":
                     return "przerwano (q)"
                 if odp == "p":
-                    self.planer.porzuc_cel()
+                    self.planer.porzuc_cel("porzucony recznie (p)")
                     continue
             if abs(math.degrees(self.kurs_mapy())) > PROG_OBROTU:
                 obr = self.obroc(-math.degrees(self.kurs_mapy()))
@@ -342,12 +363,13 @@ class Eksploracja:
             else:
                 droga_pl = jazda["v"] * max(0.0, jazda["czas_jazdy"] - NARZUT_CZASU)
             alfa = ruch["kierunek"]
-            dop, ok = self.postoj_i_dopasowanie(poczatek, alfa, droga_pl)
+            dop, ok = self.postoj_i_dopasowanie(poczatek, alfa, droga_pl, czas_skanu)
             if not ok:
                 self.ruchy.append({**self._opis_ruchu(ruch, jazda), "droga_m": None})
                 return "robot zgubil polozenie (skan nie pasuje do mapy)"
             dx, dy = self.poza[0] - poczatek[0], self.poza[1] - poczatek[1]
             droga = dx * math.cos(alfa) + dy * math.sin(alfa)
+            self.planer.odwiedz(self.poza)
             self.ruchy.append({**self._opis_ruchu(ruch, jazda), "droga_m": droga,
                                "w_bok_m": -dx * math.sin(alfa) + dy * math.cos(alfa), "t_planu_ms": t_planu * 1000})
             uwaga = ""
@@ -380,7 +402,7 @@ class Eksploracja:
             if len(ostatnie) == MAX_BEZ_POSTEPU and max(math.hypot(a[0] - ostatnie[-1][0], a[1] - ostatnie[-1][1])
                                                         for a in ostatnie) < 0.25:
                 bez_postepu += 1
-                self.planer.porzuc_cel()
+                self.planer.porzuc_cel("robot krazy w jednym miejscu")
                 self.historia.clear()
                 print("      robot krazy w jednym miejscu - porzucam ten cel")
                 if bez_postepu >= 3:
@@ -388,7 +410,9 @@ class Eksploracja:
         return "limit liczby postojow"
 
     def _opis_ruchu(self, ruch, jazda):
-        return {"nr": len(self.ruchy), "t_s": round(self.t(), 3), "plan": ruch["powod"], "opis": ruch["opis"],
+        cel = ruch.get("cel_opis") or {}
+        return {"nr": len(self.ruchy), "t_s": round(self.t(), 3), "faza": self.faza, "plan": ruch["powod"],
+                "cel_x": cel.get("x"), "cel_y": cel.get("y"), "opis": ruch["opis"],
                 "kierunek_deg": round(math.degrees(ruch["kierunek"]), 1), "dlugosc_plan_m": round(ruch["dlugosc"], 3),
                 "beta_deg": round(jazda["beta_deg"], 1), "klasa": jazda["klasa"], "v_model": round(jazda["v"], 3),
                 "czas_jazdy_s": round(jazda["czas_jazdy"], 3), "powod_stopu": jazda["powod"]}
@@ -419,14 +443,21 @@ class Eksploracja:
         i1, t1 = self.lidar.liczba(), czas()
         self.wynik["bias_zyro_dps"] = round(bias, 4)
         self.dodaj_klatke(i0, i1, t0, t1, self.poza)
+        self.planer.odwiedz(self.poza)
         print(f"Offset zyroskopu {bias:+.3f} st./s, skan startowy: {self.klatki[0]['punktow']} punktow.")
 
         powod = self.petla("granice", MAX_POSTOJOW)
         self.wynik["powod"] = powod
         print(f"Koniec eksploracji: {powod}.")
-        konczace = ("mapa kompletna", "do pozostalych", "limit czasu", "zbyt wiele granic", "brak postepu",
-                    "limit liczby")
-        if not args.bez_powrotu and powod.startswith(konczace):
+        if not args.bez_domykania and powod.startswith(KONCZACE) and not powod.startswith("limit czasu"):
+            print("Domykanie pokrycia: dojazd do nieodwiedzonych miejsc i ogladanie z bliska miejsc niepewnych...")
+            self.planer.poprzedni = None
+            n0, t0 = len(self.klatki), self.t()
+            powod = self.petla("domykanie", MAX_POSTOJOW_DOMYKANIA)
+            self.wynik["domykanie"] = {"powod": powod, "postojow": len(self.klatki) - n0,
+                                       "czas_s": round(self.t() - t0, 1), "pozostale": self.planer.pozostale}
+            print(f"Koniec domykania: {powod}.")
+        if not args.bez_powrotu and powod.startswith(KONCZACE):
             print("Powrot na start...")
             self.planer.poprzedni = None
             powrot = self.petla("start", MAX_POSTOJOW_POWROTU)
@@ -472,16 +503,19 @@ def zapisz(folder, eks, args):
                             obserwowane=mapa.obserwowane[y0:y1, x0:x1], wirtualne=mapa.wirtualne[y0:y1, x0:x1],
                             x0=mapa.p0 + x0 * mapa.k, y0=mapa.p0 + y0 * mapa.k, komorka=mapa.k,
                             prog_zajete=slam.PROG_ZAJETE, prog_wolne=slam.PROG_WOLNE)
-    nazwy = ["MOC", "KP_KURSU", "PROG_OBROTU", "SPOKOJ", "SKAN", "MARGINES_BOCZNY", "WYPRZEDZENIE"]
+    nazwy = ["MOC", "KP_KURSU", "PROG_OBROTU", "SPOKOJ", "SKAN", "SKAN_DOKLADNY", "MARGINES_BOCZNY", "WYPRZEDZENIE"]
     info = {
         "data": datetime.now().isoformat(timespec="seconds"),
         "argumenty": {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()},
         "ustawienia": {n_: globals()[n_] for n_ in nazwy},
         "robot": {"KAT_PRZODU": robot.KAT_PRZODU, "LIDAR_ZGODNIE_Z_ZEGAREM": robot.LIDAR_ZGODNIE_Z_ZEGAREM,
                   "KOR": robot.KOR, "PRZOD_OD_LIDARU": robot.PRZOD_OD_LIDARU,
+                  "OBRYS_BEZPIECZNY": [round(v, 3) for v in robot.OBRYS_BEZPIECZNY],
                   "DLUGOSC_ROBOTA": robot.DLUGOSC_ROBOTA, "SZEROKOSC_ROBOTA": robot.SZEROKOSC_ROBOTA},
-        "planowanie": {"MARGINES": args.margines, "R_OBSERWACJI": pl.R_OBSERWACJI, "MAX_ODCINEK": args.max_odcinek,
-                       "KIERUNKI": args.kierunki, "MAX_PROMIEN": args.max_promien, "ZASIEG_MAPY": args.zasieg},
+        "planowanie": {"MARGINES": args.margines, "R_OBSERWACJI": pl.R_OBSERWACJI, "KAT_WGLADU": pl.KAT_WGLADU,
+                       "MAX_ODCINEK": args.max_odcinek, "KIERUNKI": args.kierunki, "MAX_PROMIEN": args.max_promien,
+                       "ZASIEG_MAPY": args.zasieg, "PROMIEN_ODWIEDZIN": pl.PROMIEN_ODWIEDZIN, "MIN_PLAMA": pl.MIN_PLAMA,
+                       "R_DOKLADNIE": pl.R_DOKLADNIE, "MAX_PROB": pl.MAX_PROB},
         "wyniki": {**eks.wynik, "postojow": len(eks.klatki), "odcinkow": len(eks.ruchy),
                    "czas_s": round(eks.t(), 1) if eks.t_ref else None,
                    "droga_m": round(sum(abs(r["droga_m"] or 0) for r in eks.ruchy), 2),
@@ -489,7 +523,8 @@ def zapisz(folder, eks, args):
                    "restarty_lidaru": lid.restarty, "bledy_i2c": zyro.bledy_i2c,
                    "lidar_przerwy_ponad_0.3_s": int((np.diff(t) > 0.3).sum()) if len(t) > 1 else 0,
                    "lidar_najdluzsza_przerwa_s": round(float(np.diff(t).max()), 2) if len(t) > 1 else 0.0,
-                   "czekanie_na_lidar_przed_jazda_s": [round(x, 2) for x in eks.czekanie_lidar]},
+                   "czekanie_na_lidar_przed_jazda_s": [round(x, 2) for x in eks.czekanie_lidar],
+                   "odrzucone_cele": eks.planer.dziennik},
     }
     (folder / "info.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
     return info
@@ -501,6 +536,8 @@ def argumenty(argv=None):
     p.add_argument("--tak", action="store_true", help="start bez pytania o Enter")
     p.add_argument("--max-czas", type=float, default=15.0, help="limit czasu eksploracji [min] (domyslnie 15)")
     p.add_argument("--bez-powrotu", action="store_true", help="nie wracaj na start po eksploracji")
+    p.add_argument("--bez-domykania", action="store_true",
+                   help="bez domykania pokrycia (dojazdu do nieodwiedzonych i niepewnych miejsc po eksploracji)")
     p.add_argument("--podglad", action="store_true", help="po kazdym postoju rysuj podglad.png (wolniej)")
     p.add_argument("--kierunki", type=int, choices=(4, 8), default=8,
                    help="4 = tylko przod/tyl/boki, 8 = tez ukosy (domyslnie 8)")

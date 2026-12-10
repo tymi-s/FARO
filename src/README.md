@@ -101,6 +101,7 @@ które lidar widzi w swojej płaszczyźnie. Ta mapa posłuży potem do przejazdu
 | `tests/symulator/` | Symulator pokoju i robota: ten sam kod co na robocie, bez sprzętu |
 | `tests/test_mapowanie.py` | Testy jednostkowe (`uv run pytest`, bez sprzętu) |
 | `tests/test_eksploracja_probna.py` | Test raportu pokrycia |
+| `tests/test_domykanie.py` | Testy widoku granic, domykania pokrycia i wyjazdu z ciasnego miejsca |
 
 ### Jak robot wybiera drogę
 
@@ -111,20 +112,38 @@ które lidar widzi w swojej płaszczyźnie. Ta mapa posłuży potem do przejazdu
    Okno szukania obejmuje cały odcinek od miejsca startu, więc położenie zgadza się także wtedy,
    gdy robot utknie i nie przejedzie zaplanowanej drogi.
 3. Cele jazdy:
-   - **granica**: wolne miejsce mapy, które sąsiaduje z miejscem jeszcze niewidzianym (metoda granic),
+   - **granica**: wolne miejsce mapy, które sąsiaduje z miejscem jeszcze niewidzianym (metoda granic).
+     Robot jedzie tam, skąd **widzi** nieznane za granicą: prosty promień przez wolne komórki (do 1 m)
+     wchodzi w nieznane od strony wolnego miejsca, najwyżej 60° od kierunku „w głąb”. Sama bliskość
+     nie wystarcza: granica bywa krawędzią cienia za rogiem i z boku nic za nią nie widać (tak
+     w przejeździe z 10.12.2026 planer porzucił lewe skrzydło pokoju),
    - **przeszkoda do obejrzenia**: ściana albo mebel widziane tylko z daleka (ponad 2,5 m) albo
      prawie po stycznej (ponad 65° od prostopadłej). Robot podjeżdża, żeby zmierzyć je dokładnie.
 
    Do mapy trafiają tylko pomiary z odległości do 3 m (opcja `--zasieg`), więc każdą ścianę robot
    mierzy z bliska.
 4. Koszt dojazdu do celów liczy algorytm Dijkstry po komórkach mapy (5 cm), w których robot mieści się
-   z zapasem 10 cm. Robot wybiera prosty odcinek, na którego końcu koszt jest najmniejszy.
-5. Gdy celów nie ma albo pozostałe są nieosiągalne (np. szczelina za szafą), robot wraca na start.
+   z zapasem 8 cm. Robot wybiera prosty odcinek, na którego końcu koszt jest najmniejszy. Odcinek kończy
+   się w środku komórki, więc odchyłka z poprzedniego odcinka się nie sumuje. W wąskim przejściu
+   (np. między nogami stołu) wolno też krótszy odcinek ustawiający.
+5. **Domykanie pokrycia.** Gdy celów eksploracji nie ma, robot (bo dokładność jest ważniejsza niż krótka
+   trasa) dojeżdża jeszcze do każdego miejsca, w którym się mieści, a nie był bliżej niż 0,5 m
+   (plamy od 0,25 m²), i ogląda z bliska miejsca niepewne: nieznane za granicami (także porzuconymi
+   w eksploracji) i komórki widziane, ale niepewne, z dala od przeszkód. Na tych postojach skanuje
+   dłużej (1,6 s). Każde miejsce niepewne ogląda raz z najbliższego miejsca z widokiem; jeśli nadal
+   nic nie widać (szyba, lustro), zapisuje je z powodem w `info.json` (`odrzucone_cele`).
+6. Gdy mapa zamknie robota w ciasnym miejscu (np. nogi stołu „urosną” po kolejnych skanach),
+   wyjeżdża trasą z twardym marginesem 2 cm. Na koniec wraca na start.
 
 ### Bezpieczeństwo
 
-- W trakcie jazdy lidar pilnuje pasa, w który robot wjedzie w ciągu ok. 0,2 m (obrys + 4 cm).
+- W trakcie jazdy lidar pilnuje pasa, w który robot wjedzie w ciągu ok. 0,2 m (obrys bezpieczny + 2 cm).
   Coś w tym pasie = natychmiastowy stop.
+- **Obrys bezpieczny:** do planowania i hamowania robot jest kwadratem ±16 cm wokół lidaru
+  (`PROMIEN_BEZPIECZNY` w `robot.py`), niezależnie od prawdziwego kształtu. Lidar nie widzi bliżej niż 15 cm
+  (A1M8), więc 16 cm gwarantuje, że wszystko, co może dotknąć robota, jest dla lidaru widoczne. Jeśli
+  zmierzone wymiary wychodzą poza 16 cm, obrys bezpieczny rośnie sam. Z marginesem planowania 8 cm
+  najwęższe przejście ma ok. 0,48 m.
 - Lidar nie widzi rzeczy poniżej swojej płaszczyzny (kable, progi, niskie pudełka, podstawa krzesła
   obrotowego). Gdy robot jechał, a według dopasowania skanów prawie się nie przesunął, uznaje, że
   utknął: dopisuje w tym miejscu przeszkodę do mapy i dalej ją omija. Trzy razy z rzędu = koniec.
@@ -133,8 +152,8 @@ które lidar widzi w swojej płaszczyźnie. Ta mapa posłuży potem do przejazdu
 ### Przed pierwszym uruchomieniem
 
 1. Zmierz robota i wpisz wymiary w `mapowanie/robot.py`: `PRZOD_OD_LIDARU` (od środka głowicy lidaru
-   do przodu robota), `DLUGOSC_ROBOTA`, `SZEROKOSC_ROBOTA` (z kołami). Korzystają z nich planowanie
-   i pilnowanie drogi.
+   do przodu robota), `DLUGOSC_ROBOTA`, `SZEROKOSC_ROBOTA` (z kołami). Korzystają z nich filtrowanie odbić od samego robota
+   i (gdy wychodzą poza ±16 cm od lidaru) obrys bezpieczny używany przez planowanie i pilnowanie drogi.
 2. Przygotuj pokój: zamknij drzwi, zabierz z podłogi kable i niskie rzeczy, krzesło obrotowe wsuń pod
    biurko. Wyjdź z pokoju albo stój nieruchomo przy ścianie (osoby w pokoju psują mapę).
 3. Pierwsza próba w trybie krokowym: przed każdym odcinkiem mapa w znakach i Enter. Znaki: `#` przeszkoda,
@@ -155,11 +174,12 @@ Najlepiej uruchamiać w `tmux` (SETUP.md): wtedy zerwanie SSH nie przerywa ekspl
 | `--max-czas` | 15 | limit czasu eksploracji [min] |
 | `--max-temp` | 75 | przerwij, gdy procesor osiągnie tę temperaturę [°C] (zapisuje dane jak po Ctrl+C) |
 | `--kierunki` | 8 | 4 = tylko przód, tył i boki |
-| `--margines` | 0,10 | odstęp od przeszkód przy planowaniu [m] |
+| `--margines` | 0,08 | odstęp obrysu bezpiecznego (±16 cm od lidaru) od przeszkód przy planowaniu [m] |
 | `--max-odcinek` | 0,6 | najdłuższy odcinek między postojami [m] |
 | `--zasieg` | 3,0 | z jakiej odległości robot musi zmierzyć każdą ścianę [m] (mniej = dokładniej, dłużej) |
 | `--max-promien` | 8,0 | jak daleko od startu badać [m] |
 | `--bez-powrotu` | wył. | nie wracaj na start po eksploracji |
+| `--bez-domykania` | wył. | bez domykania pokrycia (do porównań: sama metoda granic) |
 | `--podglad` | wył. | po każdym postoju zapisz `podglad.png` (wolniej) |
 
 ### Próbna eksploracja z raportem pokrycia
@@ -185,11 +205,14 @@ Raport (`pokrycie.png`, `pokrycie.json` w folderze eksploracji) mówi:
   (ta sama przestrzeń konfiguracji co przy planowaniu);
 - **odwiedzone**: dostępne miejsca nie dalej niż 0,5 m od toru robota (`--promien`);
 - **pozostałe granice**: miejsca, których robot nie zdołał obejrzeć;
+- **domykanie pokrycia**: ile postojów i czasu zajęło i jakie miejsca zostały (z powodem);
+- **odrzucone cele**: ile celów i z jakiego powodu planer porzucił (eksploracja i domykanie osobno);
 - **jakość lokalizacji**: zgodność dopasowania skanów (mediana i minimum) i największa poprawka położenia.
 
-Metoda granic wymaga, żeby robot **zobaczył** każde miejsce, a nie żeby w nim stanął, więc w typowym pokoju
-odwiedzone jest tylko część dostępnego obszaru (w symulacji 40–70 %). Dojazd do każdego węzła siatki
-pomiarowej będzie osobnym etapem.
+Tor na `pokrycie.png` ma kolory faz: czerwony to eksploracja, fioletowy domykanie, szary powrót.
+Sama metoda granic wymaga tylko, żeby robot **zobaczył** każde miejsce, więc bez domykania odwiedza
+40–70 % dostępnego obszaru (symulacja). Domykanie podnosi to do ok. 93–97 %. Pozostałe nieodwiedzone
+plamy to miejsca, do których robot nie dał rady wjechać.
 
 ### Wyniki
 
@@ -205,6 +228,9 @@ Folder `dane/eksploracja_RRRRMMDD_GGMMSS/`:
 | `punkty.npz`, `imu.npz`, `sterowanie.csv` | Surowe pomiary lidaru i żyroskopu, moce kół |
 | `info.json` | Ustawienia i podsumowanie |
 | `pokrycie.png`, `pokrycie.json` | Raport pokrycia pokoju (tylko po `eksploracja_probna.py`) |
+
+W `klatki.csv` i `ruchy.csv` kolumna `faza` mówi, czy postój był w eksploracji, domykaniu czy powrocie;
+w `ruchy.csv` kolumny `cel_x`, `cel_y` podają środek celu, do którego robot jechał.
 
 Mapy można narysować ponownie (też na laptopie):
 `uv run python mapowanie/mapa_eksploracji.py dane/eksploracja_RRRRMMDD_GGMMSS`
@@ -236,6 +262,24 @@ na Pi, które dodadzą ok. 1 s na postój):
 | `pokoj_L`, `--trudny` | 34 | 191 | 89% | 8/8 | 1,0 cm | 0,4 / 2,2 cm | 0 |
 | `pokoj_L_pudlo` | 23 | 79 | 89% | 8/8 | 1,1 cm | 0,4 / 0,7 cm | 1 (pudło, wykryte) |
 
+Wyniki symulacji z 10.12.2026 po zmianach z tego dnia (obrys bezpieczny ±16 cm, miejsca obserwacji granic
+z widokiem, domykanie pokrycia), opcje domyślne, czas symulacji 5 razy szybciej. „Przed” to ta sama
+symulacja z planerem sprzed zmian w planowaniu (z obrysem ±16 cm). Odwiedzone liczy raport pokrycia
+(do 0,5 m od toru). Czas symulowany zawiera też obliczenia planera, które w symulatorze trwają dłużej
+niż na Pi, więc służy tylko do porównania wersji:
+
+| Pokój | Postoje (przed → po) | Czas [s] | Droga [m] | Odwiedzone | Pokrycie powierzchni | Nogi mebli | Maks. błąd położenia | Najechania |
+|-------|----------------------|----------|-----------|------------|----------------------|------------|----------------------|------------|
+| `prostokat` | 10 → 26 | 62 → 198 | 3,4 → 11,0 | 32% → 93% | 100% → 100% | 4/4 | 1,3 cm | 0 |
+| `korytarz` | 17 → 23 | 101 → 167 | 8,6 → 11,8 | 82% → 94% | 98% → 100% | – | 1,5 cm | 0 |
+| `pokoj_meble` | 9 → 27 | 63 → 209 | 4,4 → 13,1 | 46% → 95% | 94% → 96% | 9/9 | 1,1 cm | 0 |
+| `pokoj_L` | 21 → 35 | 174 → 293 | 9,7 → 18,5 | 64% → 93% | 90% → 90% | 8/8 | 1,3 cm | 0 |
+| `pokoj_L_pudlo` | 38 → 50 | 300 → 422 | 18,2 → 24,3 | 74% → 93% | 88% → 92% | 8/8 | 1,7 cm | 2 → 1 (pudło, wykryte) |
+
+Najechania to wykryte utknięcia na niskim pudle, którego lidar nie widzi (symulator liczy też każde
+pół sekundy pchania jako osobny kontakt). Domykanie celowo wjeżdża w nieodwiedzone miejsca, więc
+niewidoczne niskie przeszkody trzeba przed jazdą zabrać z podłogi.
+
 Pokrycie to część powierzchni ścian i mebli od strony pokoju, przy której jest punkt mapy (do 4 cm).
 Brakujące fragmenty w pokoju L to miejsca niewidoczne z podłogi, na której mieści się robot (szczelina
 za szafą, tył kosza przy ścianie).
@@ -259,7 +303,7 @@ Wynik trafia do folderu z danymi:
 
 Jak powstaje siatka:
 1. **Miejsca dostępne.** To komórki mapy, w których robot się mieści. Liczone są tak samo jak przy
-   planowaniu jazdy: obrys robota plus 10 cm zapasu nie może dotykać przeszkody ani miejsca nieznanego.
+   planowaniu jazdy: obrys bezpieczny robota (±16 cm od lidaru) plus 8 cm zapasu nie może dotykać przeszkody ani miejsca nieznanego.
    Do tego musi dać się do nich dojechać ze startu (algorytm Dijkstry po komórkach).
 2. **Kierunek ścian.** Program obraca punkty przeszkód o kolejne kąty od −45° do 45° i liczy
    histogramy ich współrzędnych. Ściana równoległa do osi trafia do jednego słupka, a ukośna rozkłada

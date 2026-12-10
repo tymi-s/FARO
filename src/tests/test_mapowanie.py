@@ -12,6 +12,7 @@ sys.path.insert(1, str(SRC / "tests" / "symulator"))
 
 import eksploracja  # noqa: E402
 import planowanie as pl  # noqa: E402
+import robot  # noqa: E402
 import slam  # noqa: E402
 from swiat import Pokoj, scenariusz  # noqa: E402
 
@@ -47,11 +48,26 @@ def test_dijkstra_w_metrach():
 
 def test_punkty_na_drodze():
     x = np.array([0.20, 0.20, -0.40, 0.0])      # przed robotem, przed i z boku, za robotem, przy boku
-    y = np.array([0.00, 0.30, 0.00, 0.13])
+    y = np.array([0.00, 0.30, 0.00, 0.20])
     m = eksploracja.punkty_na_drodze(x, y, beta=0.0, zasieg=0.25)
     assert m.tolist() == [True, False, False, False]
     m = eksploracja.punkty_na_drodze(x, y, beta=math.pi / 2, zasieg=0.25)   # jazda w lewo
     assert m.tolist() == [False, False, False, True]
+
+
+def test_obrys_bezpieczny_obejmuje_robota_i_martwa_strefe_lidaru():
+    ob, o = robot.OBRYS_BEZPIECZNY, robot.OBRYS
+    assert ob[0] <= o[0] and ob[1] >= o[1] and ob[2] <= o[2] and ob[3] >= o[3]
+    assert ob[1] > robot.ZASIEG_MIN and -ob[0] > robot.ZASIEG_MIN
+    assert ob[3] > robot.ZASIEG_MIN and -ob[2] > robot.ZASIEG_MIN
+    assert ob[1] == -ob[0] == ob[3] == -ob[2]
+
+
+def test_planer_uzywa_obrysu_bezpiecznego():
+    """Okno obrysu w komorkach: +-(16 cm + margines) w kazdym kierunku (kratka 5 cm, zaokraglane ostroznie)."""
+    k = 0.05
+    n = math.ceil((robot.OBRYS_BEZPIECZNY[1] + pl.MARGINES) / k - 1e-9)
+    assert pl.okno_obrysu(k, pl.MARGINES) == (-n, n, -n, n)
 
 
 def test_katy_padania():
@@ -92,7 +108,7 @@ def test_planer_jedzie_do_nieznanego():
     ruch = p.plan((0.0, 0.0, 0.0))
     assert ruch["typ"] == "ruch"
     assert math.cos(ruch["kierunek"]) > 0.5                  # dalsza czesc korytarza jest przed robotem
-    assert pl.MIN_ODCINEK - 1e-9 <= ruch["dlugosc"] <= pl.MAX_ODCINEK + 1e-9
+    assert pl.MIN_ODCINEK - 0.04 <= ruch["dlugosc"] <= pl.MAX_ODCINEK + 0.04     # do srodka komorki
 
 
 def test_przegrzanie_przerywa(monkeypatch):

@@ -97,8 +97,10 @@ które lidar widzi w swojej płaszczyźnie. Ta mapa posłuży potem do przejazdu
 | `mapowanie/slam.py` | Siatka zajętości i dopasowanie skanów do mapy (położenie robota) |
 | `mapowanie/planowanie.py` | Wybór kolejnego odcinka: granice znanego obszaru, przeszkody do obejrzenia, koszt dojazdu |
 | `mapowanie/mapa_eksploracji.py` | Mapy z zapisanej eksploracji (rysuje je też na laptopie) |
+| `mapowanie/eksploracja_probna.py` | Pierwsza jazda: ostrożne ustawienia, kontrola przed startem i raport pokrycia pokoju |
 | `tests/symulator/` | Symulator pokoju i robota: ten sam kod co na robocie, bez sprzętu |
 | `tests/test_mapowanie.py` | Testy jednostkowe (`uv run pytest`, bez sprzętu) |
+| `tests/test_eksploracja_probna.py` | Test raportu pokrycia |
 
 ### Jak robot wybiera drogę
 
@@ -160,6 +162,35 @@ Najlepiej uruchamiać w `tmux` (SETUP.md): wtedy zerwanie SSH nie przerywa ekspl
 | `--bez-powrotu` | wył. | nie wracaj na start po eksploracji |
 | `--podglad` | wył. | po każdym postoju zapisz `podglad.png` (wolniej) |
 
+### Próbna eksploracja z raportem pokrycia
+
+`mapowanie/eksploracja_probna.py` uruchamia tę samą eksplorację (`eksploracja.py`), ale z ostrożnymi
+ustawieniami na pierwszą jazdę (odcinki do 0,30 m, limit 5 minut), wypisuje listę kontrolną przed startem
+(w tym ostrzeżenie, jeśli wymiary robota w `robot.py` nadal są wartościami początkowymi) i po jeździe liczy
+raport pokrycia. Raport powstaje tylko z mapy robota, więc działa tak samo na robocie i w symulatorze.
+
+```bash
+cd ~/FARO/src
+uv run python mapowanie/eksploracja_probna.py --krokowo      # pierwsza próba, Enter przed każdym odcinkiem
+uv run python mapowanie/eksploracja_probna.py                # ostrożny profil, Enter = start
+uv run python mapowanie/eksploracja_probna.py --pelna        # ustawienia domyślne eksploracja.py
+uv run python mapowanie/eksploracja_probna.py --raport dane/eksploracja_RRRRMMDD_GGMMSS   # sam raport (też na laptopie)
+```
+Pozostałe opcje są takie jak w `eksploracja.py` (np. `--max-czas 10`) i nadpisują profil ostrożny.
+
+Raport (`pokrycie.png`, `pokrycie.json` w folderze eksploracji) mówi:
+
+- **zobaczone**: powierzchnia, którą lidar choć raz zobaczył;
+- **dostępne**: miejsca, w których może stanąć środek lidaru i do których da się dojechać ze startu
+  (ta sama przestrzeń konfiguracji co przy planowaniu);
+- **odwiedzone**: dostępne miejsca nie dalej niż 0,5 m od toru robota (`--promien`);
+- **pozostałe granice**: miejsca, których robot nie zdołał obejrzeć;
+- **jakość lokalizacji**: zgodność dopasowania skanów (mediana i minimum) i największa poprawka położenia.
+
+Metoda granic wymaga, żeby robot **zobaczył** każde miejsce, a nie żeby w nim stanął, więc w typowym pokoju
+odwiedzone jest tylko część dostępnego obszaru (w symulacji 40–70 %). Dojazd do każdego węzła siatki
+pomiarowej będzie osobnym etapem.
+
 ### Wyniki
 
 Folder `dane/eksploracja_RRRRMMDD_GGMMSS/`:
@@ -173,6 +204,7 @@ Folder `dane/eksploracja_RRRRMMDD_GGMMSS/`:
 | `ruchy.csv` | Odcinki: kierunek, plan, przejechana droga, powód zatrzymania |
 | `punkty.npz`, `imu.npz`, `sterowanie.csv` | Surowe pomiary lidaru i żyroskopu, moce kół |
 | `info.json` | Ustawienia i podsumowanie |
+| `pokrycie.png`, `pokrycie.json` | Raport pokrycia pokoju (tylko po `eksploracja_probna.py`) |
 
 Mapy można narysować ponownie (też na laptopie):
 `uv run python mapowanie/mapa_eksploracji.py dane/eksploracja_RRRRMMDD_GGMMSS`

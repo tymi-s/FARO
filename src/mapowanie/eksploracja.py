@@ -65,6 +65,8 @@ MAX_POSTOJOW_POWROTU = 80
 FOLDER_DANYCH = Path(__file__).resolve().parent.parent / "dane"
 MAX_TEMP = 75.0             # [st. C] powyzej tego przerywamy (Pi 3 zaczyna zwalniac przy 80)
 TEMP_CO = 1.0               # [s] jak czesto czytac temperature procesora
+LIDAR_SWIEZY = 0.15         # [s] przed jazda ostatni pomiar lidaru nie moze byc starszy niz tyle
+LIDAR_CZEKAJ_MAX = 1.5      # [s] najdluzej czekamy na swiezy pomiar (potem jazda i tak zatrzyma sie przy braku danych)
 
 
 class PrzegrzanieError(Exception):
@@ -136,6 +138,7 @@ class Eksploracja:
         self.historia = []
         self._t_temp = -1e9            # kiedy ostatnio czytano temperature
         self.temp_max = None           # najwyzsza zmierzona temperatura procesora [st. C]
+        self.czekanie_lidar = []       # ile sekund czekano na swiezy pomiar lidaru przed jazda (gdy dluzej niz 0,05 s)
 
     # ---- pomocnicze ----
     def kurs_mapy(self):
@@ -156,6 +159,19 @@ class Eksploracja:
         self.temp_max = T if self.temp_max is None else max(self.temp_max, T)
         if T >= self.args.max_temp:
             raise PrzegrzanieError(f"temperatura procesora {T:.1f} C >= {self.args.max_temp:.0f} C")
+
+    def czekaj_na_lidar(self):
+        """Przed jazda czeka (najwyzej LIDAR_CZEKAJ_MAX s), az lidar przysle swiezy pomiar. Lidar bywa na ulamek
+        sekundy cicho miedzy skanem a jazda (0,55 s w jazdach z 10.12.2026); jazda ruszajaca w takiej przerwie
+        zatrzymalaby sie jako 'lidar (brak danych)'. Prog swiezosci w jedz() zostaje bez zmian (0,5 s)."""
+        t0 = czas()
+        while self.lidar.wiek() > LIDAR_SWIEZY and czas() - t0 < LIDAR_CZEKAJ_MAX:
+            self.sprawdz_temp()
+            czekaj(0.02)
+        czekano = czas() - t0
+        if czekano > 0.05:
+            self.czekanie_lidar.append(czekano)
+        return self.lidar.wiek() <= LIDAR_SWIEZY
 
     def skan(self, czas_s):
         """Robot stoi; zbieramy pomiary lidaru przez czas_s. Zwraca (i0, i1, t0, t1, kurs zyroskopu)."""
@@ -316,6 +332,7 @@ class Eksploracja:
                 obr = self.obroc(-math.degrees(self.kurs_mapy()))
                 print(f"      korekta kursu: obrot o {obr:+.1f} st.")
             poczatek = self.poza
+            self.czekaj_na_lidar()
             jazda = self.jedz(ruch)
             if jazda["powod"] != "czas" and jazda["powod"] != "przeszkoda na drodze":
                 self.ruchy.append({**self._opis_ruchu(ruch, jazda), "droga_m": None})
@@ -469,7 +486,10 @@ def zapisz(folder, eks, args):
                    "czas_s": round(eks.t(), 1) if eks.t_ref else None,
                    "droga_m": round(sum(abs(r["droga_m"] or 0) for r in eks.ruchy), 2),
                    "predkosci_mps": {k: round(v, 3) for k, v in eks.v.items()},
-                   "restarty_lidaru": lid.restarty, "bledy_i2c": zyro.bledy_i2c},
+                   "restarty_lidaru": lid.restarty, "bledy_i2c": zyro.bledy_i2c,
+                   "lidar_przerwy_ponad_0.3_s": int((np.diff(t) > 0.3).sum()) if len(t) > 1 else 0,
+                   "lidar_najdluzsza_przerwa_s": round(float(np.diff(t).max()), 2) if len(t) > 1 else 0.0,
+                   "czekanie_na_lidar_przed_jazda_s": [round(x, 2) for x in eks.czekanie_lidar]},
     }
     (folder / "info.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
     return info

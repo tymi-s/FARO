@@ -276,5 +276,9 @@ class Lidar(threading.Thread):
         x, y = do_ukladu_robota(kat, odl)
         return t, x, y
 
+    def wiek(self):
+        """Ile sekund temu przyszedl ostatni pomiar (takze niewazny); inf, gdy jeszcze zadnego nie bylo."""
+        return float("inf") if self.t_pomiaru is None else czas() - self.t_pomiaru
+
     def swiezy(self, maks_wiek=0.5):
         return self.blad is None and self.t_pomiaru is not None and czas() - self.t_pomiaru < maks_wiek

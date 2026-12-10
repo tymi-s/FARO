@@ -23,3 +23,8 @@ robot = [
 
 [tool.uv]
 package = false
+
+[tool.pytest.ini_options]
+# testy sprzetowe to skrypty, ktore przy imporcie uruchamiaja silniki - pytest ich nie zbiera
+testpaths = ["tests"]
+addopts = "--ignore=tests/hardware_tests --ignore=tests/symulator"

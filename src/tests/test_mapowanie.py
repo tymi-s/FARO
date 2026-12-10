@@ -1,0 +1,113 @@
+"""Testy modulow eksploracji (bez sprzetu): uv run pytest tests/test_mapowanie.py"""
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+SRC = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(SRC / "mapowanie"))
+sys.path.insert(1, str(SRC / "tests" / "symulator"))
+
+import eksploracja  # noqa: E402
+import planowanie as pl  # noqa: E402
+import slam  # noqa: E402
+from swiat import Pokoj, scenariusz  # noqa: E402
+
+
+def skan(pokoj, x, y, th, n=1300, ziarno=0):
+    """Skan z postoju w ukladzie robota (bez brakow odczytu, z malym szumem)."""
+    rng = np.random.default_rng(ziarno)
+    phi = np.linspace(0, 2 * np.pi, n, endpoint=False) + rng.uniform(0, 0.02)
+    d, _, _ = pokoj.promienie(np.full(n, x), np.full(n, y), th + phi)
+    d = d + rng.normal(0, 0.005, n)
+    ok = np.isfinite(d) & (d > 0.15) & (d < 12)
+    return d[ok] * np.cos(phi[ok]), d[ok] * np.sin(phi[ok])
+
+
+def test_okno_or_jak_petla():
+    rng = np.random.default_rng(1)
+    m = rng.random((20, 30)) < 0.1
+    w = pl.rozszerz(m, -3, 2, -1, 4, poza=False)
+    for y in range(20):
+        for x in range(30):
+            oczek = m[max(0, y - 1):y + 5, max(0, x - 3):x + 3].any()
+            assert w[y, x] == oczek
+
+
+def test_dijkstra_w_metrach():
+    ny, nx = 5, 40
+    przej = np.zeros((ny, nx), dtype=bool)
+    przej[2, 1:-1] = True                       # korytarz jednej komorki
+    D, _, zamk = pl.dijkstra(bytearray(przej.ravel().tobytes()), nx, [1.0] * (ny * nx),
+                             [(0.0, 2 * nx + 1, 0)], -1, krok=0.05)
+    assert abs(D[2 * nx + 31] - 30 * 0.05) < 1e-9
+
+
+def test_punkty_na_drodze():
+    x = np.array([0.20, 0.20, -0.40, 0.0])      # przed robotem, przed i z boku, za robotem, przy boku
+    y = np.array([0.00, 0.30, 0.00, 0.13])
+    m = eksploracja.punkty_na_drodze(x, y, beta=0.0, zasieg=0.25)
+    assert m.tolist() == [True, False, False, False]
+    m = eksploracja.punkty_na_drodze(x, y, beta=math.pi / 2, zasieg=0.25)   # jazda w lewo
+    assert m.tolist() == [False, False, False, True]
+
+
+def test_katy_padania():
+    y = np.linspace(-1.5, 1.5, 300)
+    cos_pad, kropka = slam.katy_padania(np.ones_like(y), y)          # sciana x = 1 m
+    prawda = 1 / np.sqrt(1 + y ** 2)
+    assert np.abs(cos_pad - prawda)[np.abs(y) < 1.0].max() < 0.1
+    assert not kropka[np.abs(y) < 1.0].any()
+
+
+def test_dopasowanie_odnajduje_polozenie():
+    pokoj = Pokoj(scenariusz("pokoj_L"))
+    m = slam.Mapa()
+    x0, y0 = 1.2, 1.5
+    m.dodaj_skan((0.0, 0.0, 0.0), *skan(pokoj, x0, y0, 0.0))
+    # robot przejechal 0,5 m do przodu i 3 cm w bok, obrocil sie o 1 st.; przewidywanie mowi 0,6 m
+    px, py = skan(pokoj, x0 + 0.5, y0 + 0.03, math.radians(1.0), ziarno=1)
+    d = m.dopasuj_po_ruchu(px, py, (0.0, 0.0, 0.0), 0.0, 0.6, 0.0)
+    x, y, th = d["poza"]
+    assert abs(x - 0.5) < 0.015 and abs(y - 0.03) < 0.015 and abs(math.degrees(th) - 1.0) < 0.3
+    assert d["zgodnosc"] > slam.DOBRA_ZGODNOSC
+
+
+def test_dopasowanie_gdy_robot_utknal():
+    pokoj = Pokoj(scenariusz("pokoj_L"))
+    m = slam.Mapa()
+    m.dodaj_skan((0.0, 0.0, 0.0), *skan(pokoj, 1.2, 1.5, 0.0))
+    px, py = skan(pokoj, 1.2, 1.5, 0.0, ziarno=2)               # robot sie nie ruszyl
+    d = m.dopasuj_po_ruchu(px, py, (0.0, 0.0, 0.0), math.pi / 2, 0.55, 0.0)
+    assert math.hypot(*d["poza"][:2]) < 0.02
+
+
+def test_planer_jedzie_do_nieznanego():
+    pokoj = Pokoj(scenariusz("korytarz"))
+    m = slam.Mapa()
+    m.dodaj_skan((0.0, 0.0, 0.0), *skan(pokoj, 0.6, 0.8, 0.0), obrys=(-0.16, 0.04, -0.11, 0.11))
+    p = pl.Planer(m)
+    ruch = p.plan((0.0, 0.0, 0.0))
+    assert ruch["typ"] == "ruch"
+    assert math.cos(ruch["kierunek"]) > 0.5                  # dalsza czesc korytarza jest przed robotem
+    assert pl.MIN_ODCINEK - 1e-9 <= ruch["dlugosc"] <= pl.MAX_ODCINEK + 1e-9
+
+
+def test_przegrzanie_przerywa(monkeypatch):
+    e = eksploracja.Eksploracja(eksploracja.argumenty([]), None, None, None)
+    monkeypatch.setattr(eksploracja.robot, "temperatura", lambda: 80.0)
+    with pytest.raises(eksploracja.PrzegrzanieError):
+        e.sprawdz_temp()
+    monkeypatch.setattr(eksploracja.robot, "temperatura", lambda: 55.0)
+    e._t_temp = -1e9
+    e.sprawdz_temp()
+    assert e.temp_max == 80.0          # maksimum zostaje, mimo chwilowego spadku
+
+
+def test_brak_odczytu_temperatury_nie_przerywa(monkeypatch):
+    e = eksploracja.Eksploracja(eksploracja.argumenty([]), None, None, None)
+    monkeypatch.setattr(eksploracja.robot, "temperatura", lambda: None)
+    e.sprawdz_temp()
+    assert e.temp_max is None

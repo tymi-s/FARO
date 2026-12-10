@@ -1,0 +1,50 @@
+{
+  "folder": "eksploracja_20261211_000142",
+  "powod_konca": "mapa kompletna: pozostale fragmenty (3 granic, 2 przeszkod) nie do obejrzenia z miejsc, gdzie robot sie miesci",
+  "domykanie": {
+    "powod": "pokrycie domkniete: 2 miejsc niepewnych i 0 przeszkod nie da sie obejrzec z miejsc, gdzie robot sie miesci",
+    "postojow": 2,
+    "czas_s": 10.1,
+    "pozostale": [
+      {
+        "typ": "niepewne",
+        "x": -2.98,
+        "y": 1.78,
+        "rozmiar": 0.35
+      },
+      {
+        "typ": "niepewne",
+        "x": -1.62,
+        "y": 2.95,
+        "rozmiar": 0.35
+      }
+    ]
+  },
+  "postojow_w_fazach": {
+    "skan startowy": 1,
+    "eksploracja": 28,
+    "domykanie": 2,
+    "powrot": 6
+  },
+  "odrzucone_cele": 4,
+  "odrzucone_cele_powody": {
+    "eksploracja: przeszkoda: nadal widziana tylko z daleka albo pod katem": 4
+  },
+  "postojow": 37,
+  "droga_m": 15.8,
+  "czas_s": 135.1,
+  "zobaczone_m2": 14.23,
+  "wolne_m2": 11.78,
+  "dostepne_m2": 4.05,
+  "odwiedzone_m2": 3.73,
+  "odwiedzone_proc": 92.2,
+  "promien_odwiedzin_m": 0.5,
+  "nieodwiedzone_plamy": [],
+  "pozostale_granice": 2,
+  "pozostale_granice_dl_m": 0.7,
+  "zgodnosc_min": 0.951,
+  "zgodnosc_mediana": 0.991,
+  "poprawka_max_cm": 9.3,
+  "zatrzymania_przez_przeszkode": 0,
+  "temp_max_C": 60.148
+}

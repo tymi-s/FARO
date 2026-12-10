@@ -129,3 +129,24 @@ sudo reboot
 i2cdetect -y 1        # w tabeli powinno być 6a
 cd ~/FARO/src && uv run python tests/hardware_tests/test_imu.py
 ```
+
+## Długie programy przez SSH (tmux)
+
+Eksploracja trwa kilka minut. Gdy SSH się zerwie, program zatrzymuje robota i zapisuje dane. Żeby działał
+dalej mimo zerwania połączenia, uruchom go w `tmux`:
+```bash
+sudo apt install -y tmux        # jednorazowo
+tmux new -s faro                # nowa sesja
+cd ~/FARO/src && uv run python mapowanie/eksploracja.py
+```
+Odłączenie od sesji (program działa dalej): Ctrl+B, potem D. Powrót: `tmux attach -t faro`.
+
+## Testy na laptopie (bez robota)
+
+```bash
+cd C:\Users\Tymon\Desktop\FARO\src
+uv sync
+uv run pytest                                          # testy jednostkowe mapowania
+uv run python tests/symulator/symuluj.py --pokoj pokoj_L   # symulacja eksploracji
+```
+`pytest` pomija `tests/hardware_tests` (te skrypty od razu uruchamiają silniki).

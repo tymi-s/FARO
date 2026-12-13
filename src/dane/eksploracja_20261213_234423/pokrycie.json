@@ -1,0 +1,45 @@
+{
+  "folder": "eksploracja_20261213_234423",
+  "powod_konca": "mapa kompletna: pozostale fragmenty (0 granic, 1 przeszkod) nie do obejrzenia z miejsc, gdzie robot sie miesci",
+  "domykanie": {
+    "powod": "pokrycie domkniete: 0 miejsc niepewnych i 1 przeszkod nie da sie obejrzec z miejsc, gdzie robot sie miesci",
+    "postojow": 19,
+    "czas_s": 92.2,
+    "pozostale": [
+      {
+        "typ": "przeszkoda_d",
+        "x": -0.82,
+        "y": -2.52,
+        "rozmiar": 0.15
+      }
+    ]
+  },
+  "postojow_w_fazach": {
+    "skan startowy": 1,
+    "eksploracja": 16,
+    "domykanie": 19,
+    "powrot": 7
+  },
+  "odrzucone_cele": 3,
+  "odrzucone_cele_powody": {
+    "eksploracja: granica: robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)": 1,
+    "eksploracja: przeszkoda: nadal widziana tylko z daleka albo pod katem": 2
+  },
+  "postojow": 43,
+  "droga_m": 10.5,
+  "czas_s": 181.9,
+  "zobaczone_m2": 11.29,
+  "wolne_m2": 9.27,
+  "dostepne_m2": 2.95,
+  "odwiedzone_m2": 2.64,
+  "odwiedzone_proc": 89.4,
+  "promien_odwiedzin_m": 0.5,
+  "nieodwiedzone_plamy": [],
+  "pozostale_granice": 0,
+  "pozostale_granice_dl_m": 0.0,
+  "zgodnosc_min": 0.97,
+  "zgodnosc_mediana": 0.997,
+  "poprawka_max_cm": 7.8,
+  "zatrzymania_przez_przeszkode": 1,
+  "temp_max_C": 55.844
+}

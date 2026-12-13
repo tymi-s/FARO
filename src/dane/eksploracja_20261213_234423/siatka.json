@@ -1,0 +1,254 @@
+{
+ "zrodlo": "eksploracja_20261213_234423",
+ "data": "2026-12-13T23:47:59",
+ "krok_m": 0.5,
+ "kat_siatki_deg": -20.3,
+ "margines_m": 0.08,
+ "obrys_robota_m": {
+  "x_tyl": -0.16,
+  "x_przod": 0.04,
+  "y_min": -0.11,
+  "y_max": 0.11
+ },
+ "uklad": "uklad mapy z eksploracji: x do przodu robota na starcie, y w lewo, poczatek w srodku lidaru na starcie; (x, y) wezla = miejsce srodka lidaru, kurs jak na starcie",
+ "liczba_wezlow": 18,
+ "pominietych": 15,
+ "wezly": [
+  {
+   "id": 1,
+   "wiersz": 1,
+   "kolumna": 1,
+   "x": -1.101,
+   "y": 0.194,
+   "droga_od_startu_m": 1.26
+  },
+  {
+   "id": 2,
+   "wiersz": 1,
+   "kolumna": 2,
+   "x": -1.275,
+   "y": -0.275,
+   "droga_od_startu_m": 1.49
+  },
+  {
+   "id": 3,
+   "wiersz": 1,
+   "kolumna": 3,
+   "x": -1.448,
+   "y": -0.744,
+   "droga_od_startu_m": 2.0
+  },
+  {
+   "id": 4,
+   "wiersz": 2,
+   "kolumna": 1,
+   "x": -0.632,
+   "y": 0.021,
+   "droga_od_startu_m": 0.67
+  },
+  {
+   "id": 5,
+   "wiersz": 3,
+   "kolumna": 1,
+   "x": -0.163,
+   "y": -0.153,
+   "droga_od_startu_m": 0.26
+  },
+  {
+   "id": 6,
+   "wiersz": 3,
+   "kolumna": 3,
+   "x": -0.51,
+   "y": -1.091,
+   "droga_od_startu_m": 1.28
+  },
+  {
+   "id": 7,
+   "wiersz": 4,
+   "kolumna": 1,
+   "x": 0.306,
+   "y": -0.326,
+   "droga_od_startu_m": 0.48
+  },
+  {
+   "id": 8,
+   "wiersz": 5,
+   "kolumna": 1,
+   "x": 0.775,
+   "y": -0.5,
+   "droga_od_startu_m": 0.99
+  },
+  {
+   "id": 9,
+   "wiersz": 6,
+   "kolumna": 4,
+   "x": 0.723,
+   "y": -2.08,
+   "droga_od_startu_m": 2.79
+  },
+  {
+   "id": 10,
+   "wiersz": 6,
+   "kolumna": 2,
+   "x": 1.07,
+   "y": -1.142,
+   "droga_od_startu_m": 1.74
+  },
+  {
+   "id": 11,
+   "wiersz": 6,
+   "kolumna": 1,
+   "x": 1.244,
+   "y": -0.673,
+   "droga_od_startu_m": 1.53
+  },
+  {
+   "id": 12,
+   "wiersz": 6,
+   "kolumna": 0,
+   "x": 1.417,
+   "y": -0.204,
+   "droga_od_startu_m": 1.58
+  },
+  {
+   "id": 13,
+   "wiersz": 7,
+   "kolumna": 2,
+   "x": 1.539,
+   "y": -1.316,
+   "droga_od_startu_m": 2.13
+  },
+  {
+   "id": 14,
+   "wiersz": 7,
+   "kolumna": 3,
+   "x": 1.366,
+   "y": -1.785,
+   "droga_od_startu_m": 2.51
+  },
+  {
+   "id": 15,
+   "wiersz": 7,
+   "kolumna": 4,
+   "x": 1.192,
+   "y": -2.254,
+   "droga_od_startu_m": 2.93
+  },
+  {
+   "id": 16,
+   "wiersz": 8,
+   "kolumna": 4,
+   "x": 1.661,
+   "y": -2.427,
+   "droga_od_startu_m": 3.29
+  },
+  {
+   "id": 17,
+   "wiersz": 8,
+   "kolumna": 3,
+   "x": 1.835,
+   "y": -1.958,
+   "droga_od_startu_m": 2.9
+  },
+  {
+   "id": 18,
+   "wiersz": 8,
+   "kolumna": 2,
+   "x": 2.008,
+   "y": -1.489,
+   "droga_od_startu_m": 2.66
+  }
+ ],
+ "pominiete": [
+  {
+   "wiersz": 0,
+   "kolumna": 3,
+   "x": -1.917,
+   "y": -0.57
+  },
+  {
+   "wiersz": 0,
+   "kolumna": 1,
+   "x": -1.57,
+   "y": 0.368
+  },
+  {
+   "wiersz": 2,
+   "kolumna": 3,
+   "x": -0.979,
+   "y": -0.917
+  },
+  {
+   "wiersz": 2,
+   "kolumna": 2,
+   "x": -0.806,
+   "y": -0.448
+  },
+  {
+   "wiersz": 3,
+   "kolumna": 2,
+   "x": -0.337,
+   "y": -0.622
+  },
+  {
+   "wiersz": 4,
+   "kolumna": 5,
+   "x": -0.388,
+   "y": -2.202
+  },
+  {
+   "wiersz": 4,
+   "kolumna": 4,
+   "x": -0.215,
+   "y": -1.733
+  },
+  {
+   "wiersz": 4,
+   "kolumna": 3,
+   "x": -0.041,
+   "y": -1.264
+  },
+  {
+   "wiersz": 4,
+   "kolumna": 2,
+   "x": 0.132,
+   "y": -0.795
+  },
+  {
+   "wiersz": 5,
+   "kolumna": 5,
+   "x": 0.081,
+   "y": -2.376
+  },
+  {
+   "wiersz": 5,
+   "kolumna": 4,
+   "x": 0.254,
+   "y": -1.907
+  },
+  {
+   "wiersz": 5,
+   "kolumna": 3,
+   "x": 0.428,
+   "y": -1.438
+  },
+  {
+   "wiersz": 5,
+   "kolumna": 2,
+   "x": 0.601,
+   "y": -0.969
+  },
+  {
+   "wiersz": 5,
+   "kolumna": 0,
+   "x": 0.948,
+   "y": -0.031
+  },
+  {
+   "wiersz": 6,
+   "kolumna": 3,
+   "x": 0.897,
+   "y": -1.611
+  }
+ ]
+}

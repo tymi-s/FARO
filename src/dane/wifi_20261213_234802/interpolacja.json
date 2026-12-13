@@ -1,0 +1,77 @@
+{
+ "przejazd": "wifi_20261213_234802",
+ "parametr": "rssi_srednia_dbm",
+ "wezlow": 4,
+ "zakres": [
+  -44.5,
+  -35.1
+ ],
+ "srednia": -39.48,
+ "odch_wartosci_w_wezlach": 4.727,
+ "szum_w_wezle": {
+  "mediana_odch_serii": 3.585,
+  "probek_w_serii": 10
+ },
+ "bssid": [
+  "b8:8c:2b:64:6e:60"
+ ],
+ "gp": {
+  "l_m": 0.52,
+  "sf_db": 4.691,
+  "sn_db": 0.224,
+  "log_wiarygodnosc": -10.448
+ },
+ "idw_p_na_mapie": 2.0,
+ "walidacja_loo": {
+  "IDW p=1": {
+   "rmse": 4.374,
+   "mae": 4.327,
+   "bledy": [
+    -4.299,
+    -4.48,
+    3.367,
+    5.163
+   ]
+  },
+  "IDW p=2": {
+   "rmse": 3.567,
+   "mae": 3.52,
+   "bledy": [
+    -2.936,
+    -4.314,
+    2.99,
+    3.837
+   ]
+  },
+  "IDW p=3": {
+   "rmse": 3.147,
+   "mae": 3.031,
+   "bledy": [
+    -1.975,
+    -4.346,
+    2.829,
+    2.972
+   ]
+  },
+  "GP": {
+   "rmse": 4.798,
+   "mae": 4.405,
+   "bledy": [
+    -5.815,
+    -3.045,
+    2.071,
+    6.687
+   ]
+  },
+  "srednia (bez polozenia)": {
+   "rmse": 5.459,
+   "mae": 5.367,
+   "bledy": [
+    -5.833,
+    -4.9,
+    4.033,
+    6.7
+   ]
+  }
+ }
+}

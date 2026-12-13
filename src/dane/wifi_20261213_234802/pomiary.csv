@@ -1,0 +1,10 @@
+wezel,wiersz,kolumna,x_wezla,y_wezla,status,powod,x,y,odl_od_wezla_m,t_s,postojow_dojazdu,probek,rssi_srednia_dbm,rssi_mediana_dbm,rssi_odch_db,rssi_min_dbm,rssi_max_dbm,tx_srednia_mbit,rx_srednia_mbit,jakosc_srednia,freq_mhz,bssid,bssid_rozne,ssid,utracone_proc,rtt_sr_ms,rtt_max_ms
+4,2,1,-0.632,0.021,zmierzony,robot w punkcie,-0.653,-0.015,0.042,10.4,2,10,-35.1,-37.0,5.69,-43.0,-22.0,33.64,72.2,69.7,2467.0,b8:8c:2b:64:6e:60,1,T-Mobile_Swiatlowod_8764,0.0,9.647,25.594
+1,1,1,-1.101,0.194,pominiety,"robot przy punkcie (0.43 m od punktu, blizej sie nie da) (robot 0.43 m od wezla)",-0.699,0.036,0.431,,,,,,,,,,,,,,,,,,
+3,1,3,-1.448,-0.744,pominiety,nie da sie dojechac do punktu (robot 1.08 m od wezla),-0.699,0.036,1.081,,,,,,,,,,,,,,,,,,
+2,1,2,-1.275,-0.275,pominiety,nie da sie dojechac do punktu (robot 0.65 m od wezla),-0.699,0.036,0.654,,,,,,,,,,,,,,,,,,
+6,3,3,-0.51,-1.091,pominiety,nie da sie dojechac do punktu (robot 0.82 m od wezla),-0.107,-0.375,0.822,,,,,,,,,,,,,,,,,,
+5,3,1,-0.163,-0.153,zmierzony,robot w punkcie,-0.118,-0.145,0.046,59.3,1,10,-35.8,-34.5,4.37,-41.0,-29.0,24.0,72.2,69.7,2467.0,b8:8c:2b:64:6e:60,1,T-Mobile_Swiatlowod_8764,0.0,12.185,40.939
+7,4,1,0.306,-0.326,zmierzony,robot w punkcie,0.312,-0.297,0.03,72.2,2,10,-42.5,-42.5,2.8,-47.0,-38.0,24.0,65.0,67.3,2467.0,b8:8c:2b:64:6e:60,1,T-Mobile_Swiatlowod_8764,0.0,7.035,21.679
+8,5,1,0.775,-0.5,zmierzony,robot w punkcie,0.749,-0.481,0.032,90.5,4,10,-44.5,-45.0,2.07,-47.0,-41.0,37.74,72.2,65.4,2467.0,b8:8c:2b:64:6e:60,1,T-Mobile_Swiatlowod_8764,0.0,16.14,40.221
+12,6,0,1.417,-0.204,pominiety,przerwano (q),,,,,,,,,,,,,,,,,,,,,

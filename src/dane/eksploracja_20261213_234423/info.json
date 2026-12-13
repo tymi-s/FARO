@@ -1,0 +1,161 @@
+{
+  "data": "2026-12-13T23:47:29",
+  "argumenty": {
+    "krokowo": true,
+    "tak": false,
+    "max_czas": 5.0,
+    "bez_powrotu": false,
+    "bez_domykania": false,
+    "podglad": false,
+    "kierunki": 8,
+    "margines": 0.08,
+    "max_odcinek": 0.3,
+    "max_promien": 8.0,
+    "zasieg": 3.0,
+    "dane": "/home/tymon/FARO/src/dane",
+    "max_temp": 75.0
+  },
+  "ustawienia": {
+    "MOC": 0.5,
+    "KP_KURSU": 0.012,
+    "PROG_OBROTU": 3.0,
+    "SPOKOJ": 0.25,
+    "SKAN": 0.8,
+    "SKAN_DOKLADNY": 1.6,
+    "MARGINES_BOCZNY": 0.02,
+    "WYPRZEDZENIE": 0.12
+  },
+  "robot": {
+    "KAT_PRZODU": 180.0,
+    "LIDAR_ZGODNIE_Z_ZEGAREM": true,
+    "KOR": [
+      1.05,
+      0.95,
+      1.05,
+      0.95
+    ],
+    "PRZOD_OD_LIDARU": 0.04,
+    "OBRYS_BEZPIECZNY": [
+      -0.16,
+      0.16,
+      -0.16,
+      0.16
+    ],
+    "DLUGOSC_ROBOTA": 0.2,
+    "SZEROKOSC_ROBOTA": 0.22
+  },
+  "planowanie": {
+    "MARGINES": 0.08,
+    "R_OBSERWACJI": 1.0,
+    "KAT_WGLADU": 60.0,
+    "MAX_ODCINEK": 0.3,
+    "KIERUNKI": 8,
+    "MAX_PROMIEN": 8.0,
+    "ZASIEG_MAPY": 3.0,
+    "PROMIEN_ODWIEDZIN": 0.5,
+    "MIN_PLAMA": 0.25,
+    "R_DOKLADNIE": 1.0,
+    "MAX_PROB": 1
+  },
+  "wyniki": {
+    "powod": "mapa kompletna: pozostale fragmenty (0 granic, 1 przeszkod) nie do obejrzenia z miejsc, gdzie robot sie miesci",
+    "t_ref_monotonic": 460.379085987,
+    "bias_zyro_dps": -0.8652,
+    "domykanie": {
+      "powod": "pokrycie domkniete: 0 miejsc niepewnych i 1 przeszkod nie da sie obejrzec z miejsc, gdzie robot sie miesci",
+      "postojow": 19,
+      "czas_s": 92.2,
+      "pozostale": [
+        {
+          "typ": "przeszkoda_d",
+          "x": -0.82,
+          "y": -2.52,
+          "rozmiar": 0.15
+        }
+      ]
+    },
+    "powrot": "robot na starcie",
+    "throttled_po": "throttled=0x0",
+    "temp_max_C": 55.844,
+    "postojow": 43,
+    "odcinkow": 42,
+    "czas_s": 181.9,
+    "droga_m": 10.5,
+    "predkosci_mps": {
+      "przod": 0.277,
+      "tyl": 0.292,
+      "bok": 0.212,
+      "skos": 0.175
+    },
+    "restarty_lidaru": 0,
+    "bledy_i2c": 0,
+    "lidar_przerwy_ponad_0.3_s": 42,
+    "lidar_najdluzsza_przerwa_s": 0.67,
+    "czekanie_na_lidar_przed_jazda_s": [
+      0.28,
+      0.22,
+      0.32,
+      0.28,
+      0.22,
+      0.26,
+      0.24,
+      0.3,
+      0.3,
+      0.26,
+      0.32,
+      0.28,
+      0.3,
+      0.3,
+      0.26,
+      0.3,
+      0.28,
+      0.32,
+      0.24,
+      0.26,
+      0.24,
+      0.24,
+      0.24,
+      0.26,
+      0.28,
+      0.3,
+      0.32,
+      0.3,
+      0.26,
+      0.32,
+      0.32,
+      0.3,
+      0.32,
+      0.3,
+      0.34
+    ],
+    "odrzucone_cele": [
+      {
+        "faza": "eksploracja",
+        "plan": 2,
+        "typ": "granica",
+        "x": -0.12,
+        "y": 0.21,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 2,
+        "typ": "przeszkoda",
+        "x": -0.86,
+        "y": 0.46,
+        "rozmiar": 0.65,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 14,
+        "typ": "przeszkoda",
+        "x": 2.28,
+        "y": -1.07,
+        "rozmiar": 0.15,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      }
+    ]
+  }
+}

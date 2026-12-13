@@ -54,6 +54,12 @@ NOZKA_MIN_PKT = 6
 NOZKA_ODSTEP = 0.08     # [m] nozka stoi osobno: blizej niz tyle najwyzej garsc obcych punktow
 NOZKA_OD_SCIANY = 0.10  # [m] i nie przy scianie (tam to zwykle resztki punktow sciany)
 OBIEKT_MIN_PKT = 15
+MIN_DL_LACZNIKA = 0.10  # [m] krotki odcinek, ktory moze byc czescia schodkowego naroznika
+MIN_PKT_LACZNIKA = 12   # punktow na takim odcinku (mniej niz przy scianach)
+MAX_KROTKICH = 60       # ile krotkich odcinkow szukamy w reszcie punktow
+TOL_LACZNIKA = 0.035    # [m] szerokosc pasa punktow dla krotkich odcinkow (szersza niz TOL_SCIANY: kilka obrotow)
+LACZNIK_ODL = 0.20      # [m] koniec odcinka lezy najwyzej tyle od konca sciany / nastepnego odcinka lancucha
+MAX_OGNIW = 4           # najwyzej tyle krotkich odcinkow w lancuchu laczacym dwie sciany
 
 
 def przerzedz(u, v):
@@ -117,6 +123,92 @@ def znajdz_sciany(p):
     return sciany, np.vstack([reszta] + krotkie) if krotkie else reszta
 
 
+def znajdz_krotkie(reszta):
+    """Krotkie odcinki (MIN_DL_LACZNIKA..MIN_DL_SCIANY, od MIN_PKT_LACZNIKA punktow) z reszty punktow.
+    Zwraca (odcinki, punkty, ktorych nie przypisano do odcinka)."""
+    katy = np.radians(np.arange(0.0, 180.0, KROK_KATA))
+    odcinki, zostalo = [], []
+    for _ in range(MAX_KROTKICH):
+        if len(reszta) < MIN_PKT_LACZNIKA:
+            break
+        th, rho = hough(reszta, katy)
+        n = np.array([math.cos(th), math.sin(th)])
+        przy = np.abs(reszta @ n - rho) < TOL_LACZNIKA
+        if przy.sum() < MIN_PKT_LACZNIKA:
+            break
+        q = reszta[przy]
+        s = q @ np.array([-n[1], n[0]])
+        kol = np.argsort(s)
+        q, s = q[kol], s[kol]
+        for fr in np.split(np.arange(len(s)), np.flatnonzero(np.diff(s) > PRZERWA) + 1):
+            dl = s[fr[-1]] - s[fr[0]]
+            if len(fr) >= MIN_PKT_LACZNIKA and MIN_DL_LACZNIKA <= dl < MIN_DL_SCIANY:
+                odcinki.append(odcinek(q[fr]))
+            else:
+                zostalo.append(q[fr])
+        reszta = reszta[~przy]
+    zostalo.append(reszta)
+    return odcinki, np.vstack(zostalo)
+
+
+def _blisko(a, b):
+    return float(np.hypot(*(a - b))) <= LACZNIK_ODL
+
+
+def _lancuch(punkt, sciany, i_start, wolne, uzyte, start):
+    """Sciezka z punktu `punkt` (koniec sciany i_start) przez nieuzyte krotkie odcinki do konca innej sciany.
+    Zwraca liste indeksow odcinkow w `wolne` albo None. Sciany, ktore juz sie stykaja w `start`, nie sa
+    laczone (to zwykly naroznik, a nie schodek)."""
+    if len(uzyte) >= MAX_OGNIW:
+        return None
+    for j, k in enumerate(wolne):
+        if j in uzyte:
+            continue
+        for a, b in (("p1", "p2"), ("p2", "p1")):
+            if not _blisko(punkt, k[a]):
+                continue
+            koniec = k[b]
+            for m, sc in enumerate(sciany):
+                if m == i_start or not (_blisko(koniec, sc["p1"]) or _blisko(koniec, sc["p2"])):
+                    continue
+                if not (_blisko(start, sciany[m]["p1"]) or _blisko(start, sciany[m]["p2"])):
+                    return [j]
+            dalej = _lancuch(koniec, sciany, i_start, wolne, uzyte | {j}, start)
+            if dalej is not None:
+                return [j] + dalej
+    return None
+
+
+def _przyblizony_lacznik(start, odcinki, sciany, i_start):
+    """Jeden przyblizony odcinek zamiast lancucha krotkich: od konca sciany `start` do najblizszego konca
+    sciany na drugim koncu lancucha. Nie odwzorowuje kazdego uskoku, tylko zamyka naroznik."""
+    daleki = max((k[kon] for k in odcinki for kon in ("p1", "p2")),
+                 key=lambda x: float(np.hypot(*(x - start))))
+    kandydaci = [sc[kon] for m, sc in enumerate(sciany) if m != i_start for kon in ("p1", "p2")]
+    koniec = min(kandydaci, key=lambda x: float(np.hypot(*(x - daleki))))
+    d = koniec - start
+    dl = float(np.hypot(*d))
+    k = d / dl if dl > 1e-9 else np.array([1.0, 0.0])
+    q = np.vstack([o["q"] for o in odcinki])
+    return {"p1": start.copy(), "p2": koniec.copy(), "c": (start + koniec) / 2, "k": k,
+            "n": np.array([-k[1], k[0]]), "q": q, "rms": 0.0, "lacznik": True, "przyblizony": True}
+
+
+def polacz_schodki(sciany, krotkie):
+    """Krotkie odcinki tworzace lancuch miedzy dwoma scianami (schodkowy naroznik, uskok sciany) zastepowane
+    jednym przyblizonym odcinkiem. Zwraca (sciany, krotkie odcinki, ktore nie weszly w sklad zadnej sciany)."""
+    wolne = list(krotkie)
+    for i in range(len(sciany)):
+        for kon in ("p1", "p2"):
+            start = sciany[i][kon]
+            sciezka = _lancuch(start, sciany, i, wolne, frozenset(), start)
+            if sciezka:
+                odcinki = [wolne[j] for j in sciezka]
+                sciany.append(_przyblizony_lacznik(start, odcinki, sciany, i))
+                wolne = [k for j, k in enumerate(wolne) if j not in set(sciezka)]
+    return sciany, wolne
+
+
 def _kat_kierunkow(a, b):
     return math.degrees(math.acos(min(1.0, abs(float(a["k"] @ b["k"])))))
 
@@ -162,10 +254,18 @@ def rodzaje(sciany):
     """'sciana' (>= SCIANA_MIN), 'krotki' (krawedz mebla itp.) albo 'przy scianie' (rownolegly odcinek tuz
     przy dluzszej scianie, np. kaloryfer, listwa albo ten sam mur widziany z drobnym bledem kursu)."""
     for s in sciany:
-        s["rodzaj"] = "sciana" if _dlugosc(s) >= SCIANA_MIN else "krotki"
+        s["rodzaj"] = "sciana" if _dlugosc(s) >= SCIANA_MIN or s.get("lacznik") else "krotki"
+    for s in sciany:       # krotki odcinek, ktorego oba konce dotykaja innych scian, to uskok lub lacznik naroznika
+        if s["rodzaj"] == "krotki" and all(
+                any(t is not s and t["rodzaj"] == "sciana" and (_blisko(s[kon], t["p1"]) or _blisko(s[kon], t["p2"]))
+                    for t in sciany)
+                for kon in ("p1", "p2")):
+            s["rodzaj"] = "sciana"
+            s["lacznik"] = True
     for a, b in combinations(sciany, 2):
         dl, kr = (a, b) if _dlugosc(a) >= _dlugosc(b) else (b, a)
-        if _kat_kierunkow(a, b) > LACZ_KAT or abs(float((kr["c"] - dl["c"]) @ dl["n"])) > PRZY_SCIANIE:
+        if kr.get("lacznik") or _kat_kierunkow(a, b) > LACZ_KAT \
+                or abs(float((kr["c"] - dl["c"]) @ dl["n"])) > PRZY_SCIANIE:
             continue
         sd = sorted(float((x - dl["c"]) @ dl["k"]) for x in (dl["p1"], dl["p2"]))
         sk = sorted(float((x - dl["c"]) @ dl["k"]) for x in (kr["p1"], kr["p2"]))
@@ -181,6 +281,8 @@ def narozniki(sciany):
     for i, j in combinations(range(len(sciany)), 2):
         a, b = sciany[i], sciany[j]
         if a["rodzaj"] != "sciana" or b["rodzaj"] != "sciana" or _kat_kierunkow(a, b) < NAROZNIK_MIN_KAT:
+            continue
+        if a.get("lacznik") or b.get("lacznik"):   # uskok schodka nie jest naroznikiem z katem
             continue
         x = _przeciecie(a, b)
         konce = []
@@ -231,12 +333,55 @@ def _tekst_m(x):
     return f"{x:.2f}".replace(".", ",") + " m"
 
 
+def rysuj_wymiary(folder, c, sciany, tor):
+    """mapa_wymiary.png: cala chmura punktow z liniami wymiarowymi przy scianach (dlugosci z dopasowanych
+    odcinkow). Chmura jest nieprzerzedzona i niczego nie przerysowuje; wymiary lezą obok niej."""
+    u, v = c["u"], c["v"]
+    srodek = np.array([np.median(u), np.median(v)])
+    fig, ax = plt.subplots(figsize=(11, 11), constrained_layout=True)
+    ax.scatter(u, v, s=0.6, color="0.45", linewidths=0)
+    ax.plot(tor[:, 0], tor[:, 1], "--", color="red", lw=0.8, alpha=0.6)
+    for s in sciany:
+        if s["rodzaj"] != "sciana" or s.get("lacznik"):
+            continue
+        k = s["k"]
+        n = s["n"] if float(((s["p1"] + s["p2"]) / 2 - srodek) @ s["n"]) >= 0 else -s["n"]   # na zewnatrz
+        a, b = s["p1"] + 0.22 * n, s["p2"] + 0.22 * n
+        ax.annotate("", xy=b, xytext=a, arrowprops=dict(arrowstyle="<->", color="tab:blue", lw=1.2,
+                                                        shrinkA=0, shrinkB=0))
+        for pt in (s["p1"], s["p2"]):                    # linie pomocnicze od konca sciany do linii wymiarowej
+            ax.plot([pt[0], pt[0] + 0.26 * n[0]], [pt[1], pt[1] + 0.26 * n[1]], "-", color="tab:blue",
+                    lw=0.6, alpha=0.7)
+        m = (a + b) / 2 + 0.07 * n
+        kat = (math.degrees(math.atan2(k[1], k[0])) + 90) % 180 - 90
+        ax.text(*m, _tekst_m(s["dl"]), rotation=kat, ha="center", va="center", fontsize=10,
+                color="tab:blue", fontweight="bold", rotation_mode="anchor",
+                bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.85))
+    ax.set_xlim(u.min() - 0.6, u.max() + 0.6)
+    ax.set_ylim(v.min() - 0.6, v.max() + 0.6)
+    ax.set_aspect("equal")
+    ax.grid(alpha=0.2)
+    ax.set_xlabel("w prawo [m]")
+    ax.set_ylabel("do przodu [m]")
+    ax.set_title(f"Chmura punktów z wymiarami ścian: {folder.name}", fontsize=11)
+    png = folder / "mapa_wymiary.png"
+    fig.savefig(png, dpi=130)
+    plt.close(fig)
+    print("Zapisano:", png)
+    return png
+
+
 def zbuduj_czysta_mape(folder, c=None):
     c = chmura(folder) if c is None else c
     folder, ust = Path(c["folder"]), c["ust"]
     p = usun_szum(przerzedz(c["u"], c["v"]))
     sciany, reszta = znajdz_sciany(p)
-    sciany = rodzaje(polacz(sciany))
+    sciany = polacz(sciany)
+    krotkie, reszta = znajdz_krotkie(reszta)
+    sciany, nieuzyte = polacz_schodki(sciany, krotkie)
+    if nieuzyte:                                    # niepolaczone krotkie odcinki wracaja do obiektow
+        reszta = np.vstack([reszta] + [k["q"] for k in nieuzyte])
+    sciany = rodzaje(sciany)
     nar = narozniki(sciany)
     for s in sciany:
         s["dl"] = _dlugosc(s)
@@ -273,7 +418,7 @@ def zbuduj_czysta_mape(folder, c=None):
         glowna = s["rodzaj"] == "sciana"
         ax.plot([s["p1"][0], s["p2"][0]], [s["p1"][1], s["p2"][1]], "-", color="black" if glowna else "0.45",
                 lw=3 if glowna else 1.5, solid_capstyle="round")
-        if not glowna:
+        if not glowna or s.get("lacznik"):      # laczniki naroznikow bez dlugosci (sa przyblizone)
             continue
         m = (s["p1"] + s["p2"]) / 2
         n = s["n"] if float((m - srodek_mapy) @ s["n"]) >= 0 else -s["n"]   # opis po stronie zewnetrznej
@@ -309,6 +454,7 @@ def zbuduj_czysta_mape(folder, c=None):
     png = folder / "mapa_czysta.png"
     fig.savefig(png, dpi=120)
     plt.close(fig)
+    rysuj_wymiary(folder, c, sciany, np.column_stack([tor_u, tor_v]))
 
     dane = {
         "sciany": [{"nr": i, "rodzaj": s["rodzaj"], "od": [round(float(x), 3) for x in s["p1"]],

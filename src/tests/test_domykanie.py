@@ -48,6 +48,24 @@ def jedz_po_mapie(planer, poza, tryb, maks=150):
     return poza, ruchy, "limit"
 
 
+def test_zakazany_kierunek_odjazdu_jest_pomijany():
+    """Odjazd od przeszkody: gdy zabezpieczenie odrzuci kierunek (zakaz_kierunku), planer wybiera inny,
+    np. boczny, zamiast powtarzac ten sam ruch."""
+    m = slam.Mapa()
+    p = pl.Planer(m)
+    ny, nx = 21, 21
+    przej = np.zeros((ny, nx), dtype=bool)
+    przej[10, 11:16] = True          # wolne w prawo (wschod)
+    przej[11:16, 10] = True          # wolne w gore (polnoc)
+    s = {"przej": przej, "kolizja": np.zeros_like(przej), "zaj": np.zeros_like(przej), "y0": 0, "x0": 0}
+    d1 = p._ucieczka(s, (10, 10))[0]
+    p.zakaz_kierunku(d1)
+    d2 = p._ucieczka(s, (10, 10))[0]
+    assert d2 != d1
+    p.zakaz_kierunku(d2)
+    assert p._ucieczka(s, (10, 10)) is None
+
+
 def test_tarcza_jak_petla():
     rng = np.random.default_rng(1)
     maska = rng.random((40, 50)) < 0.03

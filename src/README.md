@@ -26,7 +26,7 @@ i nakłada na mapę interpolowane pokrycie siecią.
 | `DOCS/` | Praca inżynierska i dokumentacja (poza `src/`) |
 | `src/` | Kod robota (Python), ten folder |
 | `src/tests/hardware_tests/` | Testy sprzętowe silników i ruchu |
-| `src/mapowanie/` | Mapowanie: jazda do ściany, eksploracja pomieszczenia, SLAM, mapy, siatka punktów pomiarowych |
+| `src/mapowanie/` | Mapowanie: jazda do ściany, eksploracja pomieszczenia, SLAM, mapy, siatka punktów pomiarowych, przejazd z pomiarem Wi-Fi i mapa pokrycia |
 | `src/tests/symulator/` | Symulator pokoju i robota do testów eksploracji na laptopie |
 
 ## Testy sprzętowe
@@ -322,11 +322,112 @@ od prawdziwego najwyżej o 0,2° (pokoje obrócone o 0°, 5°, 10° i 15°). Prz
 pokoje dostały od 25 do 35 węzłów. Mapy z trzech przejazdów 5.12 (prawdziwy pokój, każdy przejazd na wprost, więc mapa
 jest niepełna) dały od 33 do 36 węzłów.
 
-Kolejny krok: przejazd po węzłach i pomiar Wi-Fi w każdym z nich.
+## Przejazd z pomiarem Wi-Fi i mapa pokrycia
+
+Po eksploracji robot objeżdża węzły siatki, w każdym staje i mierzy parametry sieci Wi-Fi, a na koniec
+program wyznacza z pomiarów mapę pokrycia (interpolacja) i ocenia ją walidacją krzyżową.
+
+| Plik | Zawartość |
+|------|-----------|
+| `mapowanie/pomiar_wifi.py` | Program główny: mapa z eksploracji, kolejność węzłów, dojazd do węzłów, pomiar, zapis |
+| `mapowanie/wifi.py` | Pomiar w jednym miejscu: RSSI i parametry łącza (`iw`, `/proc/net/wireless`), ping, opcjonalnie `iperf3` i skan sieci |
+| `mapowanie/mapa_wifi.py` | Interpolacja IDW i procesem gaussowskim, walidacja krzyżowa, `mapa_wifi.png` (też na laptopie) |
+| `mapowanie/planowanie.py` | Tryb `punkt`: dojazd do jednego miejsca (węzła), ostatni odcinek prosto w punkt |
+| `tests/test_wifi.py` | Testy jednostkowe (odczyty `iw`, dojazd do punktu, kolejność węzłów, interpolacja, odtworzenie mapy) |
+| `tests/symulator/symuluj_wifi.py` | Symulacja całego przejazdu z umownym modelem sygnału Wi-Fi |
+
+### Jak to działa
+
+1. **Mapa.** Program odtwarza mapę z folderu eksploracji: skany z postojów (`punkty.npz`, `klatki.csv`)
+   wstawia w położeniach z dopasowania, więc robot lokalizuje się na tej mapie tak samo jak w eksploracji.
+   Siatka zajętości jest dokładnie ta z `mapa_zajetosci.npz`.
+2. **Węzły.** Z `siatka.json` (jeśli pliku nie ma albo podano `--krok`, siatka jest budowana od nowa).
+3. **Kolejność.** Odległości między węzłami liczone po drodze, którą robot może przejechać (Dijkstra po
+   komórkach przejezdnych), potem najbliższy sąsiad od startu i poprawa 2-opt. Węzły, do których nie da
+   się dojechać ze startu, są pomijane.
+4. **Start.** Robot musi stać tam, gdzie zaczynał eksplorację, przodem w tym samym kierunku (eksploracja
+   kończy się powrotem na start, więc najprościej uruchomić pomiar zaraz po niej; miejsce startu warto
+   zaznaczyć taśmą). Skan startowy jest dopasowywany do mapy w oknie ±0,6 m i ±6°. Inne miejsce:
+   `--start X Y KURS` w układzie mapy.
+5. **Dojazd.** Ta sama pętla jedź–stań–skanuj co w eksploracji (z pilnowaniem drogi lidarem i wykrywaniem
+   utknięcia). Bliżej niż 0,30 m od węzła robot jedzie prosto w punkt, jeśli droga jest przejezdna, i staje
+   bliżej niż 5 cm (`--tolerancja`). Gdy bliżej podjechać się nie da (np. ktoś postawił krzesło),
+   pomiar jest robiony, jeśli robot stoi do 0,15 m od węzła; dalej węzeł jest pomijany z powodem.
+6. **Pomiar.** Robot stoi; seria odczytów (domyślnie 10 co 0,5 s): RSSI połączenia z punktem dostępowym,
+   prędkość nadawania i odbioru, częstotliwość, BSSID; potem ping do bramy (5 pakietów). Do pomiaru
+   zapisuje się położenie z dopasowania skanu, a nie położenie węzła. Robot się nie obraca, więc antena
+   ma w każdym węźle tę samą orientację.
+7. **Koniec.** Powrót na start, zapis i mapa pokrycia.
+
+### Uruchomienie
+
+```bash
+cd ~/FARO/src
+uv run python mapowanie/wifi.py                                     # sam pomiar w miejscu (robot stoi)
+uv run python mapowanie/pomiar_wifi.py dane/eksploracja_XXXX --tylko-plan   # kolejność węzłów, plan_trasy.png (też na laptopie)
+uv run python mapowanie/pomiar_wifi.py dane/eksploracja_XXXX --krokowo      # pierwsza próba: Enter przed każdym odcinkiem
+uv run python mapowanie/pomiar_wifi.py                              # najnowsza eksploracja, Enter = start
+uv run python mapowanie/mapa_wifi.py dane/wifi_XXXX                 # mapa pokrycia ponownie (też na laptopie)
+```
+Karta Wi-Fi musi być połączona z siecią, której pokrycie się mierzy. Przy SSH przez tę samą sieć
+uruchamiaj w `tmux`: zerwanie połączenia nie przerwie przejazdu.
+
+| Opcja | Domyślnie | Znaczenie |
+|-------|-----------|-----------|
+| `--tylko-plan` | wył. | bez jazdy: kolejność węzłów i `plan_trasy.png` w folderze eksploracji |
+| `--krok` | z `siatka.json` | zbuduj siatkę od nowa z tym krokiem [m] |
+| `--probki`, `--odstep` | 10, 0,5 | odczytów w węźle i odstęp między nimi [s] |
+| `--bez-pingu` | wył. | bez pingu do bramy |
+| `--iperf ADRES` | wył. | test przepustowości `iperf3` w każdym węźle (na laptopie `iperf3 -s`) |
+| `--skan-sieci` | wył. | skan wszystkich sieci w węźle (`sudo -n iw scan`, ok. 3 s) |
+| `--tolerancja` | 0,05 | jak blisko węzła stanąć [m] |
+| `--start X Y KURS` | 0 0 0 | przybliżone położenie startowe w układzie mapy [m, m, °] |
+| `--max-czas` | 40 | limit czasu przejazdu [min] |
+| `--krokowo`, `--bez-powrotu`, `--kierunki`, `--margines`, `--max-odcinek` | | jak w `eksploracja.py` |
+
+### Mapa pokrycia (`mapa_wifi.py`)
+
+- **IDW** (wykładnik p = 2): w punkcie pomiarowym daje dokładnie wartość zmierzoną.
+- **Proces gaussowski**: RSSI = stała + pole o kowariancji kwadratowo-wykładniczej + szum. Zasięg korelacji,
+  wariancja sygnału i wariancja szumu są dobierane z danych (największa wiarygodność brzegowa na siatce
+  wartości). Daje też niepewność mapy (odchylenie standardowe).
+- **Walidacja krzyżowa** z pominięciem jednego węzła: RMSE i MAE dla IDW (p = 1, 2, 3), procesu
+  gaussowskiego (parametry dobierane od nowa w każdym kroku) i średniej z pozostałych węzłów (punkt
+  odniesienia, który nie korzysta z położenia).
+- Mapę liczy się w komórkach mapy (5 cm) wewnątrz pomieszczenia, bez przeszkód. Inny parametr:
+  `--parametr tx_srednia_mbit` (dowolna kolumna z `pomiary.csv`).
+
+### Wyniki
+
+Folder `dane/wifi_RRRRMMDD_GGMMSS/`:
+
+| Plik | Zawartość |
+|------|-----------|
+| `pomiary.csv` | Węzeł: położenie węzła i pomiaru, odległość od węzła, statystyki serii RSSI (średnia, mediana, odch. std., min, maks.), prędkości łącza, BSSID, ping, status i powód (pominięte węzły też) |
+| `probki.csv` | Wszystkie pojedyncze odczyty z czasem |
+| `sieci.csv` | Skan sieci (tylko z `--skan-sieci`) |
+| `mapa_wifi.png` | IDW, proces gaussowski i jego niepewność na mapie pomieszczenia, wartości w węzłach |
+| `interpolacja.json`, `mapa_wifi.npz` | Walidacja krzyżowa, parametry procesu gaussowskiego, siatki wartości |
+| `info.json` | Ustawienia, kolejność węzłów, liczba zmierzonych i pominiętych, BSSID |
+| `klatki.csv`, `ruchy.csv`, `punkty.npz`, ... | Postoje i odcinki jak w eksploracji (kolumna `wezel`) |
+
+Jeśli karta zmieniała punkt dostępowy w trakcie przejazdu (kilka BSSID), `mapa_wifi.py` to zgłasza:
+mapa miesza wtedy sygnał z różnych nadajników.
+
+### Symulacja
+
+```bash
+uv run python tests/symulator/symuluj_wifi.py --pokoj prostokat
+uv run python tests/symulator/symuluj_wifi.py --pokoj pokoj_L --eksploracja tests/symulator/wyniki/pokoj_L/eksploracja_XXXX
+```
+Model sygnału w symulatorze jest umowny (tłumienie z odległością, ściany, pole cienia, drobne zaniki
+i szum odczytu); służy do sprawdzenia programu, nie do wniosków o metodach. Symulacja porównuje położenia
+pomiarów i mapy z prawdą (`ocena_wifi.json`, `ocena_wifi.png`).
 
 ## Stan projektu
 
 Zrobione: napęd na czterech kołach Mecanum z korektą kursu z żyroskopu, lidar, mapowanie przy jeździe
 do ściany (sprawdzone taśmą), eksploracja pomieszczenia z SLAM-em (sprawdzona w symulacji, czeka na
-pierwszą próbę na robocie), siatka punktów pomiarowych na mapie (`mapowanie/siatka.py`).
-Kolejne etapy: przejazd po węzłach z pomiarem Wi-Fi i mapa pokrycia.
+pierwszą próbę na robocie), siatka punktów pomiarowych na mapie (`mapowanie/siatka.py`), przejazd po
+węzłach z pomiarem Wi-Fi i mapa pokrycia (`mapowanie/pomiar_wifi.py`, `mapa_wifi.py`; sprawdzone w symulacji,
+czeka na pierwszą próbę na robocie).

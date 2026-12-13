@@ -22,6 +22,11 @@ komorka jest przejezdna, gdy srodek lidaru moze w niej stac bez kolizji. Pole ko
 granic liczy algorytm Dijkstry (Dijkstra 1959) od miejsc obserwacji granic do robota; robot wybiera
 prosty odcinek w jednym z 8 (albo 4) kierunkow, na ktorego koncu koszt jest najmniejszy.
 
+Dojazd do jednego miejsca (tryb 'start': powrot na start, tryb 'punkt': wezel siatki pomiarowej Wi-Fi,
+pomiar_wifi.py): koszt dojazdu liczy Dijkstra od komorki celu. Blisko celu (R_DOCIAGNIECIA), gdy prosty
+odcinek do niego biegnie tylko przez komorki przejezdne, robot jedzie prosto w sam punkt, w dowolnym
+kierunku, wiec staje w nim z dokladnoscia lokalizacji, a nie srodka komorki.
+
 Uklad wspolrzednych jak w slam.py: x do przodu, y w lewo (na starcie), tablice [iy, ix].
 """
 import heapq
@@ -67,6 +72,10 @@ MIN_PLAMA = 0.25          # [m2] mniejszych nieodwiedzonych plam nie objezdzamy 
 R_DOKLADNIE = 1.00        # [m] miejsce niepewne robot oglada z miejsca z widokiem najwyzej tak daleko...
 W_DOKLADNIE = 2.0         # ...i podjezdza jak najblizej (koszt W_DOKLADNIE * odleglosc)
 MAX_PROB = 1              # tyle razy robot oglada miejsce niepewne z najlepszego miejsca, potem je odpuszcza
+# ---- dojazd do jednego miejsca (powrot na start, wezel siatki pomiarowej) ----
+TOLERANCJA_STARTU = 0.12  # [m] robot jest na starcie, gdy stoi blizej niz tyle
+TOLERANCJA_PUNKTU = 0.05  # [m] robot jest w punkcie (wezle siatki), gdy stoi blizej niz tyle
+R_DOCIAGNIECIA = 0.30     # [m] blizej punktu robot jedzie prosto w punkt, jesli droga jest przejezdna
 OPIS_TYPU = {"granica": "do granicy", "przeszkoda": "obejrzenie przeszkody", "plama": "nieodwiedzone miejsce",
              "niepewne": "miejsce niepewne z bliska", "przeszkoda_d": "przeszkoda z bliska"}
 POWOD_SPRAWDZENIA = {
@@ -268,6 +277,10 @@ class Planer:
         self.tryb = None
         self._poza = None
         self.wyjezdza = False       # ostatni ruch byl wyjazdem z ciasnego miejsca (kontynuuj go)
+        self.zakazane = set()       # kierunki odjazdu, ktore zabezpieczenie odrzucilo przy tym postoju
+        self._zakaz_poza = None     # polozenie, dla ktorego zapisano zakazane kierunki
+        self.cel_punktu = None      # tryb 'punkt': (x, y) [m] miejsca, do ktorego robot ma dojechac
+        self.tolerancja_punktu = TOLERANCJA_PUNKTU
 
     def odwiedz(self, poza):
         """Robot stanal w poza = (x, y, ...): postoj trafia do toru (odcinki miedzy postojami = przejechane)."""
@@ -654,6 +667,8 @@ class Planer:
         ry, rx = r
         najl = None
         for dx, dy in self.kierunki:
+            if (dx, dy) in self.zakazane:           # zabezpieczenie juz odrzucilo ten kierunek na tym postoju
+                continue
             for krok in range(1, int(1.0 / (self.mapa.k * math.hypot(dx, dy))) + 1):
                 y, x = ry + krok * dy, rx + krok * dx
                 if not (0 <= y < ny and 0 <= x < nx) or zaj[y, x] or (kol[y, x] and not kol[ry, rx]):
@@ -710,11 +725,12 @@ class Planer:
                     return self._ruch(*u, "odjazd od przeszkody")
         return {"typ": "koniec", "powod": "robot zablokowany (brak bezpiecznego odcinka)"}
 
-    def _komorka_startu(self, s):
-        """Komorka startu na wycinku; gdy start jest za blisko przeszkody, najblizsza przejezdna komorka."""
+    def _komorka_startu(self, s, punkt=None):
+        """Komorka startu (albo punktu) na wycinku; gdy jest za blisko przeszkody, najblizsza przejezdna
+        komorka; None, gdy przejezdnych komorek nie ma."""
         przej = s["przej"]
         ny, nx = przej.shape
-        sy, sx = self.mapa.komorka(*self.start)
+        sy, sx = self.mapa.komorka(*(self.start if punkt is None else punkt))
         sy, sx = int(sy) - s["y0"], int(sx) - s["x0"]
         if 0 <= sy < ny and 0 <= sx < nx and przej[sy, sx]:
             return sy, sx
@@ -723,6 +739,27 @@ class Planer:
             return None
         j = int(np.argmin((ys - sy) ** 2 + (xs - sx) ** 2))
         return int(ys[j]), int(xs[j])
+
+    def _prosto_do(self, s, poza, cel):
+        """Tryb 'punkt': odcinek prosto z polozenia robota w sam punkt cel (dowolny kierunek), gdy punkt jest
+        blizej niz R_DOCIAGNIECIA, a odcinek biegnie tylko przez komorki przejezdne; inaczej None."""
+        vx, vy = cel[0] - poza[0], cel[1] - poza[1]
+        dl = math.hypot(vx, vy)
+        if dl > R_DOCIAGNIECIA or dl < 1e-6:
+            return None
+        przej = s["przej"]
+        ny, nx = przej.shape
+        f = np.linspace(0.0, 1.0, int(math.ceil(dl / (self.mapa.k / 4))) + 1)
+        iy, ix = self.mapa.komorka(poza[0] + f * vx, poza[1] + f * vy)
+        iy, ix = iy - s["y0"], ix - s["x0"]
+        if not ((iy >= 0) & (iy < ny) & (ix >= 0) & (ix < nx)).all() or not przej[iy, ix].all():
+            return None
+        kierunek = math.atan2(vy, vx)
+        kier = min(self.kierunki, key=lambda d: abs((math.atan2(d[1], d[0]) - kierunek + math.pi) % (2 * math.pi)
+                                                    - math.pi))
+        self.wyjezdza = False
+        return {"typ": "ruch", "kierunek": kierunek, "dlugosc": dl, "kier": kier, "komorek": 0,
+                "opis": f"prosto do punktu {dl:.2f} m ({math.degrees(kierunek):+.0f} st.)", "powod": "dojazd do punktu"}
 
     def _ruch(self, kier, krok, powod, **dodatki):
         """Odcinek z polozenia robota do srodka komorki odleglej o krok komorek w kierunku kier. Kierunek
@@ -745,12 +782,24 @@ class Planer:
         return d
 
     # ---------------------------------------------------------------------------------------------
+    def zakaz_kierunku(self, kier):
+        """Zabezpieczenie odrzucilo odjazd w kierunku `kier` (jeden z self.kierunki). Do czasu ruszenia
+        sie robota planer nie wybierze go ponownie przy odjezdzie od przeszkody."""
+        self.zakazane.add(tuple(kier))
+
     def plan(self, poza, tryb="granice"):
         """Kolejny ruch: slownik {typ: 'ruch', kierunek [rad, uklad mapy], dlugosc [m], ...}
         albo {typ: 'koniec', powod}. tryb: 'granice' (eksploracja), 'domykanie' (dojazd do nieodwiedzonych
-        miejsc i ogladanie z bliska miejsc niepewnych) albo 'start' (powrot na start)."""
+        miejsc i ogladanie z bliska miejsc niepewnych), 'start' (powrot na start) albo 'punkt' (dojazd
+        do punktu self.cel_punktu, np. wezla siatki pomiarowej)."""
+        if tryb == "punkt" and self.cel_punktu is None:
+            raise ValueError("tryb 'punkt' wymaga ustawienia planer.cel_punktu = (x, y)")
         self.nr_planu += 1
         self.tryb = tryb
+        if self._zakaz_poza is None or math.hypot(poza[0] - self._zakaz_poza[0],
+                                                  poza[1] - self._zakaz_poza[1]) > 0.02:
+            self.zakazane = set()                   # robot sie przesunal: stare zakazy nie obowiazuja
+            self._zakaz_poza = (poza[0], poza[1])
         self._poza = poza
         s = self.przestrzen(poza)
         przej = s["przej"]
@@ -785,11 +834,19 @@ class Planer:
                 ziarna = self._cele_domykania(s, poza)
                 if not ziarna:
                     return {"typ": "koniec", "powod": self._koniec_domykania(s)}
-            else:
-                if math.hypot(poza[0] - self.start[0], poza[1] - self.start[1]) < 0.12:
-                    return {"typ": "koniec", "powod": "robot na starcie"}
-                sy, sx = self._komorka_startu(s)            # start zablokowany: najblizsza przejezdna komorka
-                ziarna = [(0.0, sy * nx + sx, 0)]
+            else:                                           # 'start' albo 'punkt': dojazd do jednego miejsca
+                cel = self.start if tryb == "start" else self.cel_punktu
+                tol = TOLERANCJA_STARTU if tryb == "start" else self.tolerancja_punktu
+                if math.hypot(poza[0] - cel[0], poza[1] - cel[1]) < tol:
+                    return {"typ": "koniec", "powod": "robot na starcie" if tryb == "start" else "robot w punkcie"}
+                if tryb == "punkt" and przej[r]:
+                    prosto = self._prosto_do(s, poza, cel)
+                    if prosto is not None:
+                        return prosto
+                kom = self._komorka_startu(s, cel)          # cel zablokowany: najblizsza przejezdna komorka
+                if kom is None:
+                    return {"typ": "koniec", "powod": "na mapie nie ma miejsca, w ktorym robot sie miesci"}
+                ziarna = [(0.0, kom[0] * nx + kom[1], 0)]
             if not przej[r]:            # robot za blisko przeszkody: wyjazd w strone celow albo odjazd
                 return self._odjazd(s, r, ziarna)
             D, E, zamk = dijkstra(przej_b, nx, koszt, ziarna, ri, self.mapa.k)
@@ -800,12 +857,16 @@ class Planer:
                     return self._ruch(*u, "wyjazd z ciasnego miejsca")
                 if tryb == "start":
                     return {"typ": "koniec", "powod": "nie da sie dojechac do startu"}
+                if tryb == "punkt":
+                    return {"typ": "koniec", "powod": "nie da sie dojechac do punktu"}
                 return {"typ": "koniec", "powod": "do pozostalych celow nie da sie dojechac"}
-            najl = self._odcinek(s, D, zamk, r, 0.0 if tryb == "start" else MIN_ODCINEK)
+            najl = self._odcinek(s, D, zamk, r, 0.0 if tryb in ("start", "punkt") else MIN_ODCINEK)
             if najl is not None and najl[0] <= D[ri] - MIN_POPRAWA:
                 kier, krok = najl[1], najl[2]
                 if tryb == "start":
                     return self._ruch(kier, krok, "powrot na start", koszt=D[ri])
+                if tryb == "punkt":
+                    return self._ruch(kier, krok, "dojazd do punktu", koszt=D[ri])
                 e = E[ri]
                 cel = np.flatnonzero(s["cele"].ravel() == e)
                 cy, cx = np.divmod(cel, nx)
@@ -818,11 +879,16 @@ class Planer:
                                   rozmiar_celu=s["rozmiary"][e] * self.mapa.k)
             if tryb == "start":
                 d = math.hypot(poza[0] - self.start[0], poza[1] - self.start[1])
-                if d < 0.12:
+                if d < TOLERANCJA_STARTU:
                     return {"typ": "koniec", "powod": "robot na starcie"}
                 if D[ri] < 0.05:        # start za blisko przeszkody: robot w najblizszym miejscu, gdzie sie miesci
                     return {"typ": "koniec", "powod": f"robot przy starcie ({d:.2f} m od startu, blizej sie nie da)"}
                 return {"typ": "koniec", "powod": f"powrot przerwany: brak odcinka w strone startu ({d:.2f} m od startu)"}
+            if tryb == "punkt":
+                d = math.hypot(poza[0] - self.cel_punktu[0], poza[1] - self.cel_punktu[1])
+                if D[ri] < 0.05:        # punkt za blisko przeszkody: robot w najblizszym miejscu, gdzie sie miesci
+                    return {"typ": "koniec", "powod": f"robot przy punkcie ({d:.2f} m od punktu, blizej sie nie da)"}
+                return {"typ": "koniec", "powod": f"dojazd przerwany: brak odcinka w strone punktu ({d:.2f} m od punktu)"}
             if tryb == "granice":
                 self._na_czarna_liste(s, E[ri], poza)
             else:

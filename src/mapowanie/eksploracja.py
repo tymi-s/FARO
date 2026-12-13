@@ -62,13 +62,14 @@ OKNO_BEZP = 0.30            # [s] punkty lidaru z tylu czasu (ok. 2 obroty glowi
 MIN_PKT_PRZESZKODY = 2      # tyle punktow na drodze = stop
 OBRYS_ZAPAS = 0.02          # [m] punkty tak blisko obrysu robota to odbicia od robota: pomijane
 # kontrola postepu
-UTKNIECIE = 0.35            # przejechane mniej niz tyle planu (i mniej niz 5 cm wiecej) = robot utknal
+UTKNIECIE = 0.35            # przejechane mniej niz tyle planu i mniej niz 5 cm (przy odcinkach krotszych niz 10 cm:
+                            # mniej niz polowa planu) = robot utknal
 MAX_UTKNIEC = 3             # tyle razy z rzedu = koniec
 MAX_BEZ_POSTEPU = 6         # tyle postojow w kole 0,25 m = porzucenie celu
 MAX_POSTOJOW = 400
 MAX_POSTOJOW_POWROTU = 80
 MAX_POSTOJOW_DOMYKANIA = 250
-FAZY = {"granice": "eksploracja", "domykanie": "domykanie", "start": "powrot"}
+FAZY = {"granice": "eksploracja", "domykanie": "domykanie", "start": "powrot", "punkt": "dojazd do wezla"}
 # powody konca, po ktorych robot jedzie dalej (domykanie, powrot); inne (awaria, zgubione polozenie) = stop
 KONCZACE = ("mapa kompletna", "pokrycie domkniete", "do pozostalych", "limit czasu", "zbyt wiele", "brak postepu",
             "limit liczby")
@@ -154,6 +155,15 @@ class Eksploracja:
     # ---- pomocnicze ----
     def kurs_mapy(self):
         return math.radians(self.zyro.kurs()) + self.offset_kursu
+
+    def zablokowany(self, beta):
+        """Ten sam test co na poczatku jazdy w jedz() (punkty_na_drodze z zasiegiem WYPRZEDZENIE + v*0.3),
+        liczony na biezacych pomiarach, zanim robot ruszy. beta w ukladzie robota. True = zabezpieczenie
+        zatrzymaloby robota juz na starcie."""
+        v = self.v[klasa_kierunku(beta)]
+        zasieg = WYPRZEDZENIE + v * 0.3
+        _, xp, yp = self.lidar.od_czasu(czas() - OKNO_BEZP)
+        return int(punkty_na_drodze(xp, yp, beta, zasieg).sum()) >= MIN_PKT_PRZESZKODY
 
     def t(self):
         return czas() - self.t_ref
@@ -325,6 +335,14 @@ class Eksploracja:
                 return f"limit czasu {self.args.max_czas:.0f} min"
             t_planu = czas()
             ruch = self.planer.plan(self.poza, tryb)
+            # odjazd w kierunku, ktory zabezpieczenie zatrzymalo by od razu: wybierz inny kierunek
+            for _ in range(len(self.planer.kierunki)):
+                if ruch["typ"] != "ruch" or ruch.get("powod") != "odjazd od przeszkody":
+                    break
+                if not self.zablokowany(ruch["kierunek"] - self.kurs_mapy()):
+                    break
+                self.planer.zakaz_kierunku(ruch["kier"])
+                ruch = self.planer.plan(self.poza, tryb)
             t_planu = czas() - t_planu
             if ruch["typ"] == "koniec":
                 return ruch["powod"]
@@ -376,7 +394,7 @@ class Eksploracja:
             if dop["zgodnosc"] < slam.DOBRA_ZGODNOSC:
                 uwaga += f" | UWAGA: slabe dopasowanie ({dop['zgodnosc']:.2f})"
             if jazda["powod"] == "czas" and jazda["czas_jazdy"] > 0.4 and \
-                    droga < max(0.05, UTKNIECIE * ruch["dlugosc"]):
+                    droga < max(min(0.05, 0.5 * ruch["dlugosc"]), UTKNIECIE * ruch["dlugosc"]):
                 self.utkniecia += 1
                 self._wirtualna_przeszkoda(alfa)
                 uwaga = f" | UTKNAL ({self.utkniecia}): przeszkoda niewidoczna dla lidaru dopisana do mapy"

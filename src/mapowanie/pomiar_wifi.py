@@ -50,7 +50,7 @@ from robot import czas, czekaj
 # ============================ USTAWIENIA ============================
 MAX_CZAS = 40.0              # [min] limit calego przejazdu
 MAX_POSTOJOW_WEZLA = 25      # tyle postojow najwyzej na dojazd do jednego wezla
-MAX_ODLEGLOSC_POMIARU = 0.15  # [m] pomiar, gdy robot stoi blizej wezla (blizej nie da sie podjechac); dalej = pominiety
+MAX_ODLEGLOSC_POMIARU = 0.20  # [m] pomiar, gdy robot stoi blizej wezla (blizej nie da sie podjechac); dalej = pominiety
 SPOKOJ_POMIARU = 0.5         # [s] postoj przed pierwsza probka
 FOLDER_DANYCH = eks.FOLDER_DANYCH
 # powody konca dojazdu, po ktorych przejazd sie konczy (dalej tylko powrot, jesli mozliwy)

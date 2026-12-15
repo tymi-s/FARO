@@ -66,6 +66,7 @@ UTKNIECIE = 0.35            # przejechane mniej niz tyle planu i mniej niz 5 cm 
                             # mniej niz polowa planu) = robot utknal
 MAX_UTKNIEC = 3             # tyle razy z rzedu = koniec
 MAX_BEZ_POSTEPU = 6         # tyle postojow w kole 0,25 m = porzucenie celu
+BLOKADA_PRZY_PUNKCIE = 0.02  # [m] dojazd do punktu: tyle lub mniej przejechane przy stopie przez przeszkode = koniec proby
 MAX_POSTOJOW = 400
 MAX_POSTOJOW_POWROTU = 80
 MAX_POSTOJOW_DOMYKANIA = 250
@@ -415,6 +416,9 @@ class Eksploracja:
                 uwaga += f" | stop: przeszkoda na drodze ({jazda['punkty_na_drodze']} pkt)"
             print(f"      przejechal {droga:+.2f} m (plan {ruch['dlugosc']:.2f}), zgodnosc {dop['zgodnosc']:.2f}, "
                   f"poprawka {self.klatki[-1]['poprawka_m'] * 100:.0f} cm{uwaga}")
+            if tryb == "punkt" and jazda["powod"] == "przeszkoda na drodze" and droga < BLOKADA_PRZY_PUNKCIE:
+                # zabezpieczenie hamuje od razu, a planer proponuje ten sam odcinek: blizej punktu sie nie da
+                return "przeszkoda przy punkcie (blizej sie nie da)"
             self.historia.append(self.poza[:2])
             ostatnie = self.historia[-MAX_BEZ_POSTEPU:]
             if len(ostatnie) == MAX_BEZ_POSTEPU and max(math.hypot(a[0] - ostatnie[-1][0], a[1] - ostatnie[-1][1])

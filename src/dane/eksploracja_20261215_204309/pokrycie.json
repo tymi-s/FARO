@@ -1,0 +1,45 @@
+{
+  "folder": "eksploracja_20261215_204309",
+  "powod_konca": "do pozostalych celow nie da sie dojechac",
+  "domykanie": {
+    "powod": "limit czasu 20 min",
+    "postojow": 119,
+    "czas_s": 688.8,
+    "pozostale": []
+  },
+  "postojow_w_fazach": {
+    "skan startowy": 1,
+    "eksploracja": 144,
+    "domykanie": 119,
+    "powrot": 27
+  },
+  "odrzucone_cele": 25,
+  "odrzucone_cele_powody": {
+    "eksploracja: granica: robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)": 15,
+    "eksploracja: przeszkoda: nadal widziana tylko z daleka albo pod katem": 9,
+    "domykanie: przeszkoda_d: obejrzana z najlepszego miejsca i nadal widziana tylko z daleka albo pod katem": 1
+  },
+  "postojow": 291,
+  "droga_m": 83.75,
+  "czas_s": 1291.1,
+  "zobaczone_m2": 64.92,
+  "wolne_m2": 57.86,
+  "dostepne_m2": 37.2,
+  "odwiedzone_m2": 33.65,
+  "odwiedzone_proc": 90.4,
+  "promien_odwiedzin_m": 0.5,
+  "nieodwiedzone_plamy": [
+    {
+      "pole_m2": 2.97,
+      "x": 8.78,
+      "y": 0.08
+    }
+  ],
+  "pozostale_granice": 22,
+  "pozostale_granice_dl_m": 21.65,
+  "zgodnosc_min": 0.93,
+  "zgodnosc_mediana": 0.996,
+  "poprawka_max_cm": 8.3,
+  "zatrzymania_przez_przeszkode": 3,
+  "temp_max_C": 66.604
+}

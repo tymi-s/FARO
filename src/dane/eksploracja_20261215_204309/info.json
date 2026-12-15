@@ -1,0 +1,316 @@
+{
+  "data": "2026-12-15T21:04:42",
+  "argumenty": {
+    "krokowo": false,
+    "tak": true,
+    "max_czas": 20.0,
+    "bez_powrotu": false,
+    "bez_domykania": false,
+    "podglad": false,
+    "kierunki": 8,
+    "margines": 0.08,
+    "max_odcinek": 0.3,
+    "max_promien": 8.0,
+    "zasieg": 3.0,
+    "dane": "/home/tymon/FARO/src/dane",
+    "max_temp": 75.0
+  },
+  "ustawienia": {
+    "MOC": 0.5,
+    "KP_KURSU": 0.012,
+    "PROG_OBROTU": 3.0,
+    "SPOKOJ": 0.25,
+    "SKAN": 0.8,
+    "SKAN_DOKLADNY": 1.6,
+    "MARGINES_BOCZNY": 0.02,
+    "WYPRZEDZENIE": 0.12
+  },
+  "robot": {
+    "KAT_PRZODU": 180.0,
+    "LIDAR_ZGODNIE_Z_ZEGAREM": true,
+    "KOR": [
+      1.05,
+      0.95,
+      1.05,
+      0.95
+    ],
+    "PRZOD_OD_LIDARU": 0.04,
+    "OBRYS_BEZPIECZNY": [
+      -0.16,
+      0.16,
+      -0.16,
+      0.16
+    ],
+    "DLUGOSC_ROBOTA": 0.2,
+    "SZEROKOSC_ROBOTA": 0.22
+  },
+  "planowanie": {
+    "MARGINES": 0.08,
+    "R_OBSERWACJI": 1.0,
+    "KAT_WGLADU": 60.0,
+    "MAX_ODCINEK": 0.3,
+    "KIERUNKI": 8,
+    "MAX_PROMIEN": 8.0,
+    "ZASIEG_MAPY": 3.0,
+    "PROMIEN_ODWIEDZIN": 0.5,
+    "MIN_PLAMA": 0.25,
+    "R_DOKLADNIE": 1.0,
+    "MAX_PROB": 1
+  },
+  "wyniki": {
+    "powod": "do pozostalych celow nie da sie dojechac",
+    "t_ref_monotonic": 1027.206337934,
+    "bias_zyro_dps": -0.8777,
+    "domykanie": {
+      "powod": "limit czasu 20 min",
+      "postojow": 119,
+      "czas_s": 688.8,
+      "pozostale": []
+    },
+    "powrot": "robot na starcie",
+    "throttled_po": "throttled=0x0",
+    "temp_max_C": 66.604,
+    "postojow": 291,
+    "odcinkow": 290,
+    "czas_s": 1291.1,
+    "droga_m": 83.75,
+    "predkosci_mps": {
+      "przod": 0.274,
+      "tyl": 0.264,
+      "bok": 0.224,
+      "skos": 0.179
+    },
+    "restarty_lidaru": 0,
+    "bledy_i2c": 0,
+    "lidar_przerwy_ponad_0.3_s": 1,
+    "lidar_najdluzsza_przerwa_s": 0.47,
+    "czekanie_na_lidar_przed_jazda_s": [],
+    "odrzucone_cele": [
+      {
+        "faza": "eksploracja",
+        "plan": 1,
+        "typ": "granica",
+        "x": 0.26,
+        "y": -0.02,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 3,
+        "typ": "granica",
+        "x": 0.61,
+        "y": 0.08,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 4,
+        "typ": "granica",
+        "x": -0.66,
+        "y": 0.08,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 21,
+        "typ": "granica",
+        "x": -4.57,
+        "y": 0.45,
+        "rozmiar": 0.4,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 22,
+        "typ": "granica",
+        "x": -4.51,
+        "y": 0.28,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 23,
+        "typ": "granica",
+        "x": -4.78,
+        "y": 0.31,
+        "rozmiar": 0.25,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 24,
+        "typ": "granica",
+        "x": -4.66,
+        "y": 0.28,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 25,
+        "typ": "granica",
+        "x": -4.96,
+        "y": 0.13,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 26,
+        "typ": "granica",
+        "x": -5.26,
+        "y": 0.25,
+        "rozmiar": 0.25,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 27,
+        "typ": "granica",
+        "x": -5.16,
+        "y": 0.08,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 40,
+        "typ": "przeszkoda",
+        "x": -4.77,
+        "y": 0.93,
+        "rozmiar": 0.15,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 47,
+        "typ": "przeszkoda",
+        "x": -2.77,
+        "y": 0.93,
+        "rozmiar": 0.15,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 60,
+        "typ": "przeszkoda",
+        "x": 0.88,
+        "y": 0.98,
+        "rozmiar": 0.15,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 73,
+        "typ": "granica",
+        "x": 2.91,
+        "y": -0.37,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 77,
+        "typ": "granica",
+        "x": 3.81,
+        "y": -0.32,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 87,
+        "typ": "granica",
+        "x": 6.06,
+        "y": -0.02,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 88,
+        "typ": "granica",
+        "x": 6.21,
+        "y": 0.03,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 90,
+        "typ": "granica",
+        "x": 6.65,
+        "y": -0.05,
+        "rozmiar": 0.2,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 103,
+        "typ": "przeszkoda",
+        "x": 2.85,
+        "y": -1.07,
+        "rozmiar": 0.2,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 105,
+        "typ": "przeszkoda",
+        "x": 2.48,
+        "y": -1.07,
+        "rozmiar": 0.15,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 113,
+        "typ": "przeszkoda",
+        "x": 0.2,
+        "y": -1.07,
+        "rozmiar": 0.2,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 119,
+        "typ": "przeszkoda",
+        "x": 5.38,
+        "y": -1.07,
+        "rozmiar": 0.15,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 141,
+        "typ": "przeszkoda",
+        "x": -1.69,
+        "y": -2.65,
+        "rozmiar": 0.35,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 143,
+        "typ": "przeszkoda",
+        "x": -4.37,
+        "y": -1.47,
+        "rozmiar": 0.15,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "domykanie",
+        "plan": 247,
+        "typ": "przeszkoda_d",
+        "x": 4.23,
+        "y": 0.98,
+        "rozmiar": 0.15,
+        "powod": "obejrzana z najlepszego miejsca i nadal widziana tylko z daleka albo pod katem"
+      }
+    ]
+  }
+}

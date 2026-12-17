@@ -1,6 +1,8 @@
 """Eksploracja pomieszczenia: robot sam objezdza pokoj i buduje mape ze wszystkimi scianami i przeszkodami.
 
 Jak to dziala (jedz - stan - skanuj):
+  0. Kalibracja jazdy (kalibracja_jazdy.py): przejazdy do przodu i do tylu wyrownuja moc lewej i prawej
+     strony, az robot prawie nie skreca (zyroskop). Pomija ja --bez-kalibracji.
   1. Na starcie robot stoi 2 s: kalibracja zyroskopu i pierwszy skan (poczatek ukladu mapy).
   2. Planowanie (planowanie.py): cele to granice (wolne miejsce mapy obok niewidzianego) i przeszkody
      widziane dotad tylko z daleka albo po stycznej. Robot wybiera prosty odcinek (najwyzej 0,6 m, w jednym
@@ -35,6 +37,7 @@ from pathlib import Path
 
 import numpy as np
 
+import kalibracja_jazdy
 import planowanie as pl
 import robot
 import slam
@@ -165,6 +168,24 @@ class Eksploracja:
         zasieg = WYPRZEDZENIE + v * 0.3
         _, xp, yp = self.lidar.od_czasu(czas() - OKNO_BEZP)
         return int(punkty_na_drodze(xp, yp, beta, zasieg).sum()) >= MIN_PKT_PRZESZKODY
+
+    def droga_zajeta(self, beta, zasieg=None, t_start=None, v=None):
+        """Pilnowanie drogi jak w jedz(): czy na drodze robota (kierunek beta w ukladzie robota, droga zasieg,
+        domyslnie WYPRZEDZENIE + v * 0,3 s) leza co najmniej MIN_PKT_PRZESZKODY punkty lidaru. Gdy robot jedzie
+        od t_start z predkoscia v, punkty sprzed chwili sa przesuwane o przejechana droge."""
+        v = self.v[klasa_kierunku(beta)] if v is None else v
+        zasieg = WYPRZEDZENIE + v * 0.3 if zasieg is None else zasieg
+        t = czas()
+        tp, xp, yp = self.lidar.od_czasu(t - OKNO_BEZP)
+        if t_start is not None:
+            wiek = t - np.maximum(tp, t_start)
+            xp, yp = xp - v * wiek * math.cos(beta), yp - v * wiek * math.sin(beta)
+        return int(punkty_na_drodze(xp, yp, beta, zasieg).sum()) >= MIN_PKT_PRZESZKODY
+
+    def kalibruj_jazde(self):
+        """Kalibracja jazdy przod/tyl na tym podlozu (kalibracja_jazdy.py); wynik w info.json."""
+        self.faza = "kalibracja jazdy"
+        self.wynik["kalibracja_jazdy"] = kalibracja_jazdy.kalibruj(self, MOC, ROZPED)
 
     def t(self):
         return czas() - self.t_ref
@@ -458,6 +479,9 @@ class Eksploracja:
         args = self.args
         self.t_ref = czas()
         self.wynik["t_ref_monotonic"] = self.t_ref
+        if not args.bez_kalibracji:
+            self.kalibruj_jazde()
+        self.faza = "skan startowy"
         print(f"Kalibracja zyroskopu i skan startowy ({SKAN_STARTU:.0f} s) - nie dotykaj robota...")
         self.zyro.ustaw_postoj(True)
         i0, t0 = self.lidar.liczba(), czas()
@@ -531,7 +555,8 @@ def zapisz(folder, eks, args):
         "argumenty": {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()},
         "ustawienia": {n_: globals()[n_] for n_ in nazwy},
         "robot": {"KAT_PRZODU": robot.KAT_PRZODU, "LIDAR_ZGODNIE_Z_ZEGAREM": robot.LIDAR_ZGODNIE_Z_ZEGAREM,
-                  "KOR": robot.KOR, "PRZOD_OD_LIDARU": robot.PRZOD_OD_LIDARU,
+                  "KOR": robot.KOR, "BALANS": {k: round(v, 4) for k, v in eks.naped.balans.items()},
+                  "PRZOD_OD_LIDARU": robot.PRZOD_OD_LIDARU,
                   "OBRYS_BEZPIECZNY": [round(v, 3) for v in robot.OBRYS_BEZPIECZNY],
                   "DLUGOSC_ROBOTA": robot.DLUGOSC_ROBOTA, "SZEROKOSC_ROBOTA": robot.SZEROKOSC_ROBOTA},
         "planowanie": {"MARGINES": args.margines, "R_OBSERWACJI": pl.R_OBSERWACJI, "KAT_WGLADU": pl.KAT_WGLADU,
@@ -561,6 +586,9 @@ def argumenty(argv=None):
     p.add_argument("--bez-domykania", action="store_true",
                    help="bez domykania pokrycia (dojazdu do nieodwiedzonych i niepewnych miejsc po eksploracji)")
     p.add_argument("--podglad", action="store_true", help="po kazdym postoju rysuj podglad.png (wolniej)")
+    p.add_argument("--bez-kalibracji", action="store_true",
+                   help="bez kalibracji jazdy przod/tyl na starcie (kalibracja potrzebuje ok. 0,5 m wolnego miejsca "
+                        "przed i za robotem)")
     p.add_argument("--kierunki", type=int, choices=(4, 8), default=8,
                    help="4 = tylko przod/tyl/boki, 8 = tez ukosy (domyslnie 8)")
     p.add_argument("--margines", type=float, default=pl.MARGINES, help="odstep od przeszkod przy planowaniu [m]")

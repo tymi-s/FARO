@@ -7,6 +7,7 @@ Uklad robota: x do przodu, y w lewo, poczatek w srodku glowicy lidaru; kurs doda
 do ruchu wskazowek zegara (tak jak zyroskop).
 """
 import bisect
+import math
 import subprocess
 import threading
 import time
@@ -21,9 +22,9 @@ KAT_PRZODU = 180.0              # kat lidaru wskazujacy przod robota
 LIDAR_ZGODNIE_Z_ZEGAREM = True  # glowica A1 obraca sie zgodnie z ruchem wskazowek zegara
 PORT_LIDARU = "/dev/ttyUSB0"
 ZASIEG_MIN = 0.15               # [m] minimalny zasieg lidaru (karta katalogowa A1M8)
-PRZOD_OD_LIDARU = 0.04          # [m] od srodka glowicy lidaru do przodu robota - ZMIERZ!
-DLUGOSC_ROBOTA = 0.20           # [m] ZMIERZ!
-SZEROKOSC_ROBOTA = 0.22         # [m] z kolami - ZMIERZ!
+PRZOD_OD_LIDARU = 0.04          # [m] od srodka glowicy lidaru do przodu robota
+DLUGOSC_ROBOTA = 0.20           # [m] (obudowa 200 x 175 mm; wymiary potwierdzone przez autora 16.12.2026)
+SZEROKOSC_ROBOTA = 0.22         # [m] z kolami
 OBRYS = (PRZOD_OD_LIDARU - DLUGOSC_ROBOTA, PRZOD_OD_LIDARU, -SZEROKOSC_ROBOTA / 2, SZEROKOSC_ROBOTA / 2)
 # (x_tyl, x_przod, y_prawo, y_lewo) wzgledem srodka lidaru
 PROMIEN_BEZPIECZNY = 0.16       # [m] robot do planowania i hamowania to kwadrat +-16 cm wokol lidaru (> ZASIEG_MIN)
@@ -73,21 +74,41 @@ def do_ukladu_robota(kat, odl):
     return odl * np.cos(phi), odl * np.sin(phi)
 
 
+KAT_OSI = 22.5                  # [st.] jazda najwyzej tyle od osi przod-tyl dostaje balans z kalibracji
+
+
 class Naped:
     """Cztery kola Mecanum. ustaw(przod, lewo, obrot_ccw, moc): kierunek jazdy (przod, lewo) w ukladzie
     robota (dlugosc wektora bez znaczenia), najbardziej obciazone kolo dostaje moc `moc`;
-    obrot_ccw to dodatkowa moc obrotu (korekta kursu), dodatnia = przeciwnie do wskazowek zegara."""
+    obrot_ccw to dodatkowa moc obrotu (korekta kursu), dodatnia = przeciwnie do wskazowek zegara.
+    balans: wyrownanie lewej i prawej strony z kalibracji jazdy (kalibracja_jazdy.py), osobno dla jazdy
+    do przodu i do tylu. Lewe kola dostaja moc * (1 + b), prawe moc * (1 - b). Jazda w bok i po skosie
+    (dalej niz KAT_OSI od osi przod-tyl) go nie uzywa."""
 
     def __init__(self):
         from gpiozero import Motor
         self.kola = [Motor(forward=f, backward=b, enable=e, pwm=True) for f, b, e in PINY]
         self.moc_kol = (0.0, 0.0, 0.0, 0.0)
+        self.balans = {"przod": 0.0, "tyl": 0.0}
+
+    def balans_kierunku(self, przod, lewo):
+        """Balans dla kierunku jazdy (przod, lewo): z kalibracji przy jezdzie wzdluz osi przod-tyl, inaczej 0."""
+        if przod * przod + lewo * lewo < 1e-12:
+            return 0.0
+        kat = abs(math.degrees(math.atan2(lewo, przod)))
+        if kat <= KAT_OSI:
+            return self.balans["przod"]
+        if kat >= 180.0 - KAT_OSI:
+            return self.balans["tyl"]
+        return 0.0
 
     def ustaw(self, przod=0.0, lewo=0.0, obrot_ccw=0.0, moc=0.5):
         prawo, cw = -lewo, -obrot_ccw
         v = [przod + prawo, przod - prawo, przod - prawo, przod + prawo]
         m = max(abs(x) for x in v)
         v = [moc * x / m * k for x, k in zip(v, KOR)] if m > 1e-9 else [0.0] * 4
+        b = self.balans_kierunku(przod, lewo)
+        v = [v[0] * (1 + b), v[1] * (1 - b), v[2] * (1 + b), v[3] * (1 - b)]     # kola fl, fr, rl, rr
         v = [v[0] + cw, v[1] - cw, v[2] + cw, v[3] - cw]
         wynik = []
         for kolo, x in zip(self.kola, v):

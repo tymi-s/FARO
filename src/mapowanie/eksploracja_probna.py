@@ -10,7 +10,7 @@ Uzycie (z folderu src, na robocie):
     uv run python mapowanie/eksploracja_probna.py --pelna          # ustawienia domyslne eksploracja.py
     uv run python mapowanie/eksploracja_probna.py --raport dane/eksploracja_XXXX   # sam raport
 Wszystkie inne opcje sa takie jak w eksploracja.py (--help tamtego skryptu), np. --max-czas 10.
-Ostrozny profil: odcinki do 0,30 m i limit 5 minut. Opcje podane w wierszu polecen go nadpisuja.
+Ostrozny profil: odcinki do 0,60 m i limit 5 minut. Opcje podane w wierszu polecen go nadpisuja.
 
 Raport (pokrycie.png i pokrycie.json w folderze eksploracji) liczy sie tylko z mapy robota, bez prawdy
 o pokoju, wiec dziala tak samo na prawdziwym robocie i w symulatorze:
@@ -47,8 +47,10 @@ import siatka  # noqa: E402
 PROMIEN_ODWIEDZIN = pl.PROMIEN_ODWIEDZIN   # [m] miejsce dostepne jest odwiedzone, gdy tor przeszedl nie dalej
 MIN_PLAMA = pl.MIN_PLAMA                   # [m2] mniejszych nieodwiedzonych plam nie opisujemy (szczeliny)
 KOLORY_FAZ = {"eksploracja": "#d32f2f", "domykanie": "#6a1b9a", "powrot": "#757575"}
-PROFIL_OSTROZNY = ["--max-odcinek", "0.30", "--max-czas", "5"]
-WYMIARY_Z_KODU = (0.04, 0.20, 0.22)     # PRZOD_OD_LIDARU, DLUGOSC_ROBOTA, SZEROKOSC_ROBOTA oznaczone w robot.py "ZMIERZ!"
+# odcinki do 0,6 m jak w eksploracja.py: przejazd z pomiarem Wi-Fi 15.12.2026 jezdzil takimi odcinkami (poprawka
+# polozenia po dopasowaniu mediana 3 cm, najwiecej 11 cm, wszystkie dopasowania dobre), a przy 0,30 m ok. 22%
+# postojow w eksploracji z 15.12.2026 lezalo w srodku prostej jazdy w jednym kierunku
+PROFIL_OSTROZNY = ["--max-odcinek", "0.60", "--max-czas", "5"]
 
 
 # ---------------------------------------------------------------- raport pokrycia
@@ -271,10 +273,9 @@ def kontrola_przed_startem(profil):
     print(f"Obrys bezpieczny (do planowania i hamowania): kwadrat +-{ob[1]:.2f} m wokol lidaru "
           f"(min. zasieg lidaru {robot.ZASIEG_MIN:.2f} m), przejscie musi miec co najmniej "
           f"{(ob[1] - ob[0]) + 2 * pl.MARGINES:.2f} m")
-    if tuple(round(v, 3) for v in wym) == WYMIARY_Z_KODU:
-        print("  UWAGA: to nadal wartosci poczatkowe z komentarzem ZMIERZ! - zmierz robota linijka i popraw robot.py.")
     print("Przed startem sprawdz:")
     print("  - plaska podloga bez schodow, krawedzi, kabli i delikatnych rzeczy w poblizu,")
+    print("  - ok. 0,5 m wolnego miejsca przed i za robotem (kalibracja jazdy na starcie; --bez-kalibracji pomija),")
     print("  - reka przy wylaczniku silnikow, robot caly czas w polu widzenia,")
     print("  - Ctrl+C = natychmiastowy stop (silniki sa zatrzymywane takze po zerwaniu SSH).")
 

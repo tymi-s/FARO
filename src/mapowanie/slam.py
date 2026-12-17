@@ -21,7 +21,8 @@ import numpy as np
 
 # ---- siatka zajetosci ----
 KOMORKA = 0.05          # [m]
-POLOWA = 15.0           # [m] mapa obejmuje +-POLOWA od startu w obu osiach
+POLOWA = 20.0           # [m] mapa obejmuje +-POLOWA od startu w obu osiach (40 x 40 m). Korytarz z 15.12.2026
+                        # siegal 13,4 m od startu, blisko brzegu dawnej mapy 30 x 30 m.
 L_TRAF = 0.9            # log-szanse: trafienie promienia
 L_PUSTE = -0.4          # log-szanse: promien przeszedl przez komorke
 L_MIN, L_MAX = -3.0, 3.5

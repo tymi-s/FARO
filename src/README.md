@@ -94,7 +94,8 @@ które lidar widzi w swojej płaszczyźnie. Ta mapa posłuży potem do przejazdu
 |------|-----------|
 | `mapowanie/eksploracja.py` | Program główny: pętla jedź–stań–skanuj, bezpieczeństwo w trakcie jazdy, zapis danych |
 | `mapowanie/robot.py` | Sprzęt: napęd Mecanum, żyroskop i lidar czytane w wątkach w tle, wymiary robota |
-| `mapowanie/slam.py` | Siatka zajętości i dopasowanie skanów do mapy (położenie robota) |
+| `mapowanie/kalibracja_jazdy.py` | Kalibracja jazdy na starcie: przejazdy przód–tył i wyrównanie mocy lewej i prawej strony według żyroskopu |
+| `mapowanie/slam.py` | Siatka zajętości 40 × 40 m (komórki 5 cm, start w środku) i dopasowanie skanów do mapy (położenie robota) |
 | `mapowanie/planowanie.py` | Wybór kolejnego odcinka: granice znanego obszaru, przeszkody do obejrzenia, koszt dojazdu |
 | `mapowanie/mapa_eksploracji.py` | Mapy z zapisanej eksploracji (rysuje je też na laptopie) |
 | `mapowanie/eksploracja_probna.py` | Pierwsza jazda: ostrożne ustawienia, kontrola przed startem i raport pokrycia pokoju |
@@ -102,6 +103,7 @@ które lidar widzi w swojej płaszczyźnie. Ta mapa posłuży potem do przejazdu
 | `tests/test_mapowanie.py` | Testy jednostkowe (`uv run pytest`, bez sprzętu) |
 | `tests/test_eksploracja_probna.py` | Test raportu pokrycia |
 | `tests/test_domykanie.py` | Testy widoku granic, domykania pokrycia i wyjazdu z ciasnego miejsca |
+| `tests/test_kalibracja.py` | Testy kalibracji jazdy (model napędu z niezrównoważonymi kołami), mapy 40 × 40 m i promienia domykania |
 
 ### Jak robot wybiera drogę
 
@@ -111,6 +113,11 @@ które lidar widzi w swojej płaszczyźnie. Ta mapa posłuży potem do przejazdu
    Skan z postoju nie jest zniekształcony ruchem, więc dopasowanie do mapy daje dokładne położenie.
    Okno szukania obejmuje cały odcinek od miejsca startu, więc położenie zgadza się także wtedy,
    gdy robot utknie i nie przejedzie zaplanowanej drogi.
+   Długość odcinka (`--max-odcinek`): w eksploracji z 15.12.2026 (odcinki do 0,30 m, profil próbny) postoje
+   zajęły ok. 70% czasu (skan, planowanie, dopasowanie), a ok. 22% z nich wypadło w środku prostej jazdy
+   w jednym kierunku. Przejazd z pomiarem Wi-Fi z 15.12.2026 jeździł odcinkami do 0,6 m: poprawka położenia
+   po dopasowaniu miała medianę 3 cm i najwyżej 11 cm (okno szukania: ±0,20 m w poprzek, cały odcinek
+   wzdłuż), zgodność skanu z mapą najmniej 0,97. Dłuższych odcinków robot jeszcze nie jeździł.
 3. Cele jazdy:
    - **granica**: wolne miejsce mapy, które sąsiaduje z miejscem jeszcze niewidzianym (metoda granic).
      Robot jedzie tam, skąd **widzi** nieznane za granicą: prosty promień przez wolne komórki (do 1 m)
@@ -132,6 +139,9 @@ które lidar widzi w swojej płaszczyźnie. Ta mapa posłuży potem do przejazdu
    w eksploracji) i komórki widziane, ale niepewne, z dala od przeszkód. Na tych postojach skanuje
    dłużej (1,6 s). Każde miejsce niepewne ogląda raz z najbliższego miejsca z widokiem; jeśli nadal
    nic nie widać (szyba, lustro), zapisuje je z powodem w `info.json` (`odrzucone_cele`).
+   Wszystkie cele domykania leżą w promieniu `--max-promien` od startu, tak jak granice. Do 16.12.2026 plamy
+   nie miały tego ograniczenia: w otwartym korytarzu (15.12.2026) każda odwiedzona plama odsłaniała następną
+   i domykanie dojechało 12,4 m od startu (eksploracja: 7,2 m), aż skończył się limit czasu.
 6. Gdy mapa zamknie robota w ciasnym miejscu (np. nogi stołu „urosną” po kolejnych skanach),
    wyjeżdża trasą z twardym marginesem 2 cm. Na koniec wraca na start.
 
@@ -148,6 +158,32 @@ które lidar widzi w swojej płaszczyźnie. Ta mapa posłuży potem do przejazdu
   obrotowego). Gdy robot jechał, a według dopasowania skanów prawie się nie przesunął, uznaje, że
   utknął: dopisuje w tym miejscu przeszkodę do mapy i dalej ją omija. Trzy razy z rzędu = koniec.
 - Ctrl+C, zerwanie połączenia SSH albo `kill` zatrzymują silniki; dane są zapisywane, a mapy rysowane.
+
+### Kalibracja jazdy na starcie
+
+Przed skanem startowym robot sprawdza, czy na tym podłożu jedzie prosto (`mapowanie/kalibracja_jazdy.py`).
+Potrzebuje ok. 0,5 m wolnego miejsca przed sobą i za sobą; `--bez-kalibracji` ją pomija.
+
+1. Robot stoi 1,5 s (offset żyroskopu), potem jedzie 1,3 s do przodu i 1,3 s do tyłu (ok. 0,3 m, wraca w pobliże
+   startu) bez regulatora kursu. Prędkość skrętu to nachylenie prostej dopasowanej do kursu z żyroskopu po
+   rozpędzeniu (od 0,4 s).
+2. Skręt oznacza, że jedna strona kół jest słabsza. Robot zmienia balans mocy: lewe koła dostają `moc * (1 + b)`,
+   prawe `moc * (1 - b)`, osobno dla jazdy do przodu i do tyłu. Pierwsza poprawka jest liczona z modelu napędu
+   (połowa wyliczonej), następne metodą siecznych z dwóch ostatnich par przejazdów.
+3. Powtarza pary przejazdów, aż skręt w obu kierunkach będzie mniejszy niż 0,3 °/s (ok. 0,4° na przejazd),
+   najwyżej 6 par. Gdy progu nie osiągnie, zostawia balans z najmniejszym zmierzonym skrętem. Kurs wraca
+   obrotem w miejscu, gdy odszedł od startowego o ponad 2°.
+4. Balans działa przy jeździe wzdłuż osi przód–tył (do 22,5° od niej). Jazdy w bok i po skosie kalibracja nie
+   zmienia, bo jej nie mierzy. Żyroskop widzi tylko obrót: przesunięcia w bok bez obrotu (poślizg rolek) nie
+   koryguje; te poprawia dopasowanie skanów na postoju.
+
+W trakcie przejazdów działa to samo pilnowanie drogi lidarem co w eksploracji; za mało miejsca albo przeszkoda
+przerywa kalibrację (balans zostaje bez zmian). Przebieg i wynik są w `info.json` (`wyniki.kalibracja_jazdy`,
+`robot.BALANS`). Regulator kursu w trakcie jazdy działa dalej; kalibracja usuwa stały błąd kursu, który
+regulator P zostawia przy niezrównoważonych kołach. W przejazdach z 13.12 i 15.12.2026 ten błąd wynosił
+średnio 0,2–0,5° przy jeździe przód–tył (`sterowanie.csv`), więc na tamtej podłodze zysk jest mały; większy
+będzie na innym podłożu albo po zmianach w napędzie. W symulatorze (`--trudny`, korytarz) skręt 1,1–1,2 °/s
+spadł poniżej 0,3 °/s po 3 parach (ok. 12 s), a średni błąd kursu przy jeździe do przodu z 0,37° do 0,03°.
 
 ### Przed pierwszym uruchomieniem
 
@@ -177,7 +213,8 @@ Najlepiej uruchamiać w `tmux` (SETUP.md): wtedy zerwanie SSH nie przerywa ekspl
 | `--margines` | 0,08 | odstęp obrysu bezpiecznego (±16 cm od lidaru) od przeszkód przy planowaniu [m] |
 | `--max-odcinek` | 0,6 | najdłuższy odcinek między postojami [m] |
 | `--zasieg` | 3,0 | z jakiej odległości robot musi zmierzyć każdą ścianę [m] (mniej = dokładniej, dłużej) |
-| `--max-promien` | 8,0 | jak daleko od startu badać [m] |
+| `--max-promien` | 8,0 | jak daleko od startu badać [m]: granice, przeszkody do obejrzenia i plamy domykania; najwyżej 16 m (mapa 40 × 40 m minus zasięg 3 m i zapas 1 m) |
+| `--bez-kalibracji` | wył. | bez kalibracji jazdy na starcie |
 | `--bez-powrotu` | wył. | nie wracaj na start po eksploracji |
 | `--bez-domykania` | wył. | bez domykania pokrycia (do porównań: sama metoda granic) |
 | `--podglad` | wył. | po każdym postoju zapisz `podglad.png` (wolniej) |
@@ -185,7 +222,7 @@ Najlepiej uruchamiać w `tmux` (SETUP.md): wtedy zerwanie SSH nie przerywa ekspl
 ### Próbna eksploracja z raportem pokrycia
 
 `mapowanie/eksploracja_probna.py` uruchamia tę samą eksplorację (`eksploracja.py`), ale z ostrożnymi
-ustawieniami na pierwszą jazdę (odcinki do 0,30 m, limit 5 minut), wypisuje listę kontrolną przed startem
+ustawieniami na pierwszą jazdę (odcinki do 0,60 m, limit 5 minut), wypisuje listę kontrolną przed startem
 (w tym ostrzeżenie, jeśli wymiary robota w `robot.py` nadal są wartościami początkowymi) i po jeździe liczy
 raport pokrycia. Raport powstaje tylko z mapy robota, więc działa tak samo na robocie i w symulatorze.
 
@@ -288,7 +325,17 @@ za szafą, tył kosza przy ścianie).
 
 Na mapie z eksploracji program rozkłada regularną siatkę. W jej węzłach robot będzie mierzył parametry
 sieci Wi-Fi. Gęstość siatki ustawia stała `KROK_SIATKI` na początku `mapowanie/siatka.py`
-(domyślnie 0,50 m, czyli odległość między sąsiednimi węzłami).
+(domyślnie 0,70 m, czyli odległość między sąsiednimi węzłami).
+
+Dlaczego 0,70 m, a nie 0,50 m: w korytarzu z 15.12.2026 robot zmierzył 149 węzłów co 0,5 m (ok. 15,5 s na węzeł
+przy 20 odczytach; przejazd skończył się na limicie 40 min). Proces gaussowski dopasowany do tych danych ma zasięg korelacji
+ok. 2,3 m, a ok. 5,5 dB odchylenia to zmiany na odcinkach krótszych niż odstęp węzłów (zaniki, ruch ludzi),
+których żadna z tych siatek nie odtworzy. Węzły pominięte co drugi na szachownicę (odstęp 0,71 m, gęstość
+jak siatka 0,7 m) dało się odtworzyć z pozostałych z błędem RMSE 5,9 dB, a z pełnej siatki (walidacja
+z pominięciem jednego węzła) 5,7 dB; przy siatce 1,0 m błąd rósł do 6,7 dB. Liczba odczytów w węźle ma
+jeszcze mniejszy wpływ: średnia z 10 odczytów różniła się od średniej z 20 o 0,9 dB (RMS). Jeden przejazd
+w jednym korytarzu to mało, więc przy innym budynku warto to sprawdzić ponownie. Dawny krok: `--krok 0.5`
+w `pomiar_wifi.py` albo `KROK_SIATKI = 0.50`. Siatka zapisana wcześniej w `siatka.json` zostaje taka, jaka była.
 
 ```bash
 uv run python mapowanie/siatka.py                          # najnowsza eksploracja z dane/
@@ -345,7 +392,8 @@ program wyznacza z pomiarów mapę pokrycia (interpolacja) i ocenia ją walidacj
 3. **Kolejność.** Odległości między węzłami liczone po drodze, którą robot może przejechać (Dijkstra po
    komórkach przejezdnych), potem najbliższy sąsiad od startu i poprawa 2-opt. Węzły, do których nie da
    się dojechać ze startu, są pomijane.
-4. **Start.** Robot musi stać tam, gdzie zaczynał eksplorację, przodem w tym samym kierunku (eksploracja
+4. **Start.** Najpierw kalibracja jazdy jak w eksploracji (`--bez-kalibracji`: balans kół z `info.json`
+   eksploracji). Robot musi stać tam, gdzie zaczynał eksplorację, przodem w tym samym kierunku (eksploracja
    kończy się powrotem na start, więc najprościej uruchomić pomiar zaraz po niej; miejsce startu warto
    zaznaczyć taśmą). Skan startowy jest dopasowywany do mapy w oknie ±0,6 m i ±6°. Inne miejsce:
    `--start X Y KURS` w układzie mapy.
@@ -377,6 +425,7 @@ uruchamiaj w `tmux`: zerwanie połączenia nie przerwie przejazdu.
 | `--tylko-plan` | wył. | bez jazdy: kolejność węzłów i `plan_trasy.png` w folderze eksploracji |
 | `--krok` | z `siatka.json` | zbuduj siatkę od nowa z tym krokiem [m] |
 | `--probki`, `--odstep` | 10, 0,5 | odczytów w węźle i odstęp między nimi [s] |
+| `--bez-kalibracji` | wył. | bez kalibracji jazdy na starcie; balans kół z eksploracji |
 | `--bez-pingu` | wył. | bez pingu do bramy |
 | `--iperf ADRES` | wył. | test przepustowości `iperf3` w każdym węźle (na laptopie `iperf3 -s`) |
 | `--skan-sieci` | wył. | skan wszystkich sieci w węźle (`sudo -n iw scan`, ok. 3 s) |

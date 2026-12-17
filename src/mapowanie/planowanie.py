@@ -58,7 +58,9 @@ HISTEREZA = 0.3         # [m] premia dla granicy wybranej w poprzednim kroku (mn
 MAX_ODCINEK = 0.60      # [m] najdluzszy odcinek jazdy miedzy postojami
 MIN_POPRAWA = 0.05      # [m] odcinek musi zmniejszyc koszt co najmniej o tyle
 MIN_ODCINEK = 0.15      # [m] krotszych odcinkow nie robimy przy eksploracji (robot jest juz praktycznie na miejscu)
-MAX_PROMIEN = 8.0       # [m] granice dalej od startu pomijamy (jedno pomieszczenie)
+MAX_PROMIEN = 8.0       # [m] cele dalej od startu pomijamy (jedno pomieszczenie); dotyczy granic, przeszkod
+                        # do obejrzenia i plam domykania. Najwiecej: polowa mapy - ZASIEG_MAPY - ZAPAS_BRZEGU
+ZAPAS_BRZEGU = 1.0      # [m]
 KOSZT_BLISKO = (1.6, 1.25)  # mnozniki kosztu w 1. i 2. pierscieniu komorek przy zablokowanych
 # dogladanie przeszkod widzianych tylko z daleka albo pod ostrym katem (slam.Mapa.dobre)
 R_OBEJRZENIA = 2.0      # [m] miejsce obejrzenia jest najwyzej tyle od przeszkody (mniej niz slam.R_DOBRY)
@@ -263,6 +265,12 @@ class Planer:
         self.kierunki = KIERUNKI_8 if kierunki == 8 else KIERUNKI_4
         self.max_odcinek = max_odcinek
         self.margines = margines
+        # robot przy granicy promienia widzi jeszcze ZASIEG_MAPY dalej: to musi sie zmiescic w mapie
+        granica = -mapa.p0 - mapa.zasieg - ZAPAS_BRZEGU
+        if max_promien > granica:
+            print(f"max_promien {max_promien:.1f} m nie miesci sie w mapie (+-{-mapa.p0:.0f} m, "
+                  f"zasieg {mapa.zasieg:.1f} m) - uzywam {granica:.1f} m.")
+            max_promien = granica
         self.max_promien = max_promien
         self.start = start
         self.czarna = np.zeros(mapa.L.shape, dtype=np.int16)    # licznik nieudanych obserwacji granicy
@@ -559,7 +567,13 @@ class Planer:
             komp |= zalej(przej, st)
         odw = maska_toru(self.mapa, y0, x0, (ny, nx), self.trasa + [(poza[0], poza[1])], PROMIEN_ODWIEDZIN)
         s["odwiedzone"] = odw
-        et_a, rz_a = grupy8(komp & ~odw & (proby < MAX_PROB))
+        iy, ix = np.mgrid[0:ny, 0:nx]
+        sx, sy = self.start
+        w_promieniu = (self.mapa.srodek(ix + x0) - sx) ** 2 + (self.mapa.srodek(iy + y0) - sy) ** 2 \
+            <= self.max_promien ** 2
+        # plamy tylko w promieniu: inaczej w otwartym korytarzu kazda odwiedzona plama odslania nastepna
+        # i domykanie jedzie coraz dalej (15.12.2026: eksploracja do 7,2 m, domykanie do 12,4 m od startu)
+        et_a, rz_a = grupy8(komp & ~odw & (proby < MAX_PROB) & w_promieniu)
         rz_a = list(rz_a)
         et_a[np.isin(et_a, [i for i, r in enumerate(rz_a) if r * k * k < MIN_PLAMA])] = -1
         et_a, rz_a = _kompaktuj(et_a, rz_a)

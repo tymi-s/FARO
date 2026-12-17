@@ -35,7 +35,7 @@ from smbus2 import SMBus
 
 # ============================ USTAWIENIA ============================
 CEL_OD_SCIANY = 0.20        # [m] docelowa odleglosc przodu robota od sciany (z zapasem na martwa strefe lidaru)
-PRZOD_OD_LIDARU = 0.04      # [m] od srodka glowicy lidaru do najbardziej wysunietego punktu przodu robota - ZMIERZ!
+PRZOD_OD_LIDARU = 0.04      # [m] od srodka glowicy lidaru do najbardziej wysunietego punktu przodu robota
 ZAPAS_HAMOWANIA = 0.02      # [m] silniki wylaczane o tyle wczesniej (droga hamowania); popraw po przejezdzie
 MOC_JAZDY = 0.5             # moc (0-1) z daleka od sciany
 MOC_DOJAZDU = 0.4           # moc w strefie zwalniania

@@ -48,7 +48,11 @@ import planowanie as pl  # noqa: E402
 import slam  # noqa: E402
 from robot import OBRYS  # noqa: E402
 
-KROK_SIATKI = 0.50      # [m] odleglosc miedzy sasiednimi wezlami siatki (gestosc siatki)
+KROK_SIATKI = 0.70      # [m] odleglosc miedzy sasiednimi wezlami siatki (gestosc siatki). W korytarzu z 15.12.2026
+                        # (siatka 0,5 m, 149 wezlow) wezly pominiete co drugi na szachownice (0,71 m, ta sama
+                        # gestosc co siatka 0,7 m) dawaly sie odtworzyc procesem gaussowskim prawie tak samo
+                        # dobrze jak z pelnej siatki (blad 5,9 wobec 5,7 dB), siatka 1,0 m - wyraznie gorzej (6,7 dB).
+                        # Wiekszosc bledu (ok. 5,5 dB) to zmiany sygnalu na odcinkach krotszych niz 0,5 m.
 MARGINES = pl.MARGINES  # [m] odstep obrysu robota od przeszkod w wezle (jak przy planowaniu jazdy)
 ZASIEG_PRZEJAZDU = 6.0  # [m] stare przejazdy: do mapy ida pomiary blizsze niz to (robot jechal tylko prosto)
 FOLDER_DANYCH = Path(__file__).resolve().parent.parent / "dane"

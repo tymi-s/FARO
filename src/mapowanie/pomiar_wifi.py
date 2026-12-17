@@ -320,6 +320,9 @@ class PrzejazdWifi(eks.Eksploracja):
         self.folder = folder
         self.t_ref = czas()
         self.wynik["t_ref_monotonic"] = self.t_ref
+        if not self.args.bez_kalibracji:
+            self.kalibruj_jazde()          # robot przesuwa sie najwyzej o kilka cm; okno lokalizacji ma +-0,6 m
+            self.faza = "lokalizacja startowa"
         self.lokalizacja_startowa()
         self.planer.odwiedz(self.poza)
         powod = "wszystkie wezly odwiedzone"
@@ -412,6 +415,8 @@ def argumenty(argv=None):
     p.add_argument("--max-czas", type=float, default=MAX_CZAS, help="limit czasu przejazdu [min]")
     p.add_argument("--bez-powrotu", action="store_true", help="nie wracaj na start po pomiarach")
     p.add_argument("--podglad", action="store_true", help="po kazdym postoju rysuj podglad.png (wolniej)")
+    p.add_argument("--bez-kalibracji", action="store_true",
+                   help="bez kalibracji jazdy na starcie; balans kol z eksploracji (info.json), jesli tam jest")
     p.add_argument("--kierunki", type=int, choices=(4, 8), default=8)
     p.add_argument("--margines", type=float, default=pl.MARGINES, help="odstep od przeszkod przy planowaniu [m]")
     p.add_argument("--max-odcinek", type=float, default=pl.MAX_ODCINEK, help="najdluzszy odcinek jazdy [m]")
@@ -445,7 +450,8 @@ def przygotuj(args):
     kolej, nieos, dl = plan_trasy(planer, wezly, start)
     print(f"Mapa z {folder.name}: {len(wezly)} wezlow (krok {krok} m), do odwiedzenia {len(kolej)}, "
           f"nieosiagalnych {len(nieos)}; trasa ok. {dl:.1f} m (przygotowanie {czas() - t0:.1f} s)")
-    return folder, mapa, {"kolejnosc": kolej, "nieosiagalne": nieos, "dlugosc": dl, "krok": krok}
+    return folder, mapa, {"kolejnosc": kolej, "nieosiagalne": nieos, "dlugosc": dl, "krok": krok,
+                          "balans": info.get("robot", {}).get("BALANS")}
 
 
 def main(argv=None):
@@ -475,6 +481,9 @@ def main(argv=None):
     lidar = robot.Lidar()
     zyro.start()
     lidar.start()
+    if args.bez_kalibracji and plan["balans"]:
+        naped.balans.update(plan["balans"])
+        print(f"Balans kol z eksploracji: przod {naped.balans['przod']:+.3f}, tyl {naped.balans['tyl']:+.3f}")
     prz = PrzejazdWifi(args, naped, zyro, lidar, mapa, plan["kolejnosc"], miernik)
     folder = args.dane / f"wifi_{datetime.now():%Y%m%d_%H%M%S}"
     nr = 2

@@ -1,2 +1,9 @@
 # dane dostepowe VPN - nie wrzucac do repo
 *.ovpn
+
+# pliki lokalne, na razie poza repo: recenzje i skille
+src/.claude/skills/skills/
+src/.claude/skills/thesis-review/
+
+# praca dyplomowa innej osoby - poza repo
+DOCS/Praca inżynierska Patrycja Szlachta*.docx

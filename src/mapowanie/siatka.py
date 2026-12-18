@@ -50,8 +50,8 @@ import planowanie as pl  # noqa: E402
 import slam  # noqa: E402
 from robot import OBRYS  # noqa: E402
 
-KROK_X = 1.00           # [m] odstep wezlow wzdluz osi x mapy (do przodu robota na starcie)
-KROK_Y = 2.50           # [m] odstep wezlow wzdluz osi y mapy (w lewo od robota na starcie)
+KROK_X = 2.50           # [m] odstep wezlow wzdluz osi x mapy (do przodu robota na starcie)
+KROK_Y = 1.00           # [m] odstep wezlow wzdluz osi y mapy (w lewo od robota na starcie)
 KROK_SIATKI = (KROK_X, KROK_Y)   # gestosc siatki; rowne wartosci daja siatke kwadratowa
                         # W korytarzu z 15.12.2026 (siatka 0,5 m, 149 wezlow) wezly pominiete co drugi
                         # na szachownice (0,71 m, ta sama gestosc co siatka 0,7 m) dawaly sie odtworzyc

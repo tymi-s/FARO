@@ -1,0 +1,4 @@
+nr,t_s,faza,plan,cel_x,cel_y,opis,kierunek_deg,dlugosc_plan_m,beta_deg,klasa,v_model,czas_jazdy_s,powod_stopu,droga_m,w_bok_m,t_planu_ms
+0,7.493,eksploracja,do granicy,1.78,-0.99,ukosnie w przod i w prawo 0.57 m,-41.4,0.567,-41.4,skos,0.18,3.235,czas,-0.0,0.0,372.8757
+1,11.021,eksploracja,odjazd od przeszkody,,,ukosnie w tyl i w lewo 0.36 m,129.3,0.355,129.3,skos,0.18,2.066,czas,-0.0,0.0,26.4041
+2,15.514,eksploracja,odjazd od przeszkody,,,ukosnie w przod i w lewo 0.53 m,45.0,0.53,45.0,skos,0.18,3.027,czas,-0.0,0.0,24.9619

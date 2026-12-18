@@ -9,7 +9,8 @@ Uzycie (z folderu src):
     uv run python mapowanie/siatka.py dane/przejazd_XXXX        # stary przejazd do sciany (mapa niepelna)
 Wynik w tym samym folderze: siatka.json (wezly w ukladzie mapy) i siatka.png (widok z gory).
 
-Gestosc siatki ustawia stala KROK_SIATKI (odleglosc miedzy sasiednimi wezlami).
+Gestosc siatki ustawiaja stale KROK_X i KROK_Y (odstep wezlow wzdluz osi x i y mapy); rowne wartosci
+daja siatke kwadratowa. Przy uruchomieniu zmieniaja je --krok, --krok-x i --krok-y.
 
 Jak powstaje siatka:
 1. Miejsca dostepne: komorki mapy, w ktorych moze stac srodek lidaru robota, tak samo jak przy
@@ -30,6 +31,7 @@ Wezel to miejsce, w ktorym ma stanac srodek lidaru, z kursem jak na starcie eksp
 jezdzi bez obracania sie). Uklad wspolrzednych jak w slam.py: x do przodu, y w lewo (na starcie),
 poczatek w srodku lidaru na starcie.
 """
+import argparse
 import json
 import math
 import sys
@@ -48,11 +50,15 @@ import planowanie as pl  # noqa: E402
 import slam  # noqa: E402
 from robot import OBRYS  # noqa: E402
 
-KROK_SIATKI = 0.70      # [m] odleglosc miedzy sasiednimi wezlami siatki (gestosc siatki). W korytarzu z 15.12.2026
-                        # (siatka 0,5 m, 149 wezlow) wezly pominiete co drugi na szachownice (0,71 m, ta sama
-                        # gestosc co siatka 0,7 m) dawaly sie odtworzyc procesem gaussowskim prawie tak samo
-                        # dobrze jak z pelnej siatki (blad 5,9 wobec 5,7 dB), siatka 1,0 m - wyraznie gorzej (6,7 dB).
-                        # Wiekszosc bledu (ok. 5,5 dB) to zmiany sygnalu na odcinkach krotszych niz 0,5 m.
+KROK_X = 1.00           # [m] odstep wezlow wzdluz osi x mapy (do przodu robota na starcie)
+KROK_Y = 2.50           # [m] odstep wezlow wzdluz osi y mapy (w lewo od robota na starcie)
+KROK_SIATKI = (KROK_X, KROK_Y)   # gestosc siatki; rowne wartosci daja siatke kwadratowa
+                        # W korytarzu z 15.12.2026 (siatka 0,5 m, 149 wezlow) wezly pominiete co drugi
+                        # na szachownice (0,71 m, ta sama gestosc co siatka 0,7 m) dawaly sie odtworzyc
+                        # procesem gaussowskim prawie tak samo dobrze jak z pelnej siatki (blad 5,9 wobec
+                        # 5,7 dB), siatka 1,0 m - wyraznie gorzej (6,7 dB). Wiekszosc bledu (ok. 5,5 dB)
+                        # to zmiany sygnalu na odcinkach krotszych niz 0,5 m. W dlugim korytarzu rzadsza
+                        # siatka wzdluz jednej osi skraca przejazd kosztem rozdzielczosci w tej osi.
 MARGINES = pl.MARGINES  # [m] odstep obrysu robota od przeszkod w wezle (jak przy planowaniu jazdy)
 ZASIEG_PRZEJAZDU = 6.0  # [m] stare przejazdy: do mapy ida pomiary blizsze niz to (robot jechal tylko prosto)
 FOLDER_DANYCH = Path(__file__).resolve().parent.parent / "dane"
@@ -189,8 +195,24 @@ def kierunek_scian(x, y, komorka=slam.KOMORKA):
     return (a + math.pi / 4) % (math.pi / 2) - math.pi / 4
 
 
+def kroki(krok):
+    """Krok siatki jako para (os x, os y). Przyjmuje jedna liczbe (siatka kwadratowa) albo pare."""
+    if isinstance(krok, (int, float)):
+        return float(krok), float(krok)
+    ku, kv = krok
+    return float(ku), float(kv)
+
+
+def opis_kroku(krok):
+    """Krok siatki w opisie: jedna wartosc dla siatki kwadratowej, inaczej 'x na y'."""
+    ku, kv = kroki(krok)
+    return f"{ku:.2f} m" if abs(ku - kv) < 1e-9 else f"{ku:.2f} m na {kv:.2f} m"
+
+
 def zbuduj_siatke(m, krok=KROK_SIATKI, start=(0.0, 0.0), margines=MARGINES):
-    """Wezly siatki o boku krok na mapie m. Zwraca slownik: krok, kat, wezly, pominiete i dane do rysunku."""
+    """Wezly siatki o odstepach krok (jedna liczba albo para dla osi x i y) na mapie m.
+    Zwraca slownik: krok, kat, wezly, pominiete i dane do rysunku."""
+    ku, kv = kroki(krok)
     s = dostepne(m, start, margines)
     k = m.k
     ok, pokoj = s["ok"], s["pokoj"]
@@ -214,13 +236,13 @@ def zbuduj_siatke(m, krok=KROK_SIATKI, start=(0.0, 0.0), margines=MARGINES):
     iy_p, ix_p = np.nonzero(pokoj | ok)
     u_p, v_p = do_siatki(cx[ix_p], cy[iy_p])
     umin, umax, vmin, vmax = u_p.min(), u_p.max(), v_p.min(), v_p.max()
-    zapas = odleglosc_od_brzegu(ok, max(1, int(round(krok / 2 / k))))
+    zapas = odleglosc_od_brzegu(ok, max(1, int(round(min(ku, kv) / 2 / k))))
 
     def wezly_siatki(ou, ov):
-        i = np.arange(math.floor((umin - ou) / krok), math.ceil((umax - ou) / krok) + 1)
-        j = np.arange(math.floor((vmin - ov) / krok), math.ceil((vmax - ov) / krok) + 1)
+        i = np.arange(math.floor((umin - ou) / ku), math.ceil((umax - ou) / ku) + 1)
+        j = np.arange(math.floor((vmin - ov) / kv), math.ceil((vmax - ov) / kv) + 1)
         ii, jj = np.meshgrid(i, j, indexing="ij")
-        X, Y = do_mapy(ou + ii * krok, ov + jj * krok)
+        X, Y = do_mapy(ou + ii * ku, ov + jj * kv)
         ry, rx = m.komorka(X, Y)
         ry, rx = ry - s["y0"], rx - s["x0"]
         w = (ry >= 0) & (ry < ny) & (rx >= 0) & (rx < nx)
@@ -228,11 +250,12 @@ def zbuduj_siatke(m, krok=KROK_SIATKI, start=(0.0, 0.0), margines=MARGINES):
         return ii, jj, X, Y, ry, rx, w, w & ok[ry, rx]
 
     # polozenie calej siatki: najwiecej wezlow w miejscach dostepnych, potem jak najdalej od ich brzegu
-    n_przes = max(1, int(round(krok / k)))
+    n_u = min(26, max(1, int(round(ku / k))))
+    n_v = min(26, max(1, int(round(kv / k))))
     najl = None
-    for a in range(n_przes):
-        for b in range(n_przes):
-            ou, ov = a * krok / n_przes, b * krok / n_przes
+    for a in range(n_u):
+        for b in range(n_v):
+            ou, ov = a * ku / n_u, b * kv / n_v
             *_, ry, rx, _, dobre = wezly_siatki(ou, ov)
             ocena = (int(dobre.sum()), float(np.sqrt(zapas[ry[dobre], rx[dobre]]).sum()))
             if najl is None or ocena > najl[0]:
@@ -259,7 +282,7 @@ def zbuduj_siatke(m, krok=KROK_SIATKI, start=(0.0, 0.0), margines=MARGINES):
     for nr, e in enumerate(wezly, start=1):
         wynik_wezly.append({"id": nr, "wiersz": e["wiersz"], "kolumna": e["kolumna"],
                             "x": round(e["x"], 3), "y": round(e["y"], 3), "droga_od_startu_m": round(e["D"], 2)})
-    return {"krok": krok, "kat": kat, "przesuniecie_siatki": (ou, ov), "margines": margines, "start": start,
+    return {"krok": (ku, kv), "kat": kat, "przesuniecie_siatki": (ou, ov), "margines": margines, "start": start,
             "wezly": wynik_wezly,
             "pominiete": [{"wiersz": e["wiersz"], "kolumna": e["kolumna"], "x": round(e["x"], 3),
                            "y": round(e["y"], 3)} for e in pominiete],
@@ -271,7 +294,10 @@ def zapisz(folder, siatka):
     dane = {
         "zrodlo": Path(folder).name,
         "data": datetime.now().isoformat(timespec="seconds"),
-        "krok_m": siatka["krok"],
+        "krok_m": kroki(siatka["krok"])[0] if abs(kroki(siatka["krok"])[0] - kroki(siatka["krok"])[1]) < 1e-9
+                  else list(kroki(siatka["krok"])),
+        "krok_x_m": kroki(siatka["krok"])[0],
+        "krok_y_m": kroki(siatka["krok"])[1],
         "kat_siatki_deg": round(math.degrees(siatka["kat"]), 2),
         "margines_m": siatka["margines"],
         "obrys_robota_m": {"x_tyl": OBRYS[0], "x_przod": OBRYS[1], "y_min": OBRYS[2], "y_max": OBRYS[3]},
@@ -298,7 +324,9 @@ def rysuj(m, siatka, sciezka, tytul=""):
     w ktorej srodek robota nie zmiesci sie przy przeszkodach, siatka i jej wezly z numerami."""
     r = siatka["_rys"]
     s = r["wycinek"]
-    k, krok = m.k, siatka["krok"]
+    k = m.k
+    ku, kv = kroki(siatka["krok"])
+    kmin = min(ku, kv)
     ok, pokoj = s["ok"], s["pokoj"]
     ny, nx = ok.shape
     rgb = np.full((ny, nx, 3), 0.86)
@@ -333,13 +361,13 @@ def rysuj(m, siatka, sciezka, tytul=""):
     ax.add_collection(LineCollection(odcinki, colors="#3b7dd8", linewidths=0.8, alpha=0.6, zorder=2))
 
     pkt_na_m = 72 * skala                                # ok. punktow rysunku na metr
-    ms = min(7.5, max(3.0, 0.22 * krok * pkt_na_m))
+    ms = min(7.5, max(3.0, 0.22 * kmin * pkt_na_m))
     wezly, pom = siatka["wezly"], siatka["pominiete"]
     if pom:
         ax.plot([-e["y"] for e in pom], [e["x"] for e in pom], "x", color="0.55", ms=ms * 0.7, mew=1.0,
                 zorder=3)
     ax.plot([-e["y"] for e in wezly], [e["x"] for e in wezly], "o", color="#1f4e9c", ms=ms, zorder=4)
-    if krok * pkt_na_m >= 24:
+    if kmin * pkt_na_m >= 24:
         for e in wezly:
             ax.annotate(str(e["id"]), (-e["y"], e["x"]), xytext=(3, 3), textcoords="offset points",
                         fontsize=6.5, color="#10264d", zorder=5)
@@ -349,45 +377,53 @@ def rysuj(m, siatka, sciezka, tytul=""):
     ax.plot(-siatka["start"][1], siatka["start"][0], "^", color="tab:green", ms=6, zorder=5)
 
     legenda = [
-        Line2D([], [], color="#3b7dd8", lw=1, alpha=0.7, label=f"siatka co {krok:.2f} m"),
-        Line2D([], [], marker="o", ls="", color="#1f4e9c", label=f"wezel - tu bedzie pomiar ({len(wezly)})"),
+        Line2D([], [], color="#3b7dd8", lw=1, alpha=0.7, label=f"siatka co {opis_kroku((ku, kv))}"),
+        Line2D([], [], marker="o", ls="", color="#1f4e9c", label=f"węzeł – tu będzie pomiar ({len(wezly)})"),
         Line2D([], [], marker="x", ls="", color="0.55", mew=1.0,
-               label=f"pominiety - robot sie nie miesci ({len(pom)})"),
+               label=f"pominięty – robot się nie mieści ({len(pom)})"),
         Line2D([], [], color="tab:green", lw=1.6, label="robot na starcie"),
         Line2D([], [], marker="s", ls="", color=(1.0, 0.88, 0.72), ms=9,
-               label="za blisko przeszkody dla srodka robota"),
+               label="za blisko przeszkody dla środka robota"),
     ]
     ax_opis.axis("off")
     ax_opis.legend(handles=legenda, loc="upper left", fontsize=8, frameon=False)
-    opis = [f"wezlow: {len(wezly)}, krok siatki {krok:.2f} m",
-            f"obrot siatki wzgledem mapy: {math.degrees(siatka['kat']):+.1f} st.",
-            f"odstep robota od przeszkod: {siatka['margines']:.2f} m",
-            "numeracja: wezykiem od dolu",
-            "wezel = miejsce srodka lidaru"]
+    opis = [f"węzłów: {len(wezly)}, krok siatki {opis_kroku((ku, kv))}",
+            f"obrót siatki względem mapy: {math.degrees(siatka['kat']):+.1f}°",
+            f"odstęp robota od przeszkód: {siatka['margines']:.2f} m",
+            "numeracja: wężykiem od dołu",
+            "węzeł = miejsce środka lidaru"]
     ax_opis.text(0.03, 0.0, "\n".join(opis), transform=ax_opis.transAxes, fontsize=8, va="bottom", ha="left")
     ax.set_xlim(*u_lim)
     ax.set_ylim(*v_lim)
     ax.set_aspect("equal")
     ax.set_xlabel("w prawo [m]")
     ax.set_ylabel("do przodu [m]")
-    ax.set_title(f"Siatka punktow pomiarowych{': ' + tytul if tytul else ''}", fontsize=10)
+    if tytul is not None:
+        ax.set_title(f"Siatka punktów pomiarowych{': ' + tytul if tytul else ''}", fontsize=10)
     fig.savefig(sciezka, dpi=130)
     plt.close(fig)
     return sciezka
 
 
 def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
-    if argv:
-        folder = Path(argv[0])
+    p = argparse.ArgumentParser(description="Siatka punktow pomiarowych dla przejazdu eksploracji")
+    p.add_argument("folder", nargs="?", help="folder eksploracji (domyslnie ostatni z dane/)")
+    p.add_argument("--krok", type=float, help=f"odstep wezlow w obu osiach [m] (domyslnie {KROK_X} i {KROK_Y})")
+    p.add_argument("--krok-x", type=float, help=f"odstep wezlow wzdluz osi x mapy [m] (domyslnie {KROK_X})")
+    p.add_argument("--krok-y", type=float, help=f"odstep wezlow wzdluz osi y mapy [m] (domyslnie {KROK_Y})")
+    a = p.parse_args(sys.argv[1:] if argv is None else argv)
+    if a.folder:
+        folder = Path(a.folder)
     else:
         lista = sorted(FOLDER_DANYCH.glob("eksploracja_*"))
         if not lista:
             raise SystemExit(f"Brak eksploracji w {FOLDER_DANYCH}")
         folder = lista[-1]
+    dom = (a.krok, a.krok) if a.krok else KROK_SIATKI
+    krok = (a.krok_x or dom[0], a.krok_y or dom[1])
     m = wczytaj_mape(folder)
-    siatka = zbuduj_siatke(m)
-    print(f"Siatka co {siatka['krok']:.2f} m, obrot {math.degrees(siatka['kat']):+.1f} st.: "
+    siatka = zbuduj_siatke(m, krok=krok)
+    print(f"Siatka {opis_kroku(siatka['krok'])}, obrot {math.degrees(siatka['kat']):+.1f} st.: "
           f"{len(siatka['wezly'])} wezlow, {len(siatka['pominiete'])} pominietych")
     print("Zapisano:", zapisz(folder, siatka))
     print("Zapisano:", rysuj(m, siatka, Path(folder) / "siatka.png", Path(folder).name))

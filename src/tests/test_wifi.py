@@ -186,8 +186,8 @@ def test_odtworzenie_mapy_i_plan(tmp_path):
     dop = m.dopasuj(px, py, (1.4, 0.05, math.radians(4)), None, s_wzdl=0.3, s_pop=0.3, okno=slam.SZEROKIE)
     assert dop["zgodnosc"] > slam.DOBRA_ZGODNOSC
     assert math.hypot(dop["poza"][0] - 1.1, dop["poza"][1] - 0.3) < 0.03 and abs(math.degrees(dop["poza"][2])) < 1
-    wezly, krok = pw.wezly_siatki(tmp_path, m)
-    assert krok == siatka.KROK_SIATKI and len(wezly) >= 10 and (tmp_path / "siatka.json").exists()
+    wezly, krok = pw.wezly_siatki(tmp_path, m, krok=0.5)   # maly pokoj testowy; domyslna siatka jest rzadsza
+    assert krok == (0.5, 0.5) and len(wezly) >= 10 and (tmp_path / "siatka.json").exists()
     kol, nieos, dl = pw.plan_trasy(pl.Planer(m), wezly)
     assert len(kol) == len(wezly) and not nieos
-    assert dl < 1.6 * krok * len(wezly)
+    assert dl < 1.6 * max(krok) * len(wezly)

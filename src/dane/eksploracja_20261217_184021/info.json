@@ -1,0 +1,83 @@
+{
+  "data": "2026-12-17T18:40:48",
+  "argumenty": {
+    "krokowo": false,
+    "tak": false,
+    "max_czas": 15.0,
+    "bez_powrotu": false,
+    "bez_domykania": false,
+    "podglad": false,
+    "kierunki": 8,
+    "margines": 0.08,
+    "max_odcinek": 0.6,
+    "max_promien": 8.0,
+    "zasieg": 3.0,
+    "dane": "/home/tymon/FARO/src/dane",
+    "max_temp": 75.0
+  },
+  "ustawienia": {
+    "MOC": 0.5,
+    "KP_KURSU": 0.012,
+    "PROG_OBROTU": 3.0,
+    "SPOKOJ": 0.25,
+    "SKAN": 0.8,
+    "SKAN_DOKLADNY": 1.6,
+    "MARGINES_BOCZNY": 0.02,
+    "WYPRZEDZENIE": 0.12
+  },
+  "robot": {
+    "KAT_PRZODU": 180.0,
+    "LIDAR_ZGODNIE_Z_ZEGAREM": true,
+    "KOR": [
+      1.05,
+      0.95,
+      1.05,
+      0.95
+    ],
+    "PRZOD_OD_LIDARU": 0.04,
+    "OBRYS_BEZPIECZNY": [
+      -0.16,
+      0.16,
+      -0.16,
+      0.16
+    ],
+    "DLUGOSC_ROBOTA": 0.2,
+    "SZEROKOSC_ROBOTA": 0.22
+  },
+  "planowanie": {
+    "MARGINES": 0.08,
+    "R_OBSERWACJI": 1.0,
+    "KAT_WGLADU": 60.0,
+    "MAX_ODCINEK": 0.6,
+    "KIERUNKI": 8,
+    "MAX_PROMIEN": 8.0,
+    "ZASIEG_MAPY": 3.0,
+    "PROMIEN_ODWIEDZIN": 0.5,
+    "MIN_PLAMA": 0.25,
+    "R_DOKLADNIE": 1.0,
+    "MAX_PROB": 1
+  },
+  "wyniki": {
+    "powod": "robot utknal kilka razy z rzedu",
+    "t_ref_monotonic": 549.449065623,
+    "bias_zyro_dps": -0.9222,
+    "throttled_po": "throttled=0x0",
+    "temp_max_C": 53.692,
+    "postojow": 4,
+    "odcinkow": 3,
+    "czas_s": 15.8,
+    "droga_m": 0.0,
+    "predkosci_mps": {
+      "przod": 0.28,
+      "tyl": 0.28,
+      "bok": 0.22,
+      "skos": 0.18
+    },
+    "restarty_lidaru": 0,
+    "bledy_i2c": 0,
+    "lidar_przerwy_ponad_0.3_s": 0,
+    "lidar_najdluzsza_przerwa_s": 0.05,
+    "czekanie_na_lidar_przed_jazda_s": [],
+    "odrzucone_cele": []
+  }
+}

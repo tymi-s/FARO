@@ -52,6 +52,8 @@
     <div class="seg" id="etapy"><button data-e="1">1 · Rogi</button><button data-e="2">2 · Pomiary</button></div>
     <div class="note" id="pomoc"></div>
     <label class="check"><input type="checkbox" id="siatka" checked> siatka mapy robota (kwadraty 5 cm)</label>
+    <label class="check"><input type="checkbox" id="numery" checked> numery rogów (R1, R2, ...)</label>
+    <label class="check"><input type="checkbox" id="katy"> kąty w narożnikach</label>
     <label class="check"><input type="checkbox" id="wszystkie"> pokaż odległości między wszystkimi rogami</label>
     <div id="lista"></div>
     <div class="btns">
@@ -86,7 +88,7 @@ const NAZWY = { auto: 'narożnik wykryty przez program', punkt: 'punkt chmury', 
 let Z = null;                                    // bieżący przejazd
 let view = { ox: 0, oy: 0, s: 100 };             // ekran: X = ox + u*s, Y = oy - v*s
 const st = { etap: 1, rogi: [], pom: [], nastNr: 1, nastPom: 1, pierwszy: null,
-             hover: null, hoverRog: null, kursor: null, wszystkie: false, siatka: true };
+             hover: null, hoverRog: null, kursor: null, wszystkie: false, siatka: true, katy: false, numery: true };
 let cssW = 0, cssH = 0, dpr = 1, rysuj_czeka = false, komunikatDo = 0, komunikatTekst = '';
 function komunikat(t) { komunikatTekst = t; komunikatDo = Date.now() + 4000; setTimeout(rysuj, 4100); rysuj(); }
 
@@ -260,6 +262,130 @@ function etykieta(c, A, B, tekst, kolor) {
   c.fillStyle = 'rgba(255,255,255,.92)'; c.fillRect(-w / 2, -17, w, 16);
   c.fillStyle = kolor; c.fillText(tekst, 0, -9); c.restore();
 }
+// Etykiety zapisanych pomiarow: poziome, na zewnatrz pokoju, bez nachodzenia na siebie i na numery rogow.
+// Gdy etykieta nie miesci sie przy swojej scianie (krotkie odcinki), przesuwa sie wzdluz niej lub dalej od sciany
+// i dostaje cienka linie laczaca ja ze sciana.
+function etykietyPomiarow(c, W, H) {
+  if (!st.pom.length) return;
+  const wiel = st.rogi.map((g) => toS(g.u, g.v));
+  const wewn = (x, y) => {
+    let w = false;
+    for (let i = 0, j = wiel.length - 1; i < wiel.length; j = i++) {
+      const a = wiel[i], b = wiel[j];
+      if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) w = !w;
+    }
+    return w;
+  };
+  const zajete = [];                                   // prostokaty [x0, y0, x1, y1]
+  const linie = [];                                    // narysowane linie odniesienia [x1, y1, x2, y2]
+  const str = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const przecina = (p1, p2, p3, p4) => {               // czy odcinki p1p2 i p3p4 sie przecinaja
+    const d1 = str(p3, p4, p1), d2 = str(p3, p4, p2), d3 = str(p1, p2, p3), d4 = str(p1, p2, p4);
+    return ((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0));
+  };
+  c.font = '600 12px system-ui, sans-serif';
+  for (const g of st.rogi) {
+    const s = toS(g.u, g.v), w = c.measureText('R' + g.nr).width;
+    zajete.push([s[0] - 6, s[1] - 6, s[0] + 6, s[1] + 6]);
+    if (st.numery) zajete.push([s[0] + 3, s[1] - 16, s[0] + 11 + w, s[1] + 2]);
+  }
+  c.font = '600 13px system-ui, sans-serif';
+  const lista = [];
+  for (const p of st.pom) {
+    const ga = rogById(p.a), gb = rogById(p.b);
+    if (!ga || !gb) continue;
+    const A = toS(ga.u, ga.v), B = toS(gb.u, gb.v), tekst = fmt(p.d);
+    lista.push({ A, B, tekst, w: c.measureText(tekst).width + 8, h: 16, dl: Math.hypot(B[0] - A[0], B[1] - A[1]) });
+  }
+  lista.sort((a, b) => a.dl - b.dl);                   // krotkie odcinki wybieraja miejsce pierwsze
+  const koliduje = (r) => zajete.some((z) => r[0] < z[2] + 2 && r[2] > z[0] - 2 && r[1] < z[3] + 2 && r[3] > z[1] - 2);
+  for (const e of lista) {
+    const mx = (e.A[0] + e.B[0]) / 2, my = (e.A[1] + e.B[1]) / 2, L = e.dl || 1;
+    const tx = (e.B[0] - e.A[0]) / L, ty = (e.B[1] - e.A[1]) / L;
+    let nx = -ty, ny = tx;                             // normalna; ma wskazywac na zewnatrz pokoju
+    const z1 = wewn(mx + nx * 6, my + ny * 6), z2 = wewn(mx - nx * 6, my - ny * 6);
+    if ((z1 && !z2) || (z1 === z2 && ny > 0)) { nx = -nx; ny = -ny; }
+    const pol = (Math.abs(nx) * e.w + Math.abs(ny) * e.h) / 2;
+    const kand = [];
+    for (const odsun of [0, 14, 28, 42, 56, 70, 84, 98, 112]) for (const sl of [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6, 6, -7, 7]) {
+      const dt = sl * 14;
+      kand.push({ cx: mx + nx * (pol + 4 + odsun) + tx * dt, cy: my + ny * (pol + 4 + odsun) + ty * dt, koszt: odsun * 2 + Math.abs(dt) });
+    }
+    kand.sort((a, b) => a.koszt - b.koszt);
+    const sciany = lista.filter((x) => x !== e).map((x) => [x.A, x.B]);
+    const czysta = (cx, cy) => {                       // linia odniesienia nie tnie scian ani innych linii
+      if (Math.hypot(cx - mx, cy - my) <= pol + 8) return true;
+      const p1 = [mx + nx * 3, my + ny * 3], p2 = [cx, cy];
+      for (const [a, b] of sciany) if (przecina(p1, p2, a, b)) return false;
+      for (const l of linie) if (przecina(p1, p2, [l[0], l[1]], [l[2], l[3]])) return false;
+      return true;
+    };
+    let wyb = kand[0], rect = null;
+    for (const etap of [0, 1]) {                       // najpierw bez przeciec, potem sama kolizja etykiet
+      for (const k of kand) {
+        const cx = Math.max(e.w / 2 + 2, Math.min(W - e.w / 2 - 2, k.cx)), cy = Math.max(e.h / 2 + 2, Math.min(H - e.h / 2 - 2, k.cy));
+        const r = [cx - e.w / 2, cy - e.h / 2, cx + e.w / 2, cy + e.h / 2];
+        if (!koliduje(r) && (etap === 1 || czysta(cx, cy))) { wyb = { cx, cy }; rect = r; break; }
+      }
+      if (rect) break;
+    }
+    if (!rect) { const cx = Math.max(e.w / 2 + 2, Math.min(W - e.w / 2 - 2, wyb.cx)), cy = Math.max(e.h / 2 + 2, Math.min(H - e.h / 2 - 2, wyb.cy)); wyb = { cx, cy }; rect = [cx - e.w / 2, cy - e.h / 2, cx + e.w / 2, cy + e.h / 2]; }
+    zajete.push(rect);
+    if (Math.hypot(wyb.cx - mx, wyb.cy - my) > pol + 8) {   // linia laczaca etykiete ze sciana
+      c.strokeStyle = 'rgba(19,85,127,.55)'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(mx, my); c.lineTo(wyb.cx, wyb.cy); c.stroke();
+      linie.push([mx, my, wyb.cx, wyb.cy]);
+    }
+    c.fillStyle = 'rgba(255,255,255,.95)'; c.fillRect(rect[0], rect[1], e.w, e.h);
+    c.fillStyle = '#13557f'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '600 13px system-ui, sans-serif';
+    c.fillText(e.tekst, wyb.cx, wyb.cy + 0.5);
+  }
+  return zajete;
+}
+// Kat miedzy zmierzonymi odcinkami w narozniku. Rysowany tylko tam, gdzie z rogu wychodza dokladnie dwa odcinki,
+// czyli dla kolejnych rogow obrysu pokoju. Etykieta lezy na dwusiecznej, wewnatrz kata, i omija zajete miejsca.
+function katyNaroznikow(c, zajete) {
+  const sasiedzi = new Map();
+  for (const p of st.pom) {
+    if (!rogById(p.a) || !rogById(p.b)) continue;
+    if (!sasiedzi.has(p.a)) sasiedzi.set(p.a, []);
+    if (!sasiedzi.has(p.b)) sasiedzi.set(p.b, []);
+    sasiedzi.get(p.a).push(p.b); sasiedzi.get(p.b).push(p.a);
+  }
+  const koliduje = (r) => zajete.some((z) => r[0] < z[2] + 2 && r[2] > z[0] - 2 && r[1] < z[3] + 2 && r[3] > z[1] - 2);
+  c.font = '600 11px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const [nr, lista] of sasiedzi) {
+    if (lista.length !== 2) continue;
+    const g = rogById(nr), ga = rogById(lista[0]), gb = rogById(lista[1]);
+    const S = toS(g.u, g.v), A = toS(ga.u, ga.v), B = toS(gb.u, gb.v);
+    const a1 = Math.atan2(A[1] - S[1], A[0] - S[0]);
+    let d = Math.atan2(B[1] - S[1], B[0] - S[0]) - a1;
+    while (d <= -Math.PI) d += 2 * Math.PI;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    const tekst = (Math.abs(d) * 180 / Math.PI).toFixed(1).replace('.', ',') + '\u00b0';
+    const w = c.measureText(tekst).width + 5, h = 13;
+    const bis = a1 + d / 2, kand = [];
+    for (const r of [24, 32, 40, 48, 58, 70]) for (const odch of [0, -0.26, 0.26, -0.5, 0.5]) {
+      kand.push({ x: S[0] + Math.cos(bis + odch) * r, y: S[1] + Math.sin(bis + odch) * r, koszt: r + Math.abs(odch) * 40 });
+    }
+    kand.sort((a, b) => a.koszt - b.koszt);
+    let wyb = null;
+    for (const k of kand) {
+      const rect = [k.x - w / 2, k.y - h / 2, k.x + w / 2, k.y + h / 2];
+      if (!koliduje(rect)) { wyb = { x: k.x, y: k.y, rect }; break; }
+    }
+    if (!wyb) continue;
+    zajete.push(wyb.rect);
+    c.strokeStyle = 'rgba(176,108,0,.85)'; c.lineWidth = 1.4;
+    c.beginPath(); c.arc(S[0], S[1], 14, Math.min(a1, a1 + d), Math.max(a1, a1 + d)); c.stroke();
+    if (Math.hypot(wyb.x - S[0], wyb.y - S[1]) > 34) {       // linia laczaca etykiete z naroznikiem
+      c.strokeStyle = 'rgba(176,108,0,.5)'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(S[0] + Math.cos(bis) * 15, S[1] + Math.sin(bis) * 15); c.lineTo(wyb.x, wyb.y); c.stroke();
+    }
+    c.fillStyle = 'rgba(255,255,255,.92)'; c.fillRect(wyb.rect[0], wyb.rect[1], w, h);
+    c.fillStyle = '#b06c00'; c.fillText(tekst, wyb.x, wyb.y + 0.5);
+  }
+}
 function scena(c, W, H, eksport) {
   c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
   // siatka
@@ -302,15 +428,18 @@ function scena(c, W, H, eksport) {
     if (!ga || !gb) continue;
     const A = toS(ga.u, ga.v), B = toS(gb.u, gb.v);
     c.strokeStyle = '#1f77b4'; c.lineWidth = 2; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke();
-    etykieta(c, A, B, fmt(p.d), '#13557f');
   }
+  const zajeteEt = etykietyPomiarow(c, W, H) || [];
+  if (st.katy) katyNaroznikow(c, zajeteEt);
   // rogi: kropka i numer
   c.font = '600 12px system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineWidth = 3; c.strokeStyle = '#fff';
   for (const g of st.rogi) {
     const s = toS(g.u, g.v);
     c.beginPath(); c.arc(s[0], s[1], 4.2, 0, 6.3); c.fillStyle = '#1d1d1b'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.stroke();
-    c.lineWidth = 3; c.strokeStyle = '#fff'; c.strokeText('R' + g.nr, s[0] + 7, s[1] - 7);
-    c.fillStyle = '#1d1d1b'; c.fillText('R' + g.nr, s[0] + 7, s[1] - 7);
+    if (st.numery) {
+      c.lineWidth = 3; c.strokeStyle = '#fff'; c.strokeText('R' + g.nr, s[0] + 7, s[1] - 7);
+      c.fillStyle = '#1d1d1b'; c.fillText('R' + g.nr, s[0] + 7, s[1] - 7);
+    }
   }
   if (eksport) return;
   // podglad: najechany punkt (etap 1)
@@ -419,6 +548,8 @@ elZbior.addEventListener('change', () => { ladujZbior(+elZbior.value); elZbior.b
 document.querySelectorAll('#etapy button').forEach((b) => b.addEventListener('click', () => ustawEtap(+b.dataset.e)));
 elWszystkie.addEventListener('change', () => { st.wszystkie = elWszystkie.checked; rysuj(); });
 document.getElementById('siatka').addEventListener('change', (e) => { st.siatka = e.target.checked; rysuj(); });
+document.getElementById('katy').addEventListener('change', (e) => { st.katy = e.target.checked; rysuj(); });
+document.getElementById('numery').addEventListener('change', (e) => { st.numery = e.target.checked; rysuj(); });
 document.getElementById('cofnij').onclick = cofnij;
 let wyczyscCzeka = false;
 document.getElementById('wyczysc').onclick = (e) => {
@@ -449,7 +580,11 @@ document.getElementById('json').onclick = () => {
 document.getElementById('png').onclick = () => {
   try {
     const k = 2, c2 = document.createElement('canvas'); c2.width = Math.round(cssW * k); c2.height = Math.round(cssH * k);
+    // eksport obejmuje caly pokoj, niezaleznie od aktualnego przyblizenia i przesuniecia widoku
+    const zapas = { ox: view.ox, oy: view.oy, s: view.s };
+    dopasujWidok();
     const g = c2.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); scena(g, cssW, cssH, true);
+    Object.assign(view, zapas); rysuj();
     c2.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'wymiary_' + Z.nazwa + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }, 'image/png');
   } catch (e) { komunikat('Nie udało się zapisać obrazu: ' + e.message); }
 };

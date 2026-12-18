@@ -1,0 +1,489 @@
+{
+  "przejazd": "eksploracja_20261217_184138",
+  "uklad": "u w prawo, v do przodu [m]; początek w środku lidaru na starcie przejazdu",
+  "theta0_rad": 0.00395,
+  "rogi": [
+    {
+      "nr": "R1",
+      "u": 2.67,
+      "v": 8.012,
+      "wykryty_przez_program": true
+    },
+    {
+      "nr": "R2",
+      "u": 2.681,
+      "v": 2.43,
+      "wykryty_przez_program": true
+    },
+    {
+      "nr": "R3",
+      "u": 2.235,
+      "v": 2.431,
+      "wykryty_przez_program": true
+    },
+    {
+      "nr": "R4",
+      "u": 2.248,
+      "v": 2.006,
+      "wykryty_przez_program": true
+    },
+    {
+      "nr": "R5",
+      "u": 2.66,
+      "v": 1.975,
+      "wykryty_przez_program": false
+    },
+    {
+      "nr": "R6",
+      "u": 2.684,
+      "v": 1.197,
+      "wykryty_przez_program": true
+    },
+    {
+      "nr": "R7",
+      "u": 3.19,
+      "v": 1.202,
+      "wykryty_przez_program": true
+    },
+    {
+      "nr": "R8",
+      "u": 3.197,
+      "v": 0.233,
+      "wykryty_przez_program": true
+    },
+    {
+      "nr": "R9",
+      "u": 2.686,
+      "v": 0.199,
+      "wykryty_przez_program": true
+    },
+    {
+      "nr": "R10",
+      "u": 2.655,
+      "v": -0.217,
+      "wykryty_przez_program": false
+    },
+    {
+      "nr": "R11",
+      "u": 2.374,
+      "v": -0.216,
+      "wykryty_przez_program": false
+    },
+    {
+      "nr": "R12",
+      "u": 2.404,
+      "v": -0.66,
+      "wykryty_przez_program": true
+    },
+    {
+      "nr": "R13",
+      "u": -2.657,
+      "v": -0.658,
+      "wykryty_przez_program": false
+    },
+    {
+      "nr": "R14",
+      "u": -2.675,
+      "v": -0.502,
+      "wykryty_przez_program": false
+    },
+    {
+      "nr": "R15",
+      "u": -3.066,
+      "v": -0.493,
+      "wykryty_przez_program": false
+    },
+    {
+      "nr": "R16",
+      "u": -3.068,
+      "v": 1.831,
+      "wykryty_przez_program": false
+    },
+    {
+      "nr": "R17",
+      "u": -2.637,
+      "v": 1.81,
+      "wykryty_przez_program": false
+    },
+    {
+      "nr": "R18",
+      "u": -2.612,
+      "v": 2.002,
+      "wykryty_przez_program": true
+    },
+    {
+      "nr": "R19",
+      "u": -2.283,
+      "v": 2.003,
+      "wykryty_przez_program": true
+    },
+    {
+      "nr": "R20",
+      "u": -2.299,
+      "v": 2.436,
+      "wykryty_przez_program": true
+    },
+    {
+      "nr": "R21",
+      "u": -2.617,
+      "v": 2.436,
+      "wykryty_przez_program": true
+    },
+    {
+      "nr": "R22",
+      "u": -2.609,
+      "v": 2.609,
+      "wykryty_przez_program": false
+    },
+    {
+      "nr": "R23",
+      "u": -3.1,
+      "v": 2.62,
+      "wykryty_przez_program": false
+    },
+    {
+      "nr": "R24",
+      "u": -3.113,
+      "v": 5.023,
+      "wykryty_przez_program": false
+    },
+    {
+      "nr": "R25",
+      "u": -2.642,
+      "v": 5.044,
+      "wykryty_przez_program": false
+    },
+    {
+      "nr": "R26",
+      "u": -2.626,
+      "v": 5.371,
+      "wykryty_przez_program": false
+    },
+    {
+      "nr": "R27",
+      "u": -3.109,
+      "v": 5.397,
+      "wykryty_przez_program": false
+    },
+    {
+      "nr": "R28",
+      "u": -3.101,
+      "v": 7.775,
+      "wykryty_przez_program": false
+    },
+    {
+      "nr": "R29",
+      "u": -2.68,
+      "v": 7.819,
+      "wykryty_przez_program": false
+    },
+    {
+      "nr": "R30",
+      "u": -2.703,
+      "v": 7.995,
+      "wykryty_przez_program": true
+    }
+  ],
+  "pomiary": [
+    {
+      "nr": 1,
+      "od": "R1",
+      "do": "R2",
+      "odleglosc_m": 5.582,
+      "w_osiach_pokoju_m": [
+        0.011,
+        5.582
+      ]
+    },
+    {
+      "nr": 2,
+      "od": "R3",
+      "do": "R2",
+      "odleglosc_m": 0.446,
+      "w_osiach_pokoju_m": [
+        0.446,
+        0.003
+      ]
+    },
+    {
+      "nr": 3,
+      "od": "R4",
+      "do": "R3",
+      "odleglosc_m": 0.4252,
+      "w_osiach_pokoju_m": [
+        0.011,
+        0.425
+      ]
+    },
+    {
+      "nr": 4,
+      "od": "R4",
+      "do": "R5",
+      "odleglosc_m": 0.4132,
+      "w_osiach_pokoju_m": [
+        0.412,
+        0.033
+      ]
+    },
+    {
+      "nr": 5,
+      "od": "R6",
+      "do": "R5",
+      "odleglosc_m": 0.7784,
+      "w_osiach_pokoju_m": [
+        0.021,
+        0.778
+      ]
+    },
+    {
+      "nr": 6,
+      "od": "R6",
+      "do": "R7",
+      "odleglosc_m": 0.506,
+      "w_osiach_pokoju_m": [
+        0.506,
+        0.003
+      ]
+    },
+    {
+      "nr": 7,
+      "od": "R7",
+      "do": "R8",
+      "odleglosc_m": 0.969,
+      "w_osiach_pokoju_m": [
+        0.003,
+        0.969
+      ]
+    },
+    {
+      "nr": 8,
+      "od": "R8",
+      "do": "R9",
+      "odleglosc_m": 0.5121,
+      "w_osiach_pokoju_m": [
+        0.511,
+        0.032
+      ]
+    },
+    {
+      "nr": 9,
+      "od": "R9",
+      "do": "R10",
+      "odleglosc_m": 0.4172,
+      "w_osiach_pokoju_m": [
+        0.033,
+        0.416
+      ]
+    },
+    {
+      "nr": 10,
+      "od": "R10",
+      "do": "R11",
+      "odleglosc_m": 0.281,
+      "w_osiach_pokoju_m": [
+        0.281,
+        0.002
+      ]
+    },
+    {
+      "nr": 11,
+      "od": "R11",
+      "do": "R12",
+      "odleglosc_m": 0.445,
+      "w_osiach_pokoju_m": [
+        0.028,
+        0.444
+      ]
+    },
+    {
+      "nr": 12,
+      "od": "R12",
+      "do": "R13",
+      "odleglosc_m": 5.061,
+      "w_osiach_pokoju_m": [
+        5.061,
+        0.022
+      ]
+    },
+    {
+      "nr": 13,
+      "od": "R13",
+      "do": "R14",
+      "odleglosc_m": 0.157,
+      "w_osiach_pokoju_m": [
+        0.017,
+        0.156
+      ]
+    },
+    {
+      "nr": 14,
+      "od": "R14",
+      "do": "R15",
+      "odleglosc_m": 0.3911,
+      "w_osiach_pokoju_m": [
+        0.391,
+        0.011
+      ]
+    },
+    {
+      "nr": 15,
+      "od": "R15",
+      "do": "R16",
+      "odleglosc_m": 2.324,
+      "w_osiach_pokoju_m": [
+        0.007,
+        2.324
+      ]
+    },
+    {
+      "nr": 16,
+      "od": "R16",
+      "do": "R17",
+      "odleglosc_m": 0.4315,
+      "w_osiach_pokoju_m": [
+        0.431,
+        0.023
+      ]
+    },
+    {
+      "nr": 17,
+      "od": "R17",
+      "do": "R18",
+      "odleglosc_m": 0.1936,
+      "w_osiach_pokoju_m": [
+        0.026,
+        0.192
+      ]
+    },
+    {
+      "nr": 18,
+      "od": "R18",
+      "do": "R19",
+      "odleglosc_m": 0.329,
+      "w_osiach_pokoju_m": [
+        0.329,
+        0
+      ]
+    },
+    {
+      "nr": 19,
+      "od": "R19",
+      "do": "R20",
+      "odleglosc_m": 0.4333,
+      "w_osiach_pokoju_m": [
+        0.014,
+        0.433
+      ]
+    },
+    {
+      "nr": 20,
+      "od": "R20",
+      "do": "R21",
+      "odleglosc_m": 0.318,
+      "w_osiach_pokoju_m": [
+        0.318,
+        0.001
+      ]
+    },
+    {
+      "nr": 21,
+      "od": "R21",
+      "do": "R22",
+      "odleglosc_m": 0.1732,
+      "w_osiach_pokoju_m": [
+        0.009,
+        0.173
+      ]
+    },
+    {
+      "nr": 22,
+      "od": "R22",
+      "do": "R23",
+      "odleglosc_m": 0.4911,
+      "w_osiach_pokoju_m": [
+        0.491,
+        0.013
+      ]
+    },
+    {
+      "nr": 23,
+      "od": "R23",
+      "do": "R24",
+      "odleglosc_m": 2.403,
+      "w_osiach_pokoju_m": [
+        0.004,
+        2.403
+      ]
+    },
+    {
+      "nr": 24,
+      "od": "R24",
+      "do": "R25",
+      "odleglosc_m": 0.4715,
+      "w_osiach_pokoju_m": [
+        0.471,
+        0.019
+      ]
+    },
+    {
+      "nr": 25,
+      "od": "R25",
+      "do": "R26",
+      "odleglosc_m": 0.3274,
+      "w_osiach_pokoju_m": [
+        0.017,
+        0.327
+      ]
+    },
+    {
+      "nr": 26,
+      "od": "R26",
+      "do": "R27",
+      "odleglosc_m": 0.4837,
+      "w_osiach_pokoju_m": [
+        0.483,
+        0.028
+      ]
+    },
+    {
+      "nr": 27,
+      "od": "R27",
+      "do": "R28",
+      "odleglosc_m": 2.378,
+      "w_osiach_pokoju_m": [
+        0.017,
+        2.378
+      ]
+    },
+    {
+      "nr": 28,
+      "od": "R28",
+      "do": "R29",
+      "odleglosc_m": 0.4233,
+      "w_osiach_pokoju_m": [
+        0.421,
+        0.042
+      ]
+    },
+    {
+      "nr": 29,
+      "od": "R29",
+      "do": "R30",
+      "odleglosc_m": 0.1775,
+      "w_osiach_pokoju_m": [
+        0.022,
+        0.176
+      ]
+    },
+    {
+      "nr": 30,
+      "od": "R30",
+      "do": "R1",
+      "odleglosc_m": 5.373,
+      "w_osiach_pokoju_m": [
+        5.373,
+        0.004
+      ]
+    }
+  ]
+}

@@ -96,7 +96,7 @@ def wezly_siatki(folder, mapa, krok=None):
     s = sk.zbuduj_siatke(mapa, krok=krok or sk.KROK_SIATKI)
     sk.zapisz(folder, s)
     sk.rysuj(mapa, s, Path(folder) / "siatka.png", Path(folder).name)
-    print(f"Zbudowano siatke co {s['krok']:.2f} m: {len(s['wezly'])} wezlow (zapisana w {plik})")
+    print(f"Zbudowano siatke {sk.opis_kroku(s['krok'])}: {len(s['wezly'])} wezlow (zapisana w {plik})")
     return s["wezly"], s["krok"]
 
 
@@ -401,6 +401,8 @@ def argumenty(argv=None):
                    help="folder eksploracji z mapa (domyslnie najnowszy dane/eksploracja_*)")
     p.add_argument("--tylko-plan", action="store_true", help="bez jazdy: kolejnosc wezlow i plan_trasy.png")
     p.add_argument("--krok", type=float, default=None, help="zbuduj siatke od nowa z tym krokiem [m]")
+    p.add_argument("--krok-x", type=float, default=None, help="krok siatki wzdluz osi x mapy [m]")
+    p.add_argument("--krok-y", type=float, default=None, help="krok siatki wzdluz osi y mapy [m]")
     p.add_argument("--start", type=float, nargs=3, default=(0.0, 0.0, 0.0), metavar=("X", "Y", "KURS"),
                    help="przyblizone polozenie startowe w ukladzie mapy [m, m, st.] (domyslnie start eksploracji)")
     p.add_argument("--probki", type=int, default=wifi.PROBKI, help="odczytow RSSI w kazdym wezle")
@@ -444,11 +446,13 @@ def przygotuj(args):
     mapa, info = odtworz_mape(folder, args.zasieg)
     if args.zasieg is None:
         args.zasieg = mapa.zasieg
-    wezly, krok = wezly_siatki(folder, mapa, args.krok)
+    dom = (args.krok, args.krok) if args.krok else sk.KROK_SIATKI
+    krok_arg = None if not (args.krok or args.krok_x or args.krok_y) else (args.krok_x or dom[0], args.krok_y or dom[1])
+    wezly, krok = wezly_siatki(folder, mapa, krok_arg)
     planer = pl.Planer(mapa, kierunki=args.kierunki, margines=args.margines, max_promien=args.max_promien)
     start = (args.start[0], args.start[1])
     kolej, nieos, dl = plan_trasy(planer, wezly, start)
-    print(f"Mapa z {folder.name}: {len(wezly)} wezlow (krok {krok} m), do odwiedzenia {len(kolej)}, "
+    print(f"Mapa z {folder.name}: {len(wezly)} wezlow (krok {sk.opis_kroku(krok)}), do odwiedzenia {len(kolej)}, "
           f"nieosiagalnych {len(nieos)}; trasa ok. {dl:.1f} m (przygotowanie {czas() - t0:.1f} s)")
     return folder, mapa, {"kolejnosc": kolej, "nieosiagalne": nieos, "dlugosc": dl, "krok": krok,
                           "balans": info.get("robot", {}).get("BALANS")}

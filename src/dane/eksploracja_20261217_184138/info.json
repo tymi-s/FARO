@@ -1,0 +1,281 @@
+{
+  "data": "2026-12-17T18:51:15",
+  "argumenty": {
+    "krokowo": false,
+    "tak": false,
+    "max_czas": 15.0,
+    "bez_powrotu": false,
+    "bez_domykania": false,
+    "podglad": false,
+    "kierunki": 8,
+    "margines": 0.08,
+    "max_odcinek": 0.6,
+    "max_promien": 8.0,
+    "zasieg": 3.0,
+    "dane": "/home/tymon/FARO/src/dane",
+    "max_temp": 75.0
+  },
+  "ustawienia": {
+    "MOC": 0.5,
+    "KP_KURSU": 0.012,
+    "PROG_OBROTU": 3.0,
+    "SPOKOJ": 0.25,
+    "SKAN": 0.8,
+    "SKAN_DOKLADNY": 1.6,
+    "MARGINES_BOCZNY": 0.02,
+    "WYPRZEDZENIE": 0.12
+  },
+  "robot": {
+    "KAT_PRZODU": 180.0,
+    "LIDAR_ZGODNIE_Z_ZEGAREM": true,
+    "KOR": [
+      1.05,
+      0.95,
+      1.05,
+      0.95
+    ],
+    "PRZOD_OD_LIDARU": 0.04,
+    "OBRYS_BEZPIECZNY": [
+      -0.16,
+      0.16,
+      -0.16,
+      0.16
+    ],
+    "DLUGOSC_ROBOTA": 0.2,
+    "SZEROKOSC_ROBOTA": 0.22
+  },
+  "planowanie": {
+    "MARGINES": 0.08,
+    "R_OBSERWACJI": 1.0,
+    "KAT_WGLADU": 60.0,
+    "MAX_ODCINEK": 0.6,
+    "KIERUNKI": 8,
+    "MAX_PROMIEN": 8.0,
+    "ZASIEG_MAPY": 3.0,
+    "PROMIEN_ODWIEDZIN": 0.5,
+    "MIN_PLAMA": 0.25,
+    "R_DOKLADNIE": 1.0,
+    "MAX_PROB": 1
+  },
+  "wyniki": {
+    "powod": "mapa kompletna: pozostale fragmenty (2 granic, 0 przeszkod) nie do obejrzenia z miejsc, gdzie robot sie miesci",
+    "t_ref_monotonic": 621.845548304,
+    "bias_zyro_dps": -0.985,
+    "domykanie": {
+      "powod": "pokrycie domkniete: 3 miejsc niepewnych i 0 przeszkod nie da sie obejrzec z miejsc, gdzie robot sie miesci",
+      "postojow": 61,
+      "czas_s": 361.4,
+      "pozostale": [
+        {
+          "typ": "niepewne",
+          "x": 1.29,
+          "y": -3.51,
+          "rozmiar": 0.65
+        },
+        {
+          "typ": "niepewne",
+          "x": -0.3,
+          "y": -3.31,
+          "rozmiar": 0.8
+        },
+        {
+          "typ": "niepewne",
+          "x": -0.04,
+          "y": -3.54,
+          "rozmiar": 0.4
+        }
+      ]
+    },
+    "powrot": "robot na starcie",
+    "throttled_po": "throttled=0x0",
+    "temp_max_C": 64.452,
+    "postojow": 111,
+    "odcinkow": 110,
+    "czas_s": 571.1,
+    "droga_m": 53.67,
+    "predkosci_mps": {
+      "przod": 0.285,
+      "tyl": 0.292,
+      "bok": 0.206,
+      "skos": 0.181
+    },
+    "restarty_lidaru": 0,
+    "bledy_i2c": 0,
+    "lidar_przerwy_ponad_0.3_s": 0,
+    "lidar_najdluzsza_przerwa_s": 0.09,
+    "czekanie_na_lidar_przed_jazda_s": [],
+    "odrzucone_cele": [
+      {
+        "faza": "eksploracja",
+        "plan": 6,
+        "typ": "przeszkoda",
+        "x": 1.18,
+        "y": -2.82,
+        "rozmiar": 0.15,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 17,
+        "typ": "przeszkoda",
+        "x": 6.88,
+        "y": -2.61,
+        "rozmiar": 0.15,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 23,
+        "typ": "przeszkoda",
+        "x": 6.73,
+        "y": 2.71,
+        "rozmiar": 0.2,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 26,
+        "typ": "przeszkoda",
+        "x": 5.41,
+        "y": 2.85,
+        "rozmiar": 0.2,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 37,
+        "typ": "przeszkoda",
+        "x": 5.88,
+        "y": 3.1,
+        "rozmiar": 0.5,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 38,
+        "typ": "przeszkoda",
+        "x": 2.06,
+        "y": 2.38,
+        "rozmiar": 0.55,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 41,
+        "typ": "przeszkoda",
+        "x": 0.92,
+        "y": 2.64,
+        "rozmiar": 0.3,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 41,
+        "typ": "przeszkoda",
+        "x": 1.03,
+        "y": 2.84,
+        "rozmiar": 0.2,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 43,
+        "typ": "przeszkoda",
+        "x": 1.82,
+        "y": 2.73,
+        "rozmiar": 0.15,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 46,
+        "typ": "przeszkoda",
+        "x": -0.62,
+        "y": 1.98,
+        "rozmiar": 0.15,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 49,
+        "typ": "przeszkoda",
+        "x": -0.62,
+        "y": 1.73,
+        "rozmiar": 0.25,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 49,
+        "typ": "przeszkoda",
+        "x": -0.62,
+        "y": 1.45,
+        "rozmiar": 0.2,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "domykanie",
+        "plan": 60,
+        "typ": "przeszkoda_d",
+        "x": -0.62,
+        "y": 1.08,
+        "rozmiar": 0.15,
+        "powod": "obejrzana z najlepszego miejsca i nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "domykanie",
+        "plan": 62,
+        "typ": "przeszkoda_d",
+        "x": -0.62,
+        "y": 0.35,
+        "rozmiar": 0.4,
+        "powod": "obejrzana z najlepszego miejsca i nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "domykanie",
+        "plan": 62,
+        "typ": "przeszkoda_d",
+        "x": -0.62,
+        "y": 2.35,
+        "rozmiar": 0.2,
+        "powod": "obejrzana z najlepszego miejsca i nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "domykanie",
+        "plan": 82,
+        "typ": "przeszkoda_d",
+        "x": 6.33,
+        "y": -2.62,
+        "rozmiar": 0.15,
+        "powod": "obejrzana z najlepszego miejsca i nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "domykanie",
+        "plan": 109,
+        "typ": "przeszkoda_d",
+        "x": -0.62,
+        "y": -0.15,
+        "rozmiar": 0.3,
+        "powod": "obejrzana z najlepszego miejsca i nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "domykanie",
+        "plan": 110,
+        "typ": "przeszkoda_d",
+        "x": -0.62,
+        "y": -1.07,
+        "rozmiar": 0.25,
+        "powod": "obejrzana z najlepszego miejsca i nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "domykanie",
+        "plan": 111,
+        "typ": "przeszkoda_d",
+        "x": -0.62,
+        "y": -1.62,
+        "rozmiar": 0.65,
+        "powod": "obejrzana z najlepszego miejsca i nadal widziana tylko z daleka albo pod katem"
+      }
+    ]
+  }
+}

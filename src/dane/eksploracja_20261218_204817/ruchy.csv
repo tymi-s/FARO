@@ -1,0 +1,276 @@
+nr,t_s,faza,plan,cel_x,cel_y,opis,kierunek_deg,dlugosc_plan_m,beta_deg,klasa,v_model,czas_jazdy_s,powod_stopu,droga_m,w_bok_m,t_planu_ms
+0,26.35,eksploracja,do granicy,-1.74,0.04,do tylu 0.08 m,161.6,0.079,161.6,tyl,0.28,0.378,czas,0.1,0.03,311.047
+1,29.378,eksploracja,do granicy,-1.83,0.01,ukosnie w przod i w lewo 0.22 m,53.0,0.215,53.9,skos,0.18,1.281,czas,0.18,-0.02,375.0514
+2,33.135,eksploracja,do granicy,2.03,0.01,do przodu 0.46 m,-1.3,0.455,-0.0,przod,0.28,1.736,czas,0.47,0.0,616.4689
+3,36.9,eksploracja,do granicy,2.35,0.36,ukosnie w przod i w lewo 0.27 m,47.2,0.273,47.3,skos,0.165,1.736,czas,0.26,0.0,648.8713
+4,40.187,eksploracja,do granicy,2.76,0.08,do przodu 0.41 m,1.3,0.409,2.2,przod,0.282,1.545,czas,0.41,-0.01,348.2311
+5,42.52,eksploracja,do granicy,3.18,0.2,do przodu 0.15 m,3.8,0.149,3.4,przod,0.281,0.626,czas,0.16,0.0,334.1044
+6,47.795,eksploracja,do granicy,3.33,0.22,ukosnie w przod i w lewo 0.56 m,45.7,0.557,44.6,skos,0.161,3.549,czas,0.57,0.03,340.0577
+7,53.082,eksploracja,do granicy,3.81,0.32,ukosnie w przod i w prawo 0.56 m,-42.6,0.561,-45.4,skos,0.163,3.54,czas,0.54,0.01,345.17
+8,56.381,eksploracja,do granicy,4.19,0.33,do przodu 0.41 m,-3.0,0.409,-4.9,przod,0.287,1.524,czas,0.27,0.01,357.3242
+9,58.764,eksploracja,do granicy,4.35,0.21,do przodu 0.14 m,-7.1,0.14,-9.0,przod,0.257,0.625,czas,0.08,0.01,374.6784
+10,63.517,eksploracja,do granicy,4.38,-0.16,ukosnie w przod i w lewo 0.42 m,42.6,0.418,40.6,skos,0.161,2.691,czas,0.45,0.05,704.367
+11,67.757,eksploracja,do granicy,4.82,0.29,do przodu 0.61 m,-0.8,0.61,-0.8,przod,0.257,2.467,czas,0.56,0.01,385.0513
+12,71.188,eksploracja,do granicy,5.3,0.39,do przodu 0.40 m,-1.5,0.4,-1.8,przod,0.25,1.697,czas,0.4,0.02,357.4424
+13,74.844,eksploracja,do granicy,5.64,0.36,do przodu 0.45 m,-2.5,0.45,-3.6,przod,0.249,1.894,czas,0.49,0.03,362.8392
+14,78.78,eksploracja,do granicy,6.09,0.44,ukosnie w przod i w prawo 0.35 m,-41.4,0.345,-43.3,skos,0.164,2.197,czas,0.34,0.01,373.1477
+15,82.023,eksploracja,do granicy,6.17,0.04,ukosnie w przod i w prawo 0.22 m,-47.5,0.218,-49.4,skos,0.163,1.435,czas,0.2,0.01,441.0907
+16,84.714,eksploracja,do granicy,6.33,0.1,do przodu 0.21 m,-5.6,0.206,-6.9,przod,0.256,0.887,czas,0.19,0.02,425.635
+17,88.724,eksploracja,do granicy,6.45,0.15,ukosnie w przod i w lewo 0.35 m,40.9,0.349,39.7,skos,0.158,2.303,czas,0.39,0.05,398.1155
+18,91.962,eksploracja,do granicy,6.91,0.15,ukosnie w przod i w prawo 0.22 m,-47.3,0.224,-49.8,skos,0.164,1.45,czas,0.19,0.01,397.7806
+19,95.083,eksploracja,do granicy,7.13,0.28,w prawo 0.18 m,-85.1,0.182,-83.7,bok,0.22,0.918,czas,0.13,0.03,398.2198
+20,96.854,eksploracja,odjazd od przeszkody,,,do tylu 0.08 m,-176.4,0.076,-176.6,tyl,0.308,0.344,czas,0.06,-0.01,35.9704
+21,101.479,eksploracja,do granicy,7.1,0.2,ukosnie w przod i w prawo 0.42 m,-47.5,0.422,-47.7,skos,0.156,2.803,czas,0.46,0.03,417.1851
+22,106.25,eksploracja,do granicy,7.66,0.13,do przodu 0.60 m,0.7,0.602,2.1,przod,0.25,2.512,czas,0.55,0.0,413.9484
+23,109.613,eksploracja,do granicy,8.0,0.15,do przodu 0.35 m,0.1,0.352,0.5,przod,0.243,1.553,czas,0.42,0.0,422.7111
+24,112.027,eksploracja,do granicy,8.2,0.08,do przodu 0.13 m,-0.1,0.132,-0.6,przod,0.255,0.614,czas,0.14,0.0,429.675
+25,116.18,eksploracja,do granicy,8.49,0.46,ukosnie w przod i w lewo 0.28 m,46.1,0.277,45.2,skos,0.16,1.83,czas,0.33,-0.01,959.988
+26,118.744,eksploracja,do granicy,8.78,0.14,do przodu 0.16 m,6.9,0.157,6.6,przod,0.257,0.7,czas,0.17,-0.01,481.9203
+27,121.561,eksploracja,do granicy,8.91,0.16,do przodu 0.24 m,2.0,0.237,1.3,przod,0.262,0.994,czas,0.24,0.0,462.3024
+28,124.626,eksploracja,do granicy,9.07,0.18,do przodu 0.30 m,-0.0,0.297,-1.8,przod,0.262,1.219,czas,0.28,0.02,459.2175
+29,130.137,eksploracja,do granicy,9.52,-0.2,ukosnie w przod i w prawo 0.52 m,-45.3,0.521,-47.8,skos,0.169,3.192,czas,0.5,0.04,907.3327
+30,133.899,eksploracja,do granicy,9.92,0.18,do przodu 0.34 m,1.2,0.336,3.2,przod,0.258,1.395,czas,0.35,-0.01,471.6109
+31,138.836,eksploracja,do granicy,10.17,0.51,ukosnie w przod i w lewo 0.42 m,47.3,0.422,48.8,skos,0.166,2.634,czas,0.43,-0.03,924.6226
+32,141.466,eksploracja,do granicy,10.45,0.3,do przodu 0.17 m,4.7,0.173,6.0,przod,0.26,0.755,czas,0.15,-0.0,479.201
+33,144.293,eksploracja,do granicy,10.65,0.32,do przodu 0.22 m,0.5,0.223,0.3,przod,0.249,0.993,czas,0.25,0.01,496.5885
+34,147.154,eksploracja,do granicy,10.85,0.34,do przodu 0.22 m,-2.6,0.223,-3.7,przod,0.256,0.971,czas,0.22,0.01,496.481
+35,150.335,eksploracja,do granicy,10.97,0.39,ukosnie w przod i w lewo 0.21 m,42.5,0.207,40.7,skos,0.167,1.326,czas,0.22,0.02,504.7723
+36,155.4,eksploracja,do granicy,11.18,0.34,ukosnie w przod i w prawo 0.51 m,-46.5,0.515,-49.1,skos,0.17,3.115,czas,0.53,0.06,518.2845
+37,158.929,eksploracja,do granicy,11.6,0.37,ukosnie w przod i w prawo 0.27 m,-42.6,0.266,-45.4,skos,0.171,1.645,czas,0.28,0.01,489.2613
+38,161.656,eksploracja,do granicy,11.84,0.27,do przodu 0.18 m,0.7,0.183,-2.0,przod,0.253,0.806,czas,0.18,0.01,512.6323
+39,165.709,eksploracja,do granicy,12.14,0.26,do przodu 0.50 m,-1.1,0.503,-3.1,przod,0.252,2.083,czas,0.54,0.03,530.9076
+40,170.194,eksploracja,do granicy,13.26,0.4,do przodu 0.61 m,1.9,0.613,-0.1,przod,0.257,2.474,czas,0.65,0.02,571.2863
+41,174.814,eksploracja,do granicy,14.18,0.05,do przodu 0.61 m,-2.0,0.614,-4.5,przod,0.261,2.445,czas,0.6,0.06,648.4481
+42,179.371,eksploracja,do granicy,14.78,0.05,do przodu 0.61 m,-1.0,0.612,-3.9,przod,0.259,2.458,czas,0.65,0.04,629.2125
+43,183.842,eksploracja,do granicy,15.43,0.05,do przodu 0.61 m,1.0,0.611,-1.9,przod,0.263,2.407,czas,0.64,0.04,629.23
+44,188.793,eksploracja,do granicy,15.95,-0.8,do przodu 0.62 m,0.9,0.622,2.0,przod,0.267,2.43,czas,0.65,0.0,641.7699
+45,193.167,eksploracja,do granicy,-2.03,0.05,do tylu 0.58 m,-180.0,0.578,-179.7,tyl,0.267,2.258,czas,0.59,0.0,749.414
+46,198.73,eksploracja,obejrzenie przeszkody,15.88,1.15,ukosnie w przod i w lewo 0.57 m,44.1,0.574,44.4,skos,0.174,3.411,czas,0.58,-0.03,729.6716
+47,202.532,eksploracja,obejrzenie przeszkody,15.88,1.15,do przodu 0.33 m,3.1,0.326,1.7,przod,0.27,1.287,czas,0.31,0.01,692.6498
+48,207.711,eksploracja,do granicy,-2.03,0.05,do tylu 0.58 m,-179.1,0.584,-180.9,tyl,0.269,2.265,czas,0.59,0.01,1468.4852
+49,212.215,eksploracja,do granicy,-2.03,0.05,do tylu 0.59 m,179.0,0.594,177.3,tyl,0.269,2.289,czas,0.6,0.03,770.0322
+50,216.769,eksploracja,do granicy,-2.03,0.05,do tylu 0.59 m,-178.1,0.594,-180.3,tyl,0.27,2.302,czas,0.62,-0.0,784.0404
+51,221.339,eksploracja,do granicy,-2.03,0.05,do tylu 0.62 m,179.9,0.624,177.3,tyl,0.273,2.374,czas,0.6,0.02,778.1295
+52,225.963,eksploracja,do granicy,-2.03,0.05,do tylu 0.62 m,178.2,0.624,175.5,tyl,0.269,2.399,czas,0.58,0.03,788.4349
+53,230.506,eksploracja,do granicy,-2.03,0.05,do tylu 0.59 m,-178.2,0.594,-180.9,tyl,0.264,2.342,czas,0.6,0.0,791.4642
+54,234.991,eksploracja,do granicy,-2.03,0.05,do tylu 0.59 m,180.0,0.594,177.4,tyl,0.264,2.347,czas,0.68,0.02,741.4947
+55,239.45,eksploracja,do granicy,-2.03,0.05,do tylu 0.61 m,178.1,0.614,176.1,tyl,0.275,2.326,czas,0.57,0.03,745.0076
+56,243.948,eksploracja,do granicy,-2.03,0.05,do tylu 0.59 m,-178.2,0.593,-180.2,tyl,0.269,2.298,czas,0.61,0.0,757.2663
+57,249.369,eksploracja,do granicy,-2.03,0.05,ukosnie w tyl i w prawo 0.55 m,-133.8,0.554,-134.9,skos,0.174,3.274,czas,0.52,-0.02,736.9334
+58,253.845,eksploracja,do granicy,-2.03,0.05,do tylu 0.61 m,178.9,0.609,176.5,tyl,0.271,2.346,czas,0.64,0.03,724.5641
+59,258.347,eksploracja,do granicy,-2.03,0.05,do tylu 0.62 m,-178.1,0.619,-179.2,tyl,0.274,2.339,czas,0.58,-0.01,761.8835
+60,262.753,eksploracja,do granicy,-2.03,0.05,do tylu 0.59 m,-178.9,0.588,-179.7,tyl,0.269,2.273,czas,0.62,0.01,728.4886
+61,267.229,eksploracja,do granicy,-2.03,0.05,do tylu 0.62 m,179.0,0.619,178.3,tyl,0.273,2.361,czas,0.6,0.01,707.2955
+62,271.761,eksploracja,do granicy,-2.03,0.05,do tylu 0.62 m,179.0,0.619,178.3,tyl,0.27,2.381,czas,0.64,0.03,707.5949
+63,276.093,eksploracja,do granicy,-2.03,0.05,do tylu 0.58 m,-178.0,0.579,-178.9,tyl,0.272,2.205,czas,0.63,0.0,716.1177
+64,280.511,eksploracja,do granicy,-2.03,0.05,do tylu 0.60 m,179.8,0.599,178.6,tyl,0.28,2.241,czas,0.64,0.02,735.2779
+65,284.809,eksploracja,do granicy,-2.03,0.05,do tylu 0.61 m,178.1,0.609,177.0,tyl,0.285,2.238,czas,0.59,0.02,668.3365
+66,289.169,eksploracja,do granicy,-2.03,0.05,do tylu 0.62 m,178.1,0.619,177.4,tyl,0.281,2.293,czas,0.64,0.04,668.6723
+67,293.368,eksploracja,do granicy,-2.03,0.05,do tylu 0.58 m,-178.9,0.577,-180.1,tyl,0.284,2.123,czas,0.54,0.01,657.3281
+68,297.654,eksploracja,do granicy,-2.03,0.05,do tylu 0.59 m,179.1,0.588,177.8,tyl,0.278,2.209,czas,0.46,0.02,656.4289
+69,302.065,eksploracja,do granicy,-2.03,0.05,do tylu 0.58 m,177.8,0.578,177.1,tyl,0.259,2.328,czas,0.58,0.03,672.4991
+70,306.554,eksploracja,do granicy,-2.03,0.05,do tylu 0.60 m,-178.1,0.597,-179.2,tyl,0.259,2.401,czas,0.68,0.0,676.947
+71,310.235,eksploracja,do granicy,-2.03,0.05,do tylu 0.42 m,179.6,0.417,179.1,tyl,0.269,1.638,czas,0.39,0.02,652.1533
+72,314.045,eksploracja,do granicy,-2.12,0.04,ukosnie w tyl i w lewo 0.28 m,128.8,0.282,128.3,skos,0.17,1.745,czas,0.27,0.03,652.26
+73,317.258,eksploracja,do granicy,-2.23,0.02,ukosnie w tyl i w lewo 0.19 m,136.3,0.186,133.5,skos,0.168,1.187,czas,0.2,0.03,652.6139
+74,320.543,eksploracja,do granicy,-2.45,0.09,do tylu 0.17 m,176.0,0.169,177.8,tyl,0.263,0.743,czas,0.2,0.02,653.3308
+75,326.623,eksploracja,do granicy,-2.6,0.5,ukosnie w tyl i w prawo 0.57 m,-137.6,0.566,-136.0,skos,0.172,3.396,czas,0.54,0.04,1255.4359
+76,330.919,eksploracja,do granicy,-3.11,-0.04,do tylu 0.60 m,178.9,0.597,178.9,tyl,0.275,2.25,czas,0.52,0.03,671.5857
+77,334.22,eksploracja,do granicy,-3.54,-0.12,ukosnie w tyl i w lewo 0.18 m,133.8,0.182,132.6,skos,0.169,1.169,czas,0.17,0.02,740.3283
+78,339.455,eksploracja,do granicy,-3.62,0.35,ukosnie w tyl i w prawo 0.40 m,-136.7,0.404,-139.0,skos,0.165,2.529,czas,0.42,0.06,1303.6765
+79,344.584,eksploracja,do granicy,-4.03,-0.17,ukosnie w tyl i w lewo 0.41 m,132.6,0.413,134.4,skos,0.167,2.571,czas,0.41,-0.0,698.5438
+80,348.661,eksploracja,do granicy,-4.27,-0.2,do tylu 0.50 m,179.7,0.502,182.0,tyl,0.264,1.989,czas,0.47,-0.01,695.2918
+81,353.61,eksploracja,do granicy,-4.59,0.32,ukosnie w tyl i w prawo 0.35 m,-131.8,0.349,-129.6,skos,0.166,2.196,czas,0.29,0.03,1434.911
+82,360.516,eksploracja,do granicy,-4.9,-0.61,ukosnie w tyl i w lewo 0.56 m,137.6,0.558,136.4,skos,0.158,3.636,czas,0.58,-0.03,1412.919
+83,364.557,eksploracja,do granicy,-5.01,-0.19,ukosnie w tyl i w lewo 0.29 m,133.8,0.295,132.6,skos,0.159,1.934,czas,0.31,0.0,733.8181
+84,368.082,eksploracja,do granicy,-5.5,0.06,do tylu 0.34 m,-178.1,0.339,-178.5,tyl,0.259,1.396,czas,0.38,-0.01,764.3844
+85,371.285,eksploracja,do granicy,-5.85,-0.1,do tylu 0.26 m,-178.1,0.259,-179.0,tyl,0.268,1.058,czas,0.26,0.0,759.3459
+86,374.079,eksploracja,do granicy,-6.15,-0.04,do tylu 0.15 m,180.0,0.149,179.3,tyl,0.267,0.663,czas,0.16,0.01,765.7973
+87,380.503,eksploracja,do granicy,-6.34,0.57,ukosnie w tyl i w prawo 0.55 m,-134.9,0.551,-135.2,skos,0.162,3.501,czas,0.54,-0.02,1502.4667
+88,384.602,eksploracja,do granicy,-6.75,-0.1,do tylu 0.49 m,-177.5,0.494,-178.2,tyl,0.269,1.932,czas,0.5,-0.01,800.1353
+89,390.672,eksploracja,do granicy,-7.27,-0.6,ukosnie w tyl i w lewo 0.48 m,135.3,0.484,134.1,skos,0.16,3.1,czas,0.53,0.0,1577.7114
+90,393.98,eksploracja,do granicy,-7.62,-0.05,do tylu 0.27 m,176.3,0.268,173.3,tyl,0.27,1.082,czas,0.21,0.02,858.8925
+91,399.152,eksploracja,do granicy,-7.75,0.5,do tylu 0.41 m,176.7,0.407,178.4,tyl,0.252,1.698,czas,0.49,0.03,1614.0961
+92,404.009,eksploracja,do granicy,-8.08,0.55,ukosnie w tyl i w lewo 0.28 m,140.9,0.278,142.9,skos,0.165,1.767,czas,0.33,-0.02,1674.3948
+93,407.375,eksploracja,do granicy,-8.54,0.03,do tylu 0.27 m,179.7,0.272,181.5,tyl,0.267,1.117,czas,0.27,0.0,853.7755
+94,412.151,eksploracja,do granicy,-8.68,0.69,do tylu 0.40 m,180.0,0.402,181.5,tyl,0.265,1.617,czas,0.39,0.0,1739.5342
+95,417.155,eksploracja,do granicy,-8.92,0.72,ukosnie w tyl i w prawo 0.29 m,-136.7,0.291,-136.0,skos,0.174,1.761,czas,0.28,-0.01,1841.8255
+96,423.08,eksploracja,do granicy,-9.29,-0.27,ukosnie w tyl i w prawo 0.44 m,-133.7,0.436,-132.6,skos,0.172,2.62,czas,0.43,-0.02,1903.9268
+97,427.477,eksploracja,do granicy,-9.68,0.07,ukosnie w tyl i w lewo 0.33 m,136.0,0.333,136.6,skos,0.171,2.043,czas,0.32,0.02,981.632
+98,434.083,eksploracja,do granicy,-9.91,0.53,ukosnie w tyl i w prawo 0.55 m,-136.4,0.546,-135.6,skos,0.169,3.325,czas,0.58,-0.0,1869.0099
+99,439.056,eksploracja,do granicy,-10.4,-0.21,do tylu 0.53 m,177.5,0.526,175.8,tyl,0.262,2.095,czas,0.56,0.04,994.8193
+100,443.274,eksploracja,do granicy,-10.86,-0.84,do tylu 0.21 m,-176.9,0.215,-178.8,tyl,0.267,0.903,czas,0.23,-0.0,1913.0621
+101,448.75,eksploracja,do granicy,-11.02,0.29,ukosnie w tyl i w prawo 0.34 m,-133.3,0.342,-134.9,skos,0.172,2.081,czas,0.35,0.0,1960.0419
+102,452.531,eksploracja,do granicy,-11.44,-0.34,ukosnie w tyl i w lewo 0.21 m,132.9,0.213,132.2,skos,0.173,1.325,czas,0.2,0.02,1040.2101
+103,458.485,eksploracja,do granicy,-11.54,0.23,ukosnie w tyl i w prawo 0.40 m,-136.7,0.404,-135.9,skos,0.169,2.496,czas,0.42,0.01,2048.1165
+104,462.808,eksploracja,do granicy,-11.9,-0.28,ukosnie w tyl i w lewo 0.29 m,131.8,0.293,130.5,skos,0.17,1.819,czas,0.27,0.02,1093.6014
+105,467.032,eksploracja,do granicy,-12.01,-0.31,do tylu 0.40 m,-177.2,0.401,-178.0,tyl,0.27,1.584,czas,0.42,0.0,1200.4418
+106,472.14,eksploracja,do granicy,-12.46,-0.79,ukosnie w tyl i w prawo 0.20 m,-131.3,0.198,-131.7,skos,0.166,1.292,czas,0.21,-0.01,2368.692
+107,478.262,eksploracja,do granicy,-12.62,-0.41,ukosnie w tyl i w lewo 0.56 m,133.7,0.557,134.9,skos,0.168,3.404,czas,0.56,0.02,1247.0732
+108,482.097,eksploracja,do granicy,-13.12,-0.36,do tylu 0.28 m,177.7,0.283,178.1,tyl,0.273,1.122,czas,0.3,0.01,1244.8976
+109,486.107,eksploracja,do granicy,-13.29,-0.6,ukosnie w tyl i w lewo 0.21 m,129.9,0.208,130.7,skos,0.168,1.339,czas,0.2,0.02,1263.9857
+110,492.418,eksploracja,do granicy,-13.52,-0.48,ukosnie w tyl i w lewo 0.57 m,132.9,0.572,134.6,skos,0.165,3.541,czas,0.55,0.01,1309.8678
+111,497.916,eksploracja,do granicy,-14.15,0.06,do tylu 0.61 m,177.9,0.608,176.6,tyl,0.278,2.272,czas,0.59,0.04,1298.192
+112,503.12,eksploracja,do granicy,-14.95,-0.01,do tylu 0.62 m,-179.1,0.617,-180.8,tyl,0.275,2.326,czas,0.63,0.02,1386.0681
+113,509.463,eksploracja,obejrzenie przeszkody,-14.66,-1.9,ukosnie w tyl i w prawo 0.54 m,-135.5,0.542,-136.7,skos,0.163,3.418,czas,0.56,0.01,1417.5335
+114,514.826,eksploracja,obejrzenie przeszkody,-3.57,-0.97,do przodu 0.61 m,1.9,0.606,3.0,przod,0.266,2.372,czas,0.6,-0.02,1498.3679
+115,521.214,eksploracja,obejrzenie przeszkody,-15.38,-1.72,ukosnie w tyl i w prawo 0.55 m,-136.1,0.548,-136.6,skos,0.165,3.426,czas,0.54,0.04,1439.8522
+116,528.193,eksploracja,obejrzenie przeszkody,-15.71,1.17,ukosnie w tyl i w lewo 0.57 m,132.1,0.571,134.6,skos,0.164,3.58,czas,0.55,0.03,1375.0356
+117,533.618,eksploracja,obejrzenie przeszkody,-3.57,-0.97,do przodu 0.61 m,-1.3,0.608,0.6,przod,0.265,2.393,czas,0.63,0.0,1508.3579
+118,538.892,eksploracja,obejrzenie przeszkody,-3.57,-0.97,do przodu 0.58 m,0.1,0.578,1.1,przod,0.267,2.26,czas,0.61,-0.01,1509.7147
+119,544.295,eksploracja,obejrzenie przeszkody,-3.57,-0.97,do przodu 0.62 m,0.9,0.618,1.5,przod,0.271,2.378,czas,0.64,-0.02,1513.3701
+120,549.422,eksploracja,obejrzenie przeszkody,-3.57,-0.97,do przodu 0.58 m,1.9,0.578,2.2,przod,0.273,2.2,czas,0.58,-0.02,1462.5666
+121,554.623,eksploracja,obejrzenie przeszkody,-3.57,-0.97,do przodu 0.60 m,1.9,0.598,1.7,przod,0.273,2.283,czas,0.59,-0.01,1446.5351
+122,559.871,eksploracja,obejrzenie przeszkody,-3.57,-0.97,do przodu 0.61 m,1.0,0.608,0.8,przod,0.272,2.327,czas,0.61,0.0,1439.7479
+123,565.032,eksploracja,obejrzenie przeszkody,-3.57,-0.97,do przodu 0.60 m,-0.0,0.598,-1.4,przod,0.272,2.292,czas,0.63,0.0,1437.0796
+124,570.246,eksploracja,obejrzenie przeszkody,-3.57,-0.97,do przodu 0.62 m,0.0,0.618,-1.9,przod,0.276,2.342,czas,0.62,0.0,1410.4458
+125,575.398,eksploracja,obejrzenie przeszkody,-3.57,-0.97,do przodu 0.60 m,-0.0,0.598,-2.6,przod,0.275,2.272,czas,0.58,0.01,1405.7859
+126,580.578,eksploracja,obejrzenie przeszkody,-3.57,-0.97,do przodu 0.62 m,-0.9,0.618,-3.2,przod,0.272,2.365,czas,0.59,0.01,1373.182
+127,585.649,eksploracja,obejrzenie przeszkody,-3.57,-0.97,do przodu 0.58 m,-1.0,0.578,-2.6,przod,0.268,2.258,czas,0.6,0.02,1367.0197
+128,590.677,eksploracja,obejrzenie przeszkody,-3.57,-0.97,do przodu 0.58 m,-1.9,0.578,-3.1,przod,0.27,2.234,czas,0.55,0.01,1350.3189
+129,595.715,eksploracja,obejrzenie przeszkody,-3.57,-0.97,do przodu 0.58 m,-1.1,0.577,-1.3,przod,0.266,2.269,czas,0.61,0.01,1342.8051
+130,599.898,eksploracja,obejrzenie przeszkody,-3.57,-0.97,do przodu 0.37 m,-1.5,0.367,-1.5,przod,0.27,1.449,czas,0.34,0.01,1340.0214
+131,603.2,eksploracja,obejrzenie przeszkody,-3.57,-0.97,do przodu 0.13 m,-4.8,0.128,-4.9,przod,0.263,0.568,czas,0.1,0.01,1368.3967
+132,613.415,domykanie,domykanie: nieodwiedzone miejsce,-3.96,-0.53,ukosnie w przod i w prawo 0.56 m,-47.6,0.558,-47.8,skos,0.162,3.536,czas,0.55,0.08,3174.7931
+133,621.449,domykanie,domykanie: nieodwiedzone miejsce,-3.88,-0.51,do przodu 0.55 m,-1.1,0.547,0.8,przod,0.246,2.315,czas,0.51,0.0,3008.1802
+134,630.96,domykanie,domykanie: nieodwiedzone miejsce,-2.89,0.64,ukosnie w tyl i w lewo 0.57 m,136.0,0.575,137.5,skos,0.161,3.654,czas,0.51,-0.05,3285.9057
+135,639.738,domykanie,domykanie: nieodwiedzone miejsce,-2.89,0.64,w lewo 0.61 m,88.2,0.609,90.5,bok,0.188,3.331,czas,0.69,-0.0,3143.9457
+136,647.149,domykanie,domykanie: nieodwiedzone miejsce,-2.18,0.62,do przodu 0.45 m,2.5,0.448,5.0,przod,0.24,1.955,czas,0.46,-0.01,3197.9143
+137,654.442,domykanie,domykanie: nieodwiedzone miejsce,-2.14,0.62,do przodu 0.44 m,1.2,0.438,2.6,przod,0.242,1.917,czas,0.48,-0.01,3115.6735
+138,662.349,domykanie,domykanie: nieodwiedzone miejsce,-2.08,0.61,do przodu 0.61 m,0.9,0.607,1.5,przod,0.248,2.543,czas,0.59,0.01,3092.2155
+139,670.155,domykanie,domykanie: nieodwiedzone miejsce,-1.82,0.59,do przodu 0.57 m,-1.0,0.568,-1.4,przod,0.245,2.405,czas,0.6,0.02,3097.1505
+140,677.831,domykanie,domykanie: nieodwiedzone miejsce,-1.51,0.59,do przodu 0.57 m,-2.0,0.568,-3.0,przod,0.249,2.379,czas,0.55,0.03,3005.1212
+141,683.827,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do przodu 0.17 m,6.6,0.168,6.0,przod,0.246,0.24,przeszkoda na drodze,0.03,-0.0,3277.2642
+142,689.689,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do przodu 0.14 m,6.6,0.138,5.5,przod,0.246,0.153,przeszkoda na drodze,0.02,0.0,3119.8301
+143,696.88,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,ukosnie w przod i w prawo 0.22 m,-39.2,0.216,-39.9,skos,0.155,1.467,czas,0.24,-0.02,3121.9207
+144,705.513,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,w prawo 0.62 m,-90.6,0.619,-89.7,bok,0.2,3.19,czas,0.66,-0.04,3150.905
+145,714.511,domykanie,domykanie: nieodwiedzone miejsce,5.52,-0.59,ukosnie w przod i w prawo 0.57 m,-46.4,0.566,-45.7,skos,0.161,3.615,czas,0.63,-0.01,3101.0757
+146,722.646,domykanie,domykanie: nieodwiedzone miejsce,5.58,-0.59,do przodu 0.56 m,0.3,0.563,-1.0,przod,0.246,2.37,czas,0.57,-0.0,3065.722
+147,730.181,domykanie,domykanie: nieodwiedzone miejsce,5.83,-0.59,do przodu 0.54 m,-0.0,0.543,-1.6,przod,0.247,2.287,czas,0.58,0.01,2954.2354
+148,737.717,domykanie,domykanie: nieodwiedzone miejsce,6.05,-0.58,do przodu 0.56 m,-1.0,0.563,-3.3,przod,0.252,2.318,czas,0.54,0.03,2941.0699
+149,745.411,domykanie,domykanie: nieodwiedzone miejsce,6.22,-0.58,do przodu 0.57 m,2.0,0.573,-1.0,przod,0.249,2.408,czas,0.56,0.0,2974.9497
+150,752.995,domykanie,domykanie: nieodwiedzone miejsce,6.39,-0.58,do przodu 0.56 m,0.0,0.563,-2.3,przod,0.246,2.374,czas,0.62,-0.0,2959.6034
+151,760.516,domykanie,domykanie: nieodwiedzone miejsce,6.63,-0.57,do przodu 0.54 m,-0.0,0.543,-1.7,przod,0.253,2.244,czas,0.56,0.01,3001.0084
+152,768.016,domykanie,domykanie: nieodwiedzone miejsce,6.84,-0.57,do przodu 0.53 m,-1.1,0.533,-3.7,przod,0.255,2.174,czas,0.56,0.03,3019.7648
+153,775.651,domykanie,domykanie: nieodwiedzone miejsce,7.02,-0.57,do przodu 0.57 m,2.1,0.573,-0.0,przod,0.259,2.298,czas,0.63,0.01,3008.2894
+154,783.044,domykanie,domykanie: nieodwiedzone miejsce,7.25,-0.56,do przodu 0.54 m,-1.3,0.543,-3.7,przod,0.266,2.126,czas,0.55,0.02,2972.6528
+155,790.452,domykanie,domykanie: nieodwiedzone miejsce,7.44,-0.56,do przodu 0.54 m,-2.1,0.543,-5.0,przod,0.267,2.128,czas,0.56,0.04,2970.5731
+156,798.253,domykanie,domykanie: nieodwiedzone miejsce,7.65,-0.56,do przodu 0.53 m,1.1,0.532,2.4,przod,0.269,2.079,czas,0.5,-0.01,3025.4475
+157,805.754,domykanie,domykanie: nieodwiedzone miejsce,7.85,-0.55,do przodu 0.53 m,1.1,0.532,2.1,przod,0.263,2.107,czas,0.55,-0.01,3062.9232
+158,813.104,domykanie,domykanie: nieodwiedzone miejsce,8.1,-0.55,do przodu 0.53 m,1.0,0.532,0.9,przod,0.266,2.094,czas,0.57,0.0,2996.384
+159,820.619,domykanie,domykanie: nieodwiedzone miejsce,8.36,-0.54,do przodu 0.56 m,-0.1,0.562,0.2,przod,0.271,2.164,czas,0.64,0.0,3087.4902
+160,828.307,domykanie,domykanie: nieodwiedzone miejsce,8.63,-0.53,do przodu 0.57 m,0.0,0.572,-0.1,przod,0.282,2.113,czas,0.57,0.0,3269.4493
+161,835.9,domykanie,domykanie: nieodwiedzone miejsce,8.84,-0.52,do przodu 0.55 m,0.0,0.552,0.5,przod,0.281,2.061,czas,0.55,0.0,3228.3569
+162,843.465,domykanie,domykanie: nieodwiedzone miejsce,9.04,-0.5,do przodu 0.55 m,0.0,0.552,0.9,przod,0.28,2.054,czas,0.57,-0.01,3261.7563
+163,851.017,domykanie,domykanie: nieodwiedzone miejsce,9.23,-0.48,do przodu 0.53 m,1.1,0.532,1.0,przod,0.283,1.976,czas,0.51,-0.01,3287.6573
+164,858.978,domykanie,domykanie: nieodwiedzone miejsce,14.5,-0.13,do przodu 0.62 m,1.0,0.622,0.8,przod,0.279,2.315,czas,0.63,0.0,3392.4346
+165,868.222,domykanie,domykanie: nieodwiedzone miejsce,14.5,-0.13,ukosnie w przod i w lewo 0.56 m,45.6,0.56,44.3,skos,0.166,3.459,czas,0.57,-0.0,3465.2155
+166,876.094,domykanie,domykanie: nieodwiedzone miejsce,14.48,-0.13,do przodu 0.59 m,-0.7,0.593,-1.8,przod,0.28,2.205,czas,0.63,0.02,3361.5416
+167,884.079,domykanie,domykanie: nieodwiedzone miejsce,14.5,-0.13,do przodu 0.61 m,-1.8,0.613,-2.7,przod,0.285,2.248,czas,0.55,0.03,3385.9344
+168,892.033,domykanie,domykanie: nieodwiedzone miejsce,14.5,-0.13,do przodu 0.61 m,1.7,0.612,0.2,przod,0.275,2.322,czas,0.59,0.01,3334.5385
+169,900.304,domykanie,domykanie: nieodwiedzone miejsce,14.56,-0.12,w prawo 0.56 m,-87.7,0.56,-89.9,bok,0.206,2.799,czas,0.52,0.02,3117.4603
+170,907.909,domykanie,domykanie: nieodwiedzone miejsce,14.65,-0.11,do przodu 0.53 m,1.0,0.532,-1.2,przod,0.272,2.046,czas,0.54,0.01,3261.4948
+171,915.677,domykanie,domykanie: nieodwiedzone miejsce,14.79,-0.08,do przodu 0.54 m,-1.1,0.542,-2.8,przod,0.273,2.077,czas,0.55,0.04,3367.6314
+172,923.341,domykanie,domykanie: nieodwiedzone miejsce,14.91,-0.05,do przodu 0.54 m,1.1,0.541,-0.8,przod,0.273,2.073,czas,0.58,0.02,3259.3023
+173,931.004,domykanie,domykanie: nieodwiedzone miejsce,15.05,-0.0,do przodu 0.56 m,-2.1,0.562,-4.9,przod,0.279,2.111,czas,0.56,0.04,3275.4134
+174,938.676,domykanie,domykanie: nieodwiedzone miejsce,15.16,0.06,do przodu 0.55 m,1.0,0.551,-1.2,przod,0.278,2.08,czas,0.58,0.01,3337.3954
+175,946.36,domykanie,domykanie: nieodwiedzone miejsce,15.27,0.14,do przodu 0.57 m,-1.1,0.571,-3.8,przod,0.281,2.13,czas,0.56,0.03,3340.747
+176,953.981,domykanie,domykanie: nieodwiedzone miejsce,15.31,0.26,do przodu 0.56 m,2.0,0.561,-0.7,przod,0.279,2.102,czas,0.57,0.01,3320.944
+177,962.304,domykanie,domykanie: nieodwiedzone miejsce,15.18,0.45,w lewo 0.54 m,90.9,0.54,88.5,bok,0.202,2.769,czas,0.55,-0.0,3364.4958
+178,970.627,domykanie,domykanie: nieodwiedzone miejsce,14.98,0.52,w lewo 0.54 m,90.0,0.54,87.2,bok,0.203,2.747,czas,0.55,0.02,3336.0043
+179,978.138,domykanie,domykanie: nieodwiedzone miejsce,14.73,0.44,do tylu 0.53 m,-178.9,0.53,-180.7,tyl,0.277,2.01,czas,0.56,0.01,3251.9974
+180,986.121,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.62 m,179.0,0.62,177.7,tyl,0.281,2.293,czas,0.59,0.03,3454.9347
+181,994.081,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.58 m,-178.1,0.58,-179.6,tyl,0.276,2.201,czas,0.6,0.01,3472.0371
+182,1002.02,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.58 m,178.9,0.581,177.3,tyl,0.278,2.188,czas,0.59,0.01,3465.6003
+183,1010.059,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.59 m,179.0,0.591,177.3,tyl,0.279,2.211,czas,0.57,0.02,3494.5437
+184,1018.073,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.62 m,178.1,0.621,176.3,tyl,0.275,2.349,czas,0.59,0.02,3382.9098
+185,1026.098,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.58 m,177.9,0.58,176.3,tyl,0.271,2.244,czas,0.57,0.02,3441.9753
+186,1034.228,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.61 m,178.1,0.61,175.9,tyl,0.269,2.359,czas,0.56,0.02,3485.4715
+187,1042.295,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.60 m,177.9,0.6,176.4,tyl,0.262,2.392,czas,0.6,0.02,3354.2519
+188,1050.256,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.60 m,178.1,0.599,176.5,tyl,0.261,2.401,czas,0.64,0.03,3328.3119
+189,1058.261,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.61 m,-178.0,0.609,-179.9,tyl,0.265,2.378,czas,0.63,0.01,3320.8794
+190,1066.016,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.58 m,178.9,0.579,177.3,tyl,0.268,2.249,czas,0.61,0.02,3259.5951
+191,1075.073,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,ukosnie w tyl i w prawo 0.57 m,-137.7,0.566,-138.5,skos,0.167,3.493,czas,0.59,0.01,3270.0303
+192,1082.881,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.59 m,177.7,0.589,176.2,tyl,0.272,2.25,czas,0.6,0.04,3269.9664
+193,1090.692,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.59 m,-179.0,0.588,-180.2,tyl,0.273,2.252,czas,0.58,0.0,3250.9394
+194,1098.484,domykanie,domykanie: miejsce niepewne z bliska,5.3,0.7,do tylu 0.61 m,-180.0,0.608,-181.5,tyl,0.271,2.336,czas,0.6,0.02,3175.9984
+195,1106.295,domykanie,domykanie: miejsce niepewne z bliska,5.3,0.7,do tylu 0.61 m,178.1,0.608,176.8,tyl,0.27,2.336,czas,0.65,0.04,3161.1252
+196,1114.028,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.61 m,-178.9,0.607,-180.7,tyl,0.275,2.286,czas,0.64,0.01,3162.3174
+197,1121.783,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.62 m,179.0,0.617,177.8,tyl,0.28,2.301,czas,0.69,0.02,3147.0034
+198,1129.268,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.58 m,178.1,0.577,177.9,tyl,0.289,2.09,czas,0.54,0.01,3096.7788
+199,1136.772,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.59 m,178.9,0.587,179.5,tyl,0.283,2.166,czas,0.57,0.01,3060.0386
+200,1144.473,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.62 m,179.0,0.617,179.5,tyl,0.28,2.303,czas,0.61,0.01,3100.4021
+201,1152.12,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.61 m,179.0,0.607,179.6,tyl,0.278,2.277,czas,0.61,0.01,3079.9319
+202,1159.659,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.60 m,179.0,0.597,179.2,tyl,0.278,2.247,czas,0.63,0.02,2994.5197
+203,1167.207,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.62 m,178.2,0.617,178.3,tyl,0.282,2.273,czas,0.65,0.03,2986.8768
+204,1174.752,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.62 m,-178.0,0.616,-177.4,tyl,0.286,2.24,czas,0.57,-0.01,3008.2144
+205,1182.242,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,do tylu 0.60 m,-178.9,0.596,-178.4,tyl,0.28,2.23,czas,0.61,-0.01,2945.194
+206,1188.217,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,w lewo 0.14 m,84.2,0.141,85.1,bok,0.204,0.78,czas,0.11,0.0,2937.1147
+207,1194.095,domykanie,domykanie: przeszkoda z bliska,-2.3,1.08,w lewo 0.13 m,88.6,0.131,89.6,bok,0.19,0.776,czas,0.12,0.01,2876.9752
+208,1204.172,domykanie,domykanie: nieodwiedzone miejsce,-7.98,-0.88,do tylu 0.59 m,179.0,0.59,179.1,tyl,0.281,2.189,czas,0.61,0.02,5616.7964
+209,1211.482,domykanie,domykanie: nieodwiedzone miejsce,-7.98,-0.88,do tylu 0.58 m,178.1,0.58,178.4,tyl,0.283,2.145,czas,0.57,0.01,2894.1127
+210,1218.867,domykanie,domykanie: nieodwiedzone miejsce,-7.98,-0.88,do tylu 0.61 m,179.0,0.61,179.9,tyl,0.281,2.259,czas,0.6,0.01,2862.786
+211,1226.331,domykanie,domykanie: nieodwiedzone miejsce,-7.98,-0.88,do tylu 0.61 m,179.0,0.609,180.0,tyl,0.279,2.263,czas,0.62,0.01,2895.1164
+212,1233.672,domykanie,domykanie: nieodwiedzone miejsce,-7.98,-0.88,do tylu 0.59 m,179.0,0.589,180.6,tyl,0.281,2.187,czas,0.56,0.0,2880.3319
+213,1240.987,domykanie,domykanie: nieodwiedzone miejsce,-7.98,-0.88,do tylu 0.58 m,180.0,0.579,181.9,tyl,0.276,2.187,czas,0.49,0.0,2879.2644
+214,1248.549,domykanie,domykanie: nieodwiedzone miejsce,-7.98,-0.88,do tylu 0.59 m,180.0,0.589,181.3,tyl,0.263,2.342,czas,0.58,-0.01,2906.2287
+215,1256.234,domykanie,domykanie: nieodwiedzone miejsce,-7.98,-0.88,do tylu 0.61 m,-179.1,0.609,-178.0,tyl,0.261,2.426,czas,0.48,-0.01,2944.2262
+216,1263.855,domykanie,domykanie: nieodwiedzone miejsce,-8.03,-0.88,do tylu 0.58 m,-178.8,0.579,-177.8,tyl,0.244,2.465,czas,0.5,0.0,2895.973
+217,1271.638,domykanie,domykanie: nieodwiedzone miejsce,-8.01,-0.88,do tylu 0.58 m,-179.8,0.579,-178.3,tyl,0.234,2.578,czas,0.64,-0.0,2913.2248
+218,1280.269,domykanie,domykanie: nieodwiedzone miejsce,-7.98,-0.88,ukosnie w tyl i w prawo 0.56 m,-134.2,0.558,-133.3,skos,0.169,3.392,czas,0.58,-0.04,2908.4676
+219,1289.089,domykanie,domykanie: nieodwiedzone miejsce,-7.98,-0.88,ukosnie w tyl i w prawo 0.58 m,-134.6,0.579,-133.6,skos,0.171,3.484,czas,0.56,-0.0,3063.9812
+220,1298.033,domykanie,domykanie: nieodwiedzone miejsce,-8.13,-0.89,ukosnie w tyl i w prawo 0.58 m,-135.0,0.584,-135.2,skos,0.169,3.563,czas,0.64,-0.0,3135.135
+221,1306.351,domykanie,domykanie: nieodwiedzone miejsce,-8.51,-0.87,ukosnie w tyl i w lewo 0.50 m,136.7,0.495,135.3,skos,0.173,2.941,czas,0.48,0.03,3062.262
+222,1314.977,domykanie,domykanie: przeszkoda z bliska,-9.52,-1.27,ukosnie w tyl i w lewo 0.55 m,135.6,0.546,134.9,skos,0.172,3.27,czas,0.52,0.01,3064.1915
+223,1323.622,domykanie,domykanie: nieodwiedzone miejsce,-9.76,0.62,w lewo 0.58 m,91.2,0.576,90.7,bok,0.185,3.225,czas,0.61,0.04,3117.6794
+224,1332.548,domykanie,domykanie: nieodwiedzone miejsce,-10.03,0.62,ukosnie w tyl i w lewo 0.58 m,134.5,0.584,133.1,skos,0.169,3.538,czas,0.56,0.02,3075.3353
+225,1340.194,domykanie,domykanie: nieodwiedzone miejsce,-10.28,0.61,do tylu 0.55 m,-178.0,0.553,-176.8,tyl,0.241,2.383,czas,0.62,-0.01,2992.2939
+226,1347.839,domykanie,domykanie: nieodwiedzone miejsce,-10.58,0.61,do tylu 0.53 m,-179.2,0.533,-177.5,tyl,0.249,2.239,czas,0.6,-0.01,3088.789
+227,1355.318,domykanie,domykanie: nieodwiedzone miejsce,-10.89,0.62,do tylu 0.53 m,-179.0,0.533,-177.3,tyl,0.258,2.149,czas,0.55,-0.0,3046.0127
+228,1362.77,domykanie,domykanie: nieodwiedzone miejsce,-11.18,0.65,do tylu 0.53 m,180.0,0.533,181.4,tyl,0.26,2.129,czas,0.59,0.0,3027.555
+229,1371.435,domykanie,domykanie: przeszkoda z bliska,-12.78,1.12,w prawo 0.60 m,-89.3,0.6,-87.6,bok,0.187,3.289,czas,0.67,-0.02,3048.2481
+230,1379.994,domykanie,domykanie: nieodwiedzone miejsce,-11.55,-1.12,w prawo 0.58 m,-88.1,0.58,-86.5,bok,0.194,3.096,czas,0.6,-0.03,3100.0332
+231,1389.038,domykanie,domykanie: nieodwiedzone miejsce,-11.59,-1.15,ukosnie w tyl i w prawo 0.57 m,-138.0,0.566,-136.8,skos,0.167,3.49,czas,0.61,0.02,3247.2357
+232,1404.022,domykanie,domykanie: przeszkoda z bliska,-12.85,1.12,w lewo 0.59 m,88.2,0.594,89.7,bok,0.195,3.142,czas,0.63,-0.0,9509.5536
+233,1410.447,domykanie,domykanie: przeszkoda z bliska,-12.85,1.12,w lewo 0.16 m,90.4,0.164,91.2,bok,0.198,0.927,czas,0.14,0.01,3196.9431
+234,1421.263,domykanie,domykanie: nieodwiedzone miejsce,-14.67,-0.32,do tylu 0.59 m,177.6,0.591,178.0,tyl,0.269,2.304,czas,0.62,0.03,6137.1484
+235,1430.294,domykanie,domykanie: nieodwiedzone miejsce,-14.67,-0.33,ukosnie w tyl i w prawo 0.59 m,-134.9,0.594,-134.1,skos,0.17,3.583,czas,0.62,0.01,3098.8988
+236,1438.178,domykanie,domykanie: nieodwiedzone miejsce,-14.67,-0.32,do tylu 0.59 m,-177.6,0.59,-177.0,tyl,0.272,2.256,czas,0.59,-0.01,3281.0209
+237,1446.75,domykanie,domykanie: nieodwiedzone miejsce,-14.7,-0.31,ukosnie w tyl i w prawo 0.57 m,-134.2,0.572,-133.8,skos,0.172,3.051,przeszkoda na drodze,0.53,-0.01,3217.1805
+238,1455.887,domykanie,domykanie: nieodwiedzone miejsce,-14.82,-0.21,ukosnie w tyl i w lewo 0.59 m,135.7,0.591,137.5,skos,0.172,3.517,czas,0.54,-0.02,3260.2823
+239,1464.914,domykanie,domykanie: nieodwiedzone miejsce,-14.88,-0.17,ukosnie w tyl i w lewo 0.58 m,133.5,0.581,135.9,skos,0.168,3.55,czas,0.54,0.01,3129.267
+240,1473.395,domykanie,domykanie: nieodwiedzone miejsce,-14.94,-0.16,w lewo 0.54 m,92.2,0.537,94.3,bok,0.188,2.944,czas,0.52,0.01,3164.7057
+241,1482.455,domykanie,domykanie: nieodwiedzone miejsce,-15.11,-0.27,ukosnie w tyl i w lewo 0.57 m,133.1,0.572,135.8,skos,0.164,3.575,czas,0.54,0.01,3156.5355
+242,1490.694,domykanie,domykanie: nieodwiedzone miejsce,-15.15,-0.4,do tylu 0.56 m,-178.0,0.565,-179.4,tyl,0.271,2.181,czas,0.59,-0.01,3245.4877
+243,1498.542,domykanie,domykanie: nieodwiedzone miejsce,-15.09,-0.6,do tylu 0.57 m,-179.1,0.574,-181.1,tyl,0.274,2.191,czas,0.6,0.01,3302.8529
+244,1507.168,domykanie,domykanie: nieodwiedzone miejsce,-14.98,-0.75,w prawo 0.54 m,-92.6,0.54,-94.4,bok,0.186,3.001,czas,0.54,-0.03,3317.4712
+245,1514.82,domykanie,domykanie: nieodwiedzone miejsce,-14.84,-0.85,do przodu 0.53 m,-0.2,0.53,-2.1,przod,0.28,1.983,czas,0.51,0.02,3309.4761
+246,1523.588,domykanie,domykanie: nieodwiedzone miejsce,-14.74,-1.0,w prawo 0.57 m,-88.0,0.57,-89.9,bok,0.186,3.157,czas,0.63,-0.01,3279.819
+247,1531.435,domykanie,domykanie: nieodwiedzone miejsce,-14.53,-1.18,do przodu 0.56 m,1.0,0.558,-1.5,przod,0.276,2.115,czas,0.56,0.01,3358.284
+248,1540.461,domykanie,domykanie: nieodwiedzone miejsce,-14.43,-1.34,w prawo 0.56 m,-90.2,0.56,-88.1,bok,0.192,3.02,czas,0.62,0.03,3271.9365
+249,1548.118,powrot,powrot na start,,,do przodu 0.62 m,0.9,0.62,3.3,przod,0.276,2.341,czas,0.61,-0.03,510.6398
+250,1552.391,powrot,powrot na start,,,do przodu 0.61 m,-1.9,0.61,-0.5,przod,0.274,2.323,czas,0.64,-0.0,494.2585
+251,1558.041,powrot,powrot na start,,,ukosnie w przod i w lewo 0.58 m,43.7,0.581,45.3,skos,0.161,3.694,czas,0.56,0.01,475.9152
+252,1562.371,powrot,powrot na start,,,do przodu 0.62 m,0.7,0.622,-0.3,przod,0.277,2.343,czas,0.62,0.0,465.7547
+253,1566.536,powrot,powrot na start,,,do przodu 0.60 m,0.0,0.602,-1.5,przod,0.276,2.265,czas,0.62,0.02,443.1889
+254,1570.607,powrot,powrot na start,,,do przodu 0.58 m,-2.0,0.582,-4.1,przod,0.279,2.175,czas,0.57,0.03,434.2232
+255,1576.266,powrot,powrot na start,,,ukosnie w przod i w lewo 0.59 m,45.6,0.588,43.6,skos,0.159,3.78,czas,0.61,-0.0,415.387
+256,1580.322,powrot,powrot na start,,,do przodu 0.58 m,-1.6,0.584,-1.2,przod,0.277,2.198,czas,0.55,0.01,397.8124
+257,1584.364,powrot,powrot na start,,,do przodu 0.58 m,-1.1,0.584,-1.2,przod,0.272,2.245,czas,0.62,0.0,392.3579
+258,1588.509,powrot,powrot na start,,,do przodu 0.61 m,0.1,0.614,0.2,przod,0.276,2.325,czas,0.65,-0.01,380.7799
+259,1592.563,powrot,powrot na start,,,do przodu 0.61 m,0.9,0.614,0.8,przod,0.28,2.283,czas,0.6,-0.0,352.872
+260,1596.689,powrot,powrot na start,,,do przodu 0.61 m,0.0,0.614,-0.8,przod,0.278,2.312,czas,0.57,-0.01,342.5172
+261,1600.71,powrot,powrot na start,,,do przodu 0.59 m,1.0,0.594,-0.1,przod,0.271,2.29,czas,0.59,0.0,324.9385
+262,1604.745,powrot,powrot na start,,,do przodu 0.60 m,0.0,0.604,-1.5,przod,0.27,2.324,czas,0.61,-0.01,316.828
+263,1608.778,powrot,powrot na start,,,do przodu 0.59 m,1.0,0.595,0.1,przod,0.27,2.294,czas,0.62,0.0,307.701
+264,1612.813,powrot,powrot na start,,,do przodu 0.62 m,-0.0,0.625,-1.3,przod,0.273,2.386,czas,0.59,0.01,297.9989
+265,1616.768,powrot,powrot na start,,,do przodu 0.58 m,-1.0,0.585,-2.3,przod,0.268,2.278,czas,0.57,0.02,280.7333
+266,1620.867,powrot,powrot na start,,,do przodu 0.61 m,-1.9,0.615,-4.0,przod,0.265,2.416,czas,0.61,0.04,268.9846
+267,1624.881,powrot,powrot na start,,,do przodu 0.60 m,0.9,0.603,-1.5,przod,0.264,2.373,czas,0.67,0.02,250.6587
+268,1628.764,powrot,powrot na start,,,do przodu 0.58 m,-2.1,0.584,-4.3,przod,0.273,2.241,czas,0.58,0.03,242.437
+269,1632.72,powrot,powrot na start,,,do przodu 0.60 m,1.9,0.603,-0.0,przod,0.271,2.325,czas,0.63,0.0,221.9631
+270,1636.755,powrot,powrot na start,,,do przodu 0.62 m,-0.1,0.623,-2.9,przod,0.274,2.377,czas,0.61,0.02,205.4888
+271,1641.162,powrot,powrot na start,,,do przodu 0.61 m,-1.9,0.614,-0.2,przod,0.272,2.361,czas,0.61,-0.01,186.3918
+272,1645.098,powrot,powrot na start,,,do przodu 0.60 m,0.9,0.604,2.7,przod,0.27,2.318,czas,0.6,-0.02,184.4858
+273,1650.387,powrot,powrot na start,,,ukosnie w przod i w lewo 0.58 m,46.1,0.583,47.3,skos,0.161,3.699,czas,0.58,-0.01,170.4751
+274,1652.954,powrot,powrot na start,,,do przodu 0.24 m,2.1,0.245,2.3,przod,0.27,1.01,czas,0.21,-0.01,156.7812

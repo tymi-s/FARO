@@ -1,0 +1,535 @@
+{
+  "data": "2026-12-18T21:16:05",
+  "argumenty": {
+    "krokowo": false,
+    "tak": false,
+    "max_czas": 60.0,
+    "bez_powrotu": false,
+    "bez_domykania": false,
+    "podglad": false,
+    "bez_kalibracji": false,
+    "kierunki": 8,
+    "margines": 0.08,
+    "max_odcinek": 0.6,
+    "max_promien": 25.0,
+    "zasieg": 3.0,
+    "dane": "/home/tymon/FARO/src/dane",
+    "max_temp": 75.0
+  },
+  "ustawienia": {
+    "MOC": 0.5,
+    "KP_KURSU": 0.012,
+    "PROG_OBROTU": 3.0,
+    "SPOKOJ": 0.25,
+    "SKAN": 0.8,
+    "SKAN_DOKLADNY": 1.6,
+    "MARGINES_BOCZNY": 0.02,
+    "WYPRZEDZENIE": 0.12
+  },
+  "robot": {
+    "KAT_PRZODU": 180.0,
+    "LIDAR_ZGODNIE_Z_ZEGAREM": true,
+    "KOR": [
+      1.05,
+      0.95,
+      1.05,
+      0.95
+    ],
+    "BALANS": {
+      "przod": 0.0155,
+      "tyl": 0.0166
+    },
+    "PRZOD_OD_LIDARU": 0.04,
+    "OBRYS_BEZPIECZNY": [
+      -0.16,
+      0.16,
+      -0.16,
+      0.16
+    ],
+    "DLUGOSC_ROBOTA": 0.2,
+    "SZEROKOSC_ROBOTA": 0.22
+  },
+  "planowanie": {
+    "MARGINES": 0.08,
+    "R_OBSERWACJI": 1.0,
+    "KAT_WGLADU": 60.0,
+    "MAX_ODCINEK": 0.6,
+    "KIERUNKI": 8,
+    "MAX_PROMIEN": 25.0,
+    "ZASIEG_MAPY": 3.0,
+    "PROMIEN_ODWIEDZIN": 0.5,
+    "MIN_PLAMA": 0.25,
+    "R_DOKLADNIE": 1.0,
+    "MAX_PROB": 1
+  },
+  "wyniki": {
+    "powod": "mapa kompletna: pozostale fragmenty (11 granic, 4 przeszkod) nie do obejrzenia z miejsc, gdzie robot sie miesci",
+    "t_ref_monotonic": 3025.786388538,
+    "kalibracja_jazdy": {
+      "balans_poczatkowy": {
+        "przod": 0.0,
+        "tyl": 0.0
+      },
+      "prog_st_s": 0.3,
+      "pary": [
+        {
+          "nr": 1,
+          "balans_przod": 0.0,
+          "balans_tyl": 0.0,
+          "w_przod_st_s": 1.392,
+          "skret_przod_st": 1.22,
+          "powod_przod": "czas",
+          "w_tyl_st_s": -0.661,
+          "skret_tyl_st": -0.45,
+          "powod_tyl": "czas"
+        },
+        {
+          "nr": 2,
+          "balans_przod": 0.0063,
+          "balans_tyl": 0.003,
+          "w_przod_st_s": 2.023,
+          "skret_przod_st": 2.16,
+          "powod_przod": "czas",
+          "w_tyl_st_s": -1.268,
+          "skret_tyl_st": -1.64,
+          "powod_tyl": "czas"
+        },
+        {
+          "nr": 3,
+          "balans_przod": 0.0155,
+          "balans_tyl": 0.0088,
+          "w_przod_st_s": 0.039,
+          "skret_przod_st": 0.28,
+          "powod_przod": "czas",
+          "w_tyl_st_s": -1.19,
+          "skret_tyl_st": -1.16,
+          "powod_tyl": "czas"
+        },
+        {
+          "nr": 4,
+          "balans_przod": 0.0155,
+          "balans_tyl": 0.0142,
+          "w_przod_st_s": 0.045,
+          "skret_przod_st": 0.57,
+          "powod_przod": "czas",
+          "w_tyl_st_s": -0.364,
+          "skret_tyl_st": -0.48,
+          "powod_tyl": "czas"
+        },
+        {
+          "nr": 5,
+          "balans_przod": 0.0155,
+          "balans_tyl": 0.0166,
+          "w_przod_st_s": -0.525,
+          "skret_przod_st": 0.01,
+          "powod_przod": "czas",
+          "w_tyl_st_s": -0.054,
+          "skret_tyl_st": -0.16,
+          "powod_tyl": "czas"
+        },
+        {
+          "nr": 6,
+          "balans_przod": 0.0131,
+          "balans_tyl": 0.0166,
+          "w_przod_st_s": 0.542,
+          "skret_przod_st": 0.87,
+          "powod_przod": "czas",
+          "w_tyl_st_s": 0.498,
+          "skret_tyl_st": -0.02,
+          "powod_tyl": "czas"
+        }
+      ],
+      "status": "nie osiagnieto progu w 6 parach",
+      "balans": {
+        "przod": 0.0155,
+        "tyl": 0.0166
+      },
+      "g_st_s": {
+        "przod": -215.8,
+        "tyl": 152.7
+      },
+      "skret_najmniejszy_st_s": {
+        "przod": 0.039,
+        "tyl": 0.054
+      }
+    },
+    "bias_zyro_dps": -0.9536,
+    "domykanie": {
+      "powod": "pokrycie domkniete: 17 miejsc niepewnych i 0 przeszkod nie da sie obejrzec z miejsc, gdzie robot sie miesci",
+      "postojow": 117,
+      "czas_s": 939.4,
+      "pozostale": [
+        {
+          "typ": "niepewne",
+          "x": -15.38,
+          "y": -3.32,
+          "rozmiar": 0.55
+        },
+        {
+          "typ": "niepewne",
+          "x": -13.29,
+          "y": -2.72,
+          "rozmiar": 2.35
+        },
+        {
+          "typ": "niepewne",
+          "x": -10.5,
+          "y": -2.65,
+          "rozmiar": 6.4
+        },
+        {
+          "typ": "niepewne",
+          "x": -10.46,
+          "y": -3.15,
+          "rozmiar": 1.05
+        },
+        {
+          "typ": "niepewne",
+          "x": -12.42,
+          "y": -2.69,
+          "rozmiar": 1.15
+        },
+        {
+          "typ": "niepewne",
+          "x": -15.38,
+          "y": -2.37,
+          "rozmiar": 1.05
+        },
+        {
+          "typ": "niepewne",
+          "x": -12.0,
+          "y": -2.59,
+          "rozmiar": 0.95
+        },
+        {
+          "typ": "niepewne",
+          "x": -14.84,
+          "y": -2.3,
+          "rozmiar": 2.0
+        },
+        {
+          "typ": "niepewne",
+          "x": -13.06,
+          "y": -2.33,
+          "rozmiar": 0.55
+        },
+        {
+          "typ": "niepewne",
+          "x": -11.96,
+          "y": -2.24,
+          "rozmiar": 0.4
+        },
+        {
+          "typ": "niepewne",
+          "x": -12.72,
+          "y": -2.0,
+          "rozmiar": 0.3
+        },
+        {
+          "typ": "niepewne",
+          "x": -8.03,
+          "y": -1.6,
+          "rozmiar": 0.3
+        },
+        {
+          "typ": "niepewne",
+          "x": -6.4,
+          "y": -1.34,
+          "rozmiar": 0.35
+        },
+        {
+          "typ": "niepewne",
+          "x": -5.67,
+          "y": -1.19,
+          "rozmiar": 0.25
+        },
+        {
+          "typ": "niepewne",
+          "x": -6.02,
+          "y": -1.12,
+          "rozmiar": 0.6
+        },
+        {
+          "typ": "niepewne",
+          "x": 13.05,
+          "y": 1.48,
+          "rozmiar": 0.65
+        },
+        {
+          "typ": "niepewne",
+          "x": 12.29,
+          "y": 1.49,
+          "rozmiar": 0.4
+        }
+      ]
+    },
+    "powrot": "robot na starcie",
+    "throttled_po": "throttled=0x0",
+    "temp_max_C": 69.294,
+    "postojow": 276,
+    "odcinkow": 275,
+    "czas_s": 1664.5,
+    "droga_m": 137.8,
+    "predkosci_mps": {
+      "przod": 0.256,
+      "tyl": 0.277,
+      "bok": 0.197,
+      "skos": 0.161
+    },
+    "restarty_lidaru": 0,
+    "bledy_i2c": 0,
+    "lidar_przerwy_ponad_0.3_s": 83,
+    "lidar_najdluzsza_przerwa_s": 0.64,
+    "czekanie_na_lidar_przed_jazda_s": [
+      0.26,
+      0.26,
+      0.34,
+      0.32
+    ],
+    "odrzucone_cele": [
+      {
+        "faza": "eksploracja",
+        "plan": 3,
+        "typ": "granica",
+        "x": -0.51,
+        "y": 0.08,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 4,
+        "typ": "granica",
+        "x": 0.86,
+        "y": 0.08,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 11,
+        "typ": "granica",
+        "x": 3.01,
+        "y": 0.38,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 26,
+        "typ": "granica",
+        "x": 7.08,
+        "y": 0.1,
+        "rozmiar": 0.4,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 30,
+        "typ": "granica",
+        "x": 8.01,
+        "y": 0.33,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 32,
+        "typ": "granica",
+        "x": 8.71,
+        "y": 0.13,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 49,
+        "typ": "przeszkoda",
+        "x": 15.87,
+        "y": 1.16,
+        "rozmiar": 0.25,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 76,
+        "typ": "granica",
+        "x": -1.26,
+        "y": 0.13,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 79,
+        "typ": "granica",
+        "x": -2.2,
+        "y": -0.1,
+        "rozmiar": 0.2,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 82,
+        "typ": "granica",
+        "x": -3.11,
+        "y": -0.17,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 83,
+        "typ": "granica",
+        "x": -3.49,
+        "y": -0.25,
+        "rozmiar": 0.25,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 88,
+        "typ": "granica",
+        "x": -4.91,
+        "y": 0.18,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 90,
+        "typ": "granica",
+        "x": -5.7,
+        "y": -0.05,
+        "rozmiar": 0.2,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 92,
+        "typ": "granica",
+        "x": -6.41,
+        "y": 0.13,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 93,
+        "typ": "granica",
+        "x": -6.66,
+        "y": 0.18,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 95,
+        "typ": "granica",
+        "x": -7.41,
+        "y": 0.33,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 96,
+        "typ": "granica",
+        "x": -7.61,
+        "y": 0.38,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 97,
+        "typ": "granica",
+        "x": -7.76,
+        "y": 0.33,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 99,
+        "typ": "granica",
+        "x": -8.46,
+        "y": 0.13,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 101,
+        "typ": "granica",
+        "x": -9.36,
+        "y": -0.12,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 102,
+        "typ": "granica",
+        "x": -9.51,
+        "y": -0.17,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 104,
+        "typ": "granica",
+        "x": -10.05,
+        "y": -0.35,
+        "rozmiar": 0.2,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 107,
+        "typ": "granica",
+        "x": -10.76,
+        "y": -0.42,
+        "rozmiar": 0.15,
+        "powod": "robot stal w miejscu z widokiem na nieznane za granica, a skan go nie pokazal (np. szyba, lustro, ciemna powierzchnia)"
+      },
+      {
+        "faza": "domykanie",
+        "plan": 210,
+        "typ": "przeszkoda_d",
+        "x": -2.3,
+        "y": 1.08,
+        "rozmiar": 0.3,
+        "powod": "obejrzana z najlepszego miejsca i nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "domykanie",
+        "plan": 234,
+        "typ": "przeszkoda_d",
+        "x": -10.07,
+        "y": -1.27,
+        "rozmiar": 0.15,
+        "powod": "obejrzana z najlepszego miejsca i nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "domykanie",
+        "plan": 234,
+        "typ": "przeszkoda_d",
+        "x": -9.52,
+        "y": -1.27,
+        "rozmiar": 0.15,
+        "powod": "obejrzana z najlepszego miejsca i nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "domykanie",
+        "plan": 236,
+        "typ": "przeszkoda_d",
+        "x": -12.85,
+        "y": 1.12,
+        "rozmiar": 0.2,
+        "powod": "obejrzana z najlepszego miejsca i nadal widziana tylko z daleka albo pod katem"
+      }
+    ]
+  }
+}

@@ -1,0 +1,264 @@
+{
+ "zrodlo": "eksploracja_20261218_204817",
+ "data": "2026-12-18T21:17:31",
+ "krok_m": [
+  2.5,
+  1.0
+ ],
+ "krok_x_m": 2.5,
+ "krok_y_m": 1.0,
+ "kat_siatki_deg": -0.1,
+ "margines_m": 0.08,
+ "obrys_robota_m": {
+  "x_tyl": -0.16,
+  "x_przod": 0.04,
+  "y_min": -0.11,
+  "y_max": 0.11
+ },
+ "uklad": "uklad mapy z eksploracji: x do przodu robota na starcie, y w lewo, poczatek w srodku lidaru na starcie; (x, y) wezla = miejsce srodka lidaru, kurs jak na starcie",
+ "liczba_wezlow": 30,
+ "pominietych": 0,
+ "wezly": [
+  {
+   "id": 1,
+   "wiersz": 0,
+   "kolumna": 0,
+   "x": -16.826,
+   "y": 0.629,
+   "droga_od_startu_m": 17.1
+  },
+  {
+   "id": 2,
+   "wiersz": 0,
+   "kolumna": 1,
+   "x": -16.828,
+   "y": -0.371,
+   "droga_od_startu_m": 17.02
+  },
+  {
+   "id": 3,
+   "wiersz": 1,
+   "kolumna": 2,
+   "x": -14.329,
+   "y": -1.375,
+   "droga_od_startu_m": 14.93
+  },
+  {
+   "id": 4,
+   "wiersz": 1,
+   "kolumna": 1,
+   "x": -14.328,
+   "y": -0.375,
+   "droga_od_startu_m": 14.52
+  },
+  {
+   "id": 5,
+   "wiersz": 1,
+   "kolumna": 0,
+   "x": -14.326,
+   "y": 0.625,
+   "droga_od_startu_m": 14.69
+  },
+  {
+   "id": 6,
+   "wiersz": 2,
+   "kolumna": 0,
+   "x": -11.826,
+   "y": 0.621,
+   "droga_od_startu_m": 12.1
+  },
+  {
+   "id": 7,
+   "wiersz": 2,
+   "kolumna": 1,
+   "x": -11.828,
+   "y": -0.379,
+   "droga_od_startu_m": 12.02
+  },
+  {
+   "id": 8,
+   "wiersz": 2,
+   "kolumna": 2,
+   "x": -11.829,
+   "y": -1.379,
+   "droga_od_startu_m": 12.43
+  },
+  {
+   "id": 9,
+   "wiersz": 3,
+   "kolumna": 1,
+   "x": -9.328,
+   "y": -0.384,
+   "droga_od_startu_m": 9.52
+  },
+  {
+   "id": 10,
+   "wiersz": 3,
+   "kolumna": 0,
+   "x": -9.326,
+   "y": 0.616,
+   "droga_od_startu_m": 9.6
+  },
+  {
+   "id": 11,
+   "wiersz": 4,
+   "kolumna": 0,
+   "x": -6.826,
+   "y": 0.612,
+   "droga_od_startu_m": 7.1
+  },
+  {
+   "id": 12,
+   "wiersz": 4,
+   "kolumna": 1,
+   "x": -6.828,
+   "y": -0.388,
+   "droga_od_startu_m": 7.02
+  },
+  {
+   "id": 13,
+   "wiersz": 5,
+   "kolumna": 1,
+   "x": -4.328,
+   "y": -0.392,
+   "droga_od_startu_m": 4.52
+  },
+  {
+   "id": 14,
+   "wiersz": 5,
+   "kolumna": 0,
+   "x": -4.326,
+   "y": 0.608,
+   "droga_od_startu_m": 4.6
+  },
+  {
+   "id": 15,
+   "wiersz": 6,
+   "kolumna": 0,
+   "x": -1.826,
+   "y": 0.603,
+   "droga_od_startu_m": 2.1
+  },
+  {
+   "id": 16,
+   "wiersz": 6,
+   "kolumna": 1,
+   "x": -1.828,
+   "y": -0.397,
+   "droga_od_startu_m": 2.02
+  },
+  {
+   "id": 17,
+   "wiersz": 7,
+   "kolumna": 1,
+   "x": 0.672,
+   "y": -0.401,
+   "droga_od_startu_m": 0.84
+  },
+  {
+   "id": 18,
+   "wiersz": 7,
+   "kolumna": 0,
+   "x": 0.674,
+   "y": 0.599,
+   "droga_od_startu_m": 0.88
+  },
+  {
+   "id": 19,
+   "wiersz": 8,
+   "kolumna": 0,
+   "x": 3.174,
+   "y": 0.594,
+   "droga_od_startu_m": 3.38
+  },
+  {
+   "id": 20,
+   "wiersz": 8,
+   "kolumna": 1,
+   "x": 3.172,
+   "y": -0.406,
+   "droga_od_startu_m": 3.34
+  },
+  {
+   "id": 21,
+   "wiersz": 9,
+   "kolumna": 1,
+   "x": 5.672,
+   "y": -0.41,
+   "droga_od_startu_m": 5.84
+  },
+  {
+   "id": 22,
+   "wiersz": 9,
+   "kolumna": 0,
+   "x": 5.674,
+   "y": 0.59,
+   "droga_od_startu_m": 5.91
+  },
+  {
+   "id": 23,
+   "wiersz": 10,
+   "kolumna": 0,
+   "x": 8.174,
+   "y": 0.586,
+   "droga_od_startu_m": 8.49
+  },
+  {
+   "id": 24,
+   "wiersz": 10,
+   "kolumna": 1,
+   "x": 8.172,
+   "y": -0.414,
+   "droga_od_startu_m": 8.34
+  },
+  {
+   "id": 25,
+   "wiersz": 11,
+   "kolumna": 1,
+   "x": 10.672,
+   "y": -0.419,
+   "droga_od_startu_m": 10.84
+  },
+  {
+   "id": 26,
+   "wiersz": 11,
+   "kolumna": 0,
+   "x": 10.674,
+   "y": 0.581,
+   "droga_od_startu_m": 10.88
+  },
+  {
+   "id": 27,
+   "wiersz": 12,
+   "kolumna": 0,
+   "x": 13.174,
+   "y": 0.577,
+   "droga_od_startu_m": 13.38
+  },
+  {
+   "id": 28,
+   "wiersz": 12,
+   "kolumna": 1,
+   "x": 13.172,
+   "y": -0.423,
+   "droga_od_startu_m": 13.34
+  },
+  {
+   "id": 29,
+   "wiersz": 13,
+   "kolumna": 1,
+   "x": 15.672,
+   "y": -0.427,
+   "droga_od_startu_m": 15.84
+  },
+  {
+   "id": 30,
+   "wiersz": 13,
+   "kolumna": 0,
+   "x": 15.674,
+   "y": 0.573,
+   "droga_od_startu_m": 15.88
+  }
+ ],
+ "pominiete": []
+}

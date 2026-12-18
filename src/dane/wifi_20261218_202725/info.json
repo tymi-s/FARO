@@ -1,0 +1,244 @@
+{
+  "data": "2026-12-18T20:35:34",
+  "argumenty": {
+    "eksploracja": null,
+    "tylko_plan": false,
+    "krok": null,
+    "krok_x": null,
+    "krok_y": null,
+    "start": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "probki": 10,
+    "odstep": 0.5,
+    "interfejs": "wlan0",
+    "bez_pingu": false,
+    "iperf": null,
+    "skan_sieci": false,
+    "tolerancja": 0.05,
+    "krokowo": false,
+    "tak": false,
+    "max_czas": 60.0,
+    "bez_powrotu": false,
+    "podglad": false,
+    "bez_kalibracji": false,
+    "kierunki": 8,
+    "margines": 0.08,
+    "max_odcinek": 0.6,
+    "max_promien": 8.0,
+    "zasieg": 3.0,
+    "dane": "/home/tymon/FARO/src/dane",
+    "max_temp": 75.0
+  },
+  "ustawienia": {
+    "MOC": 0.5,
+    "KP_KURSU": 0.012,
+    "PROG_OBROTU": 3.0,
+    "SPOKOJ": 0.25,
+    "SKAN": 0.8,
+    "SKAN_DOKLADNY": 1.6,
+    "MARGINES_BOCZNY": 0.02,
+    "WYPRZEDZENIE": 0.12
+  },
+  "robot": {
+    "KAT_PRZODU": 180.0,
+    "LIDAR_ZGODNIE_Z_ZEGAREM": true,
+    "KOR": [
+      1.05,
+      0.95,
+      1.05,
+      0.95
+    ],
+    "BALANS": {
+      "przod": 0.0,
+      "tyl": -0.0018
+    },
+    "PRZOD_OD_LIDARU": 0.04,
+    "OBRYS_BEZPIECZNY": [
+      -0.16,
+      0.16,
+      -0.16,
+      0.16
+    ],
+    "DLUGOSC_ROBOTA": 0.2,
+    "SZEROKOSC_ROBOTA": 0.22
+  },
+  "planowanie": {
+    "MARGINES": 0.08,
+    "R_OBSERWACJI": 1.0,
+    "KAT_WGLADU": 60.0,
+    "MAX_ODCINEK": 0.6,
+    "KIERUNKI": 8,
+    "MAX_PROMIEN": 8.0,
+    "ZASIEG_MAPY": 3.0,
+    "PROMIEN_ODWIEDZIN": 0.5,
+    "MIN_PLAMA": 0.25,
+    "R_DOKLADNIE": 1.0,
+    "MAX_PROB": 1
+  },
+  "wyniki": {
+    "powod": "wszystkie wezly odwiedzone",
+    "t_ref_monotonic": 1775.268619985,
+    "kalibracja_jazdy": {
+      "balans_poczatkowy": {
+        "przod": 0.0,
+        "tyl": 0.0
+      },
+      "prog_st_s": 0.3,
+      "pary": [
+        {
+          "nr": 1,
+          "balans_przod": 0.0,
+          "balans_tyl": 0.0,
+          "w_przod_st_s": 0.081,
+          "skret_przod_st": 0.48,
+          "powod_przod": "czas",
+          "w_tyl_st_s": -1.094,
+          "skret_tyl_st": -0.98,
+          "powod_tyl": "czas"
+        },
+        {
+          "nr": 2,
+          "balans_przod": 0.0,
+          "balans_tyl": 0.005,
+          "w_przod_st_s": 0.513,
+          "skret_przod_st": 1.18,
+          "powod_przod": "czas",
+          "w_tyl_st_s": -0.943,
+          "skret_tyl_st": -1.14,
+          "powod_tyl": "czas"
+        },
+        {
+          "nr": 3,
+          "balans_przod": 0.0023,
+          "balans_tyl": 0.0359,
+          "w_przod_st_s": 1.419,
+          "skret_przod_st": 1.42,
+          "powod_przod": "czas",
+          "w_tyl_st_s": 2.164,
+          "skret_tyl_st": 2.46,
+          "powod_tyl": "czas"
+        },
+        {
+          "nr": 4,
+          "balans_przod": 0.0088,
+          "balans_tyl": 0.0144,
+          "w_przod_st_s": 1.671,
+          "skret_przod_st": 1.32,
+          "powod_przod": "czas",
+          "w_tyl_st_s": 1.217,
+          "skret_tyl_st": 1.11,
+          "powod_tyl": "czas"
+        },
+        {
+          "nr": 5,
+          "balans_przod": 0.0164,
+          "balans_tyl": -0.0134,
+          "w_przod_st_s": -0.09,
+          "skret_przod_st": 0.06,
+          "powod_przod": "czas",
+          "w_tyl_st_s": -0.87,
+          "skret_tyl_st": -1.51,
+          "powod_tyl": "czas"
+        },
+        {
+          "nr": 6,
+          "balans_przod": 0.0164,
+          "balans_tyl": -0.0018,
+          "w_przod_st_s": -0.201,
+          "skret_przod_st": 0.01,
+          "powod_przod": "czas",
+          "w_tyl_st_s": -0.657,
+          "skret_tyl_st": -0.75,
+          "powod_tyl": "czas"
+        }
+      ],
+      "status": "nie osiagnieto progu w 6 parach",
+      "balans": {
+        "przod": 0.0,
+        "tyl": -0.0018
+      },
+      "g_st_s": {
+        "przod": -231.9,
+        "tyl": 18.4
+      },
+      "skret_najmniejszy_st_s": {
+        "przod": 0.081,
+        "tyl": 0.657
+      }
+    },
+    "bias_zyro_dps": -0.9583,
+    "powrot": "robot na starcie",
+    "throttled_po": "throttled=0x0",
+    "temp_max_C": 62.838,
+    "postojow": 92,
+    "odcinkow": 91,
+    "czas_s": 484.5,
+    "droga_m": 46.44,
+    "predkosci_mps": {
+      "przod": 0.272,
+      "tyl": 0.277,
+      "bok": 0.193,
+      "skos": 0.166
+    },
+    "restarty_lidaru": 0,
+    "bledy_i2c": 0,
+    "lidar_przerwy_ponad_0.3_s": 0,
+    "lidar_najdluzsza_przerwa_s": 0.1,
+    "czekanie_na_lidar_przed_jazda_s": [],
+    "odrzucone_cele": []
+  },
+  "wifi": {
+    "eksploracja": "eksploracja_20261218_201735",
+    "eksploracja_sciezka": "/home/tymon/FARO/src/dane/eksploracja_20261218_201735",
+    "miernik": {
+      "interfejs": "wlan0",
+      "iw": "/usr/sbin/iw",
+      "ping_do": "192.168.137.1",
+      "iperf_do": null,
+      "skan_sieci": false
+    },
+    "probki_na_wezel": 10,
+    "odstep_s": 0.5,
+    "tolerancja_m": 0.05,
+    "max_odleglosc_pomiaru_m": 0.2,
+    "start": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "wezlow_w_planie": 17,
+    "nieosiagalne": [],
+    "kolejnosc": [
+      9,
+      8,
+      5,
+      4,
+      1,
+      2,
+      3,
+      6,
+      7,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "dlugosc_trasy_plan_m": 38.51,
+    "zmierzonych": 17,
+    "pominietych": 0,
+    "bssid": [
+      "ce:15:31:56:d1:d7"
+    ],
+    "odl_od_wezla_m": {
+      "mediana": 0.02,
+      "max": 0.176
+    }
+  }
+}

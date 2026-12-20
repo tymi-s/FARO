@@ -8,3 +8,8 @@ src/.claude/skills/thesis-review/
 # praca dyplomowa innej osoby - poza repo
 DOCS/Praca inżynierska Patrycja Szlachta*.docx
 DOCS/dokumentacja/ProjektDyplomowyJasielec.pdf
+DOCS/WIMiIP-Michal-Pieniek-projekt-dyplomowy_poprawki.docx
+
+# pliki tymczasowe Worda (blokada otwartego dokumentu i kopie robocze)
+~$*
+~WRL*.tmp

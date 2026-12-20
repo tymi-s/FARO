@@ -1,10 +1,9 @@
-"""Mapy z eksploracji (dane z mapowanie/eksploracja.py): siatka zajetosci, chmura punktow i czysta mapa.
+"""Mapy z eksploracji (dane z mapowanie/eksploracja.py): siatka zajetosci i chmura punktow.
 
 Uzycie (z folderu src):
     uv run python mapowanie/mapa_eksploracji.py                         # najnowsza eksploracja z dane/
     uv run python mapowanie/mapa_eksploracji.py dane/eksploracja_XXXX    # wskazana eksploracja
-Wynik w folderze eksploracji: mapa.png (siatka zajetosci, tor i postoje, chmura punktow),
-mapa_czysta.png i mapa_czysta.json (sciany z dlugosciami, katy w naroznikach, nozki; czysta_mapa.py).
+Wynik w folderze eksploracji: mapa.png (siatka zajetosci, tor i postoje, chmura punktow).
 
 Do map ida tylko skany z postojow (robot stal, wiec skany nie sa znieksztalcone ruchem), kazdy
 w polozeniu z dopasowania do mapy. Punkty dalsze niz ZASIEG_CHMURY od robota sa pomijane: kazde miejsce
@@ -14,6 +13,7 @@ import csv
 import json
 import math
 import sys
+import textwrap
 from pathlib import Path
 
 import numpy as np
@@ -126,7 +126,7 @@ def _obrys(x, y, kurs, ust):
 
 
 def zbuduj_mapy(folder, c=None):
-    """mapa.png (siatka zajetosci + chmura punktow) i czysta mapa. Zwraca slownik chmury."""
+    """mapa.png (siatka zajetosci + chmura punktow). Zwraca slownik chmury."""
     folder = Path(folder)
     c = chmura_eksploracji(folder) if c is None else c
     wyn, ust = c["wyn"], c["ust"]
@@ -154,20 +154,18 @@ def zbuduj_mapy(folder, c=None):
         ax.set_ylabel("do przodu [m]")
     ax1.set_title("Siatka zajetosci: czarne = przeszkoda, biale = wolne, szare = nieznane")
     ax2.set_title("Chmura punktow ze skanow na postojach (kolor = numer postoju)")
-    ax1.legend(loc="lower left", fontsize=8)
+    ax1.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), borderaxespad=0, fontsize=8)   # z prawej strony, poza mapa
     zg = [k["zgodnosc"] for k in c["klatki"] if k.get("zgodnosc") is not None]
     linie = [f"postojow: {len(c['klatki'])}, czas: {wyn.get('czas_s')} s, droga: {wyn.get('droga_m')} m",
              f"koniec: {wyn.get('powod')}" + (f"; powrot: {wyn['powrot']}" if wyn.get("powrot") else "")]
     if zg:
         linie.append(f"zgodnosc skanow z mapa: mediana {np.median(zg) * 100:.0f}%, najgorsza {min(zg) * 100:.0f}%")
-    ax1.text(0.02, 0.98, "\n".join(linie), transform=ax1.transAxes, fontsize=8, va="top",
-             bbox=dict(boxstyle="round", facecolor="white", alpha=0.85))
+    opis = "\n".join(textwrap.fill(l, 42) for l in linie)      # opis przejazdu pod legenda, poza mapa
+    ax1.text(1.01, 0.88, opis, transform=ax1.transAxes, fontsize=8, va="top", ha="left")
     fig.suptitle(f"{folder.name}", fontsize=11)
     fig.savefig(folder / "mapa.png", dpi=120)
     plt.close(fig)
     print("Zapisano:", folder / "mapa.png")
-    from czysta_mapa import zbuduj_czysta_mape
-    zbuduj_czysta_mape(folder, c)
     return c
 
 

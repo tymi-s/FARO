@@ -17,9 +17,11 @@ Jak to dziala (jedz - stan - skanuj):
      wiec robot dojezdza jeszcze do kazdego miejsca, w ktorym sie miesci, a nie byl blizej niz 0,5 m,
      i oglada z bliska miejsca niepewne (takze granice odrzucone w eksploracji). Na tych postojach
      skanuje dluzej (SKAN_DOKLADNY). Potem robot wraca na start.
-Na koniec zapisuje dane do src/dane/eksploracja_RRRRMMDD_GGMMSS/ i rysuje mapy (mapa_eksploracji.py):
-mapa.png (siatka zajetosci i chmura punktow), mapa_czysta.png (sciany, katy, nozki) oraz
-mapa_zajetosci.npz (do pozniejszego przejazdu z pomiarem Wi-Fi).
+Na koniec zapisuje dane do src/dane/eksploracja_RRRRMMDD_GGMMSS/ oraz trzy pliki do analizy:
+mapa.png (siatka zajetosci z legenda z prawej strony i chmura punktow; mapa_eksploracji.py),
+siatka.png z siatka.json (punkty pomiarowe; siatka.py) i wymiary.html (strona do zaznaczania
+naroznikow i mierzenia scian; wymiary_klik.py). Plik mapa_zajetosci.npz sluzy pozniejszemu
+przejazdowi z pomiarem Wi-Fi.
 
 Uruchomienie (z folderu src):
     uv run python mapowanie/eksploracja.py                # eksploracja (Enter = start)
@@ -667,6 +669,23 @@ def main(argv=None):
             except Exception as e:      # mapy nie sa potrzebne do zapisu danych
                 print(f"Nie udalo sie narysowac mapy ({e}). Dane sa zapisane - mape mozna zrobic pozniej:\n"
                       f"  uv run python mapowanie/mapa_eksploracji.py {folder}")
+            try:                        # siatka punktow pomiarowych (siatka.json i siatka.png)
+                import siatka as sk
+                mapa_przejazdu = sk.wczytaj_mape(folder)
+                s_wezly = sk.zbuduj_siatke(mapa_przejazdu)
+                sk.zapisz(folder, s_wezly)
+                sk.rysuj(mapa_przejazdu, s_wezly, folder / "siatka.png", folder.name)
+                print(f"Siatka {sk.opis_kroku(s_wezly['krok'])}: {len(s_wezly['wezly'])} wezlow "
+                      f"(siatka.json, siatka.png)")
+            except Exception as e:
+                print(f"Nie udalo sie zbudowac siatki ({e}). Mozna to zrobic pozniej:\n"
+                      f"  uv run python mapowanie/siatka.py {folder}")
+            try:                        # strona do zaznaczania naroznikow i mierzenia scian
+                from wymiary_klik import zapisz_html
+                print("Zapisano:", zapisz_html(folder))
+            except Exception as e:
+                print(f"Nie udalo sie zapisac wymiary.html ({e}). Mozna to zrobic pozniej:\n"
+                      f"  uv run python mapowanie/wymiary_klik.py {folder}/wymiary.html {folder}")
             print("Kopia na laptopa (PowerShell):\n"
                   f"  scp -r tymon@faro.local:~/FARO/src/dane/{folder.name} "
                   "C:\\Users\\Tymon\\Desktop\\FARO\\src\\dane\\")

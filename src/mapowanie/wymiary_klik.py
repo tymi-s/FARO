@@ -4,7 +4,9 @@ Strona ma dwa etapy. W pierwszym zaznacza sie narozniki pokoju (R1, R2, ...), w 
 dwa rogi, a odleglosc zapisuje sie na liscie. Pokazywana jest chmura punktow (po przerzedzeniu i usunieciu
 szumu), siatka zajetosci robota (kwadraty 5 cm) oraz narozniki wykryte przez narozniki.py.
 
-Uzycie (z katalogu src):
+Program eksploracja.py zapisuje te strone sam (wymiary.html w folderze przejazdu).
+
+Uzycie recznie (z katalogu src):
     uv run python mapowanie/wymiary_klik.py wyjscie.html [folder_eksploracji ...]
 Bez podanych folderow bierze wszystkie eksploracje_* z dane/.
 """
@@ -116,6 +118,17 @@ OPISY = {
     "eksploracja_20261210_220011": "pokój, 10.12.2026 22:00",
     "eksploracja_20261210_234950": "pokój, 10.12.2026 23:49 (przerwany)",
 }
+
+def zapisz_html(folder, sciezka=None, opis=None):
+    """Zapisuje strone do zaznaczania naroznikow i mierzenia scian dla jednego przejazdu (domyslnie
+    wymiary.html w folderze przejazdu). Zwraca sciezke pliku."""
+    folder = Path(folder)
+    sciezka = Path(sciezka) if sciezka else folder / "wymiary.html"
+    dane = {"zbiory": [zbior(folder, opis or OPISY.get(folder.name, folder.name))]}
+    js = json.dumps(dane, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    sciezka.write_text(SZABLON.read_text(encoding="utf-8").replace("__DANE__", js), encoding="utf-8")
+    return sciezka
+
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:

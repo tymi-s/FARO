@@ -320,7 +320,7 @@ def _obrys_startu(start):
 
 
 def rysuj(m, siatka, sciezka, tytul=""):
-    """Widok z gory (jak mapa.png: do przodu = do gory, w prawo = -y): mapa zajetosci, strefa,
+    """Widok z gory (jak mapa_zajetosci.png: do przodu = do gory, w prawo = -y): mapa zajetosci, strefa,
     w ktorej srodek robota nie zmiesci sie przy przeszkodach, siatka i jej wezly z numerami."""
     r = siatka["_rys"]
     s = r["wycinek"]

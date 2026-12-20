@@ -18,7 +18,7 @@ Jak to dziala (jedz - stan - skanuj):
      i oglada z bliska miejsca niepewne (takze granice odrzucone w eksploracji). Na tych postojach
      skanuje dluzej (SKAN_DOKLADNY). Potem robot wraca na start.
 Na koniec zapisuje dane do src/dane/eksploracja_RRRRMMDD_GGMMSS/ oraz trzy pliki do analizy:
-mapa.png (siatka zajetosci z legenda z prawej strony i chmura punktow; mapa_eksploracji.py),
+mapa_zajetosci.png (podglad mapy; siatka zajetosci z legenda z prawej strony i chmura punktow; mapa_eksploracji.py),
 siatka.png z siatka.json (punkty pomiarowe; siatka.py) i wymiary.html (strona do zaznaczania
 naroznikow i mierzenia scian; wymiary_klik.py). Plik mapa_zajetosci.npz sluzy pozniejszemu
 przejazdowi z pomiarem Wi-Fi.

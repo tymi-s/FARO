@@ -257,8 +257,9 @@ Folder `dane/eksploracja_RRRRMMDD_GGMMSS/`:
 
 | Plik | Zawartość |
 |------|-----------|
-| `mapa.png` | Siatka zajętości z torem i postojami oraz chmura punktów |
-| `mapa_czysta.png`, `mapa_czysta.json` | Ściany z długościami, kąty w narożnikach, nóżki mebli |
+| `mapa_zajetosci.png` | Podgląd mapy: siatka zajętości z torem i postojami oraz chmura punktów |
+| `siatka.png`, `siatka.json` | Podgląd i lista punktów pomiarowych siatki |
+| `wymiary.html` | Strona do zaznaczania narożników pokoju i mierzenia odległości między ścianami |
 | `mapa_zajetosci.npz` | Siatka zajętości (komórki 5 cm) do przejazdu z pomiarem Wi-Fi |
 | `klatki.csv` | Postoje: położenie z dopasowania, zgodność skanu z mapą, czasy obliczeń |
 | `ruchy.csv` | Odcinki: kierunek, plan, przejechana droga, powód zatrzymania |

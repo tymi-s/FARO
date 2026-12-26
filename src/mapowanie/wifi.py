@@ -31,7 +31,7 @@ PROBKI = 10             # tyle odczytow w kazdym wezle
 ODSTEP = 0.5            # [s] miedzy odczytami
 PING_ILE = 5            # pakietow ping na wezel
 PING_ODSTEP = 0.2       # [s] (0,2 s to najkrotszy odstep dozwolony bez uprawnien administratora)
-IPERF_CZAS = 2          # [s] czas testu przepustowosci
+IPERF_CZAS = 10          # [s] czas testu przepustowosci
 
 
 def _sciezka(program):

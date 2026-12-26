@@ -1,0 +1,70 @@
+nr,t_s,faza,plan,cel_x,cel_y,opis,kierunek_deg,dlugosc_plan_m,beta_deg,klasa,v_model,czas_jazdy_s,powod_stopu,droga_m,w_bok_m,t_planu_ms
+0,11.984,dojazd do wezla,odjazd od przeszkody,,,w prawo 0.18 m,-91.6,0.175,-91.6,bok,0.22,0.895,czas,0.14,0.0,51.427
+1,14.6,dojazd do wezla,dojazd do punktu,,,do tylu 0.30 m,177.2,0.301,177.3,tyl,0.28,1.169,czas,0.27,0.0,48.4661
+2,16.868,dojazd do wezla,dojazd do punktu,,,ukosnie w tyl i w lewo 0.13 m,128.7,0.13,131.2,skos,0.18,0.83,czas,0.11,0.01,63.0448
+3,19.115,dojazd do wezla,dojazd do punktu,,,prosto do punktu 0.12 m (+54 st.),54.1,0.12,57.1,skos,0.163,0.816,czas,0.1,-0.02,53.6687
+4,38.236,dojazd do wezla,odjazd od przeszkody,,,do tylu 0.08 m,178.1,0.08,180.9,tyl,0.264,0.389,czas,0.06,0.0,87.0007
+5,41.768,dojazd do wezla,dojazd do punktu,,,ukosnie w tyl i w lewo 0.23 m,138.4,0.227,137.5,skos,0.15,1.599,czas,0.24,-0.01,70.4168
+6,43.706,dojazd do wezla,dojazd do punktu,,,ukosnie w przod i w lewo 0.06 m,32.5,0.063,32.4,skos,0.154,0.495,czas,0.05,0.02,67.7067
+7,48.339,dojazd do wezla,dojazd do punktu,,,w lewo 0.59 m,87.9,0.591,88.3,bok,0.196,3.116,czas,0.58,0.0,69.597
+8,51.885,dojazd do wezla,dojazd do punktu,,,prosto do punktu 0.29 m (+53 st.),53.3,0.294,54.3,skos,0.144,2.13,czas,0.31,-0.06,46.2541
+9,54.225,dojazd do wezla,dojazd do punktu,,,prosto do punktu 0.06 m (+159 st.),158.6,0.062,157.5,skos,0.146,0.51,czas,0.06,0.0,50.7117
+10,75.63,dojazd do wezla,dojazd do punktu,,,w lewo 0.48 m,87.2,0.476,90.0,bok,0.193,2.563,czas,0.5,0.0,74.0009
+11,96.89,dojazd do wezla,dojazd do punktu,,,w lewo 0.43 m,90.2,0.426,90.4,bok,0.197,2.266,czas,0.43,-0.01,83.464
+12,98.522,dojazd do wezla,dojazd do punktu,,,prosto do punktu 0.08 m (+116 st.),116.1,0.079,116.6,skos,0.144,0.219,przeszkoda na drodze,0.02,0.0,53.1062
+13,100.009,dojazd do wezla,dojazd do punktu,,,prosto do punktu 0.06 m (+116 st.),116.1,0.059,116.8,skos,0.144,0.131,przeszkoda na drodze,0.0,0.0,49.8501
+14,120.402,dojazd do wezla,dojazd do punktu,,,do przodu 0.45 m,-2.8,0.449,-2.2,przod,0.28,1.694,czas,0.4,0.03,60.3475
+15,122.438,dojazd do wezla,dojazd do punktu,,,prosto do punktu 0.08 m (+30 st.),30.4,0.084,29.7,skos,0.144,0.673,czas,0.08,0.02,50.7555
+16,141.651,dojazd do wezla,odjazd od przeszkody,,,w prawo 0.09 m,-97.0,0.091,-97.7,bok,0.197,0.544,czas,0.06,-0.01,56.1834
+17,145.885,dojazd do wezla,dojazd do punktu,,,w prawo 0.48 m,-89.3,0.482,-90.5,bok,0.177,2.811,czas,0.51,0.0,58.4433
+18,147.84,dojazd do wezla,dojazd do punktu,,,prosto do punktu 0.06 m (+65 st.),65.2,0.059,62.6,skos,0.141,0.526,czas,0.05,-0.02,57.107
+19,168.691,dojazd do wezla,dojazd do punktu,,,do przodu 0.46 m,-1.1,0.461,-3.4,przod,0.264,1.841,czas,0.44,0.02,62.4376
+20,192.649,dojazd do wezla,dojazd do punktu,,,ukosnie w tyl i w prawo 0.57 m,-132.1,0.567,-131.6,skos,0.133,4.369,czas,0.69,-0.03,62.7277
+21,213.685,dojazd do wezla,dojazd do punktu,,,do przodu 0.51 m,2.4,0.505,2.2,przod,0.257,2.072,czas,0.51,0.0,70.3624
+22,235.496,dojazd do wezla,dojazd do punktu,,,w prawo 0.55 m,-90.5,0.55,-93.3,bok,0.18,3.141,czas,0.53,-0.01,57.8966
+23,257.696,dojazd do wezla,dojazd do punktu,,,w prawo 0.52 m,-88.9,0.52,-88.5,bok,0.178,3.024,czas,0.56,-0.01,57.2367
+24,259.77,dojazd do wezla,dojazd do punktu,,,prosto do punktu 0.07 m (+62 st.),62.1,0.073,61.3,skos,0.141,0.619,czas,0.07,-0.01,44.6465
+25,282.663,dojazd do wezla,dojazd do punktu,,,ukosnie w przod i w lewo 0.57 m,42.5,0.566,41.6,skos,0.138,4.211,czas,0.66,0.06,63.0805
+26,304.57,dojazd do wezla,dojazd do punktu,,,w prawo 0.51 m,-87.6,0.508,-87.9,bok,0.182,2.889,czas,0.52,0.01,69.8011
+27,325.593,dojazd do wezla,dojazd do punktu,,,do przodu 0.49 m,1.4,0.49,-0.6,przod,0.256,2.01,czas,0.5,0.01,76.5479
+28,347.583,dojazd do wezla,dojazd do punktu,,,w lewo 0.49 m,91.2,0.49,91.6,bok,0.183,2.764,czas,0.51,0.02,80.3001
+29,369.028,dojazd do wezla,dojazd do punktu,,,w lewo 0.48 m,87.6,0.481,88.3,bok,0.185,2.688,czas,0.49,0.0,50.5371
+30,391.602,dojazd do wezla,dojazd do punktu,,,ukosnie w przod i w lewo 0.56 m,44.4,0.559,45.5,skos,0.144,3.965,czas,0.65,0.0,59.5542
+31,393.658,dojazd do wezla,dojazd do punktu,,,prosto do punktu 0.09 m (+46 st.),45.7,0.086,43.8,skos,0.151,0.661,czas,0.09,0.01,44.1297
+32,415.386,dojazd do wezla,dojazd do punktu,,,w prawo 0.54 m,-92.2,0.535,-95.0,bok,0.186,2.98,czas,0.5,-0.01,66.6293
+33,437.666,dojazd do wezla,dojazd do punktu,,,w prawo 0.54 m,-89.1,0.536,-88.1,bok,0.182,3.046,czas,0.53,-0.02,89.458
+34,465.412,dojazd do wezla,dojazd do punktu,,,w prawo 0.51 m,-87.7,0.506,-87.4,bok,0.181,2.892,czas,0.48,-0.0,55.9517
+35,487.161,dojazd do wezla,dojazd do punktu,,,w prawo 0.53 m,-89.9,0.526,-91.8,bok,0.178,3.045,czas,0.56,-0.0,67.0029
+36,489.53,dojazd do wezla,dojazd do punktu,,,prosto do punktu 0.06 m (+67 st.),67.1,0.064,66.9,skos,0.152,0.509,czas,0.06,-0.03,47.4983
+37,510.661,dojazd do wezla,dojazd do punktu,,,do tylu 0.55 m,-179.0,0.551,-178.3,tyl,0.229,2.294,przeszkoda na drodze,0.59,-0.01,79.2515
+38,512.465,dojazd do wezla,dojazd do punktu,,,prosto do punktu 0.07 m (+14 st.),13.8,0.066,14.9,przod,0.257,0.338,czas,0.04,-0.0,56.6808
+39,534.233,dojazd do wezla,dojazd do punktu,,,w prawo 0.52 m,-90.0,0.519,-88.8,bok,0.181,2.958,czas,0.52,-0.03,55.6064
+40,536.165,dojazd do wezla,dojazd do punktu,,,prosto do punktu 0.06 m (+25 st.),25.5,0.061,25.6,skos,0.149,0.503,czas,0.06,-0.01,51.3369
+41,557.452,dojazd do wezla,dojazd do punktu,,,do przodu 0.47 m,-1.9,0.472,-2.1,przod,0.227,2.174,czas,0.52,0.04,59.0502
+42,579.981,dojazd do wezla,dojazd do punktu,,,w prawo 0.54 m,-89.9,0.538,-92.5,bok,0.181,3.064,czas,0.55,0.01,90.114
+43,581.861,dojazd do wezla,dojazd do punktu,,,prosto do punktu 0.05 m (+134 st.),133.7,0.051,130.9,skos,0.147,0.43,czas,0.04,0.01,48.384
+44,602.69,dojazd do wezla,dojazd do punktu,,,do tylu 0.53 m,-178.9,0.525,-180.8,tyl,0.229,2.212,przeszkoda na drodze,0.56,0.01,77.0896
+45,604.71,dojazd do wezla,dojazd do punktu,,,prosto do punktu 0.07 m (+31 st.),30.9,0.069,30.7,skos,0.137,0.592,czas,0.08,0.02,56.4552
+46,628.092,dojazd do wezla,dojazd do punktu,,,ukosnie w przod i w prawo 0.55 m,-46.6,0.547,-45.4,skos,0.143,3.937,czas,0.52,0.03,81.3159
+47,631.049,dojazd do wezla,dojazd do punktu,,,prosto do punktu 0.21 m (-54 st.),-53.6,0.206,-54.0,skos,0.14,1.564,czas,0.15,0.04,56.2686
+48,632.937,dojazd do wezla,dojazd do punktu,,,prosto do punktu 0.07 m (-89 st.),-89.3,0.069,-92.2,bok,0.182,0.476,czas,0.04,0.01,49.6003
+49,654.484,dojazd do wezla,dojazd do punktu,,,do tylu 0.53 m,-179.6,0.535,-180.2,tyl,0.229,2.279,przeszkoda na drodze,0.59,0.0,53.5215
+50,656.3,dojazd do wezla,dojazd do punktu,,,prosto do punktu 0.08 m (-17 st.),-17.0,0.084,-15.7,przod,0.233,0.452,czas,0.07,0.0,47.9063
+51,677.599,dojazd do wezla,dojazd do punktu,,,w prawo 0.48 m,-91.4,0.479,-89.4,bok,0.182,2.716,czas,0.48,-0.01,65.6408
+52,698.767,dojazd do wezla,dojazd do punktu,,,do przodu 0.51 m,0.1,0.51,0.8,przod,0.22,2.406,czas,0.6,0.01,70.1013
+53,700.822,dojazd do wezla,dojazd do punktu,,,prosto do punktu 0.07 m (-152 st.),-151.6,0.074,-153.7,skos,0.129,0.675,czas,0.09,-0.02,51.2664
+54,721.886,dojazd do wezla,dojazd do punktu,,,do przodu 0.50 m,1.7,0.499,0.9,przod,0.231,2.114,przeszkoda na drodze,0.52,0.01,78.5003
+55,743.43,powrot,powrot na start,,,do tylu 0.62 m,-179.0,0.621,-181.9,tyl,0.229,2.796,czas,0.7,0.02,103.9009
+56,748.391,powrot,powrot na start,,,w lewo 0.62 m,92.0,0.622,90.1,bok,0.182,3.498,czas,0.67,-0.01,101.5505
+57,753.186,powrot,powrot na start,,,w lewo 0.60 m,90.8,0.601,88.6,bok,0.186,3.332,czas,0.63,-0.02,95.3735
+58,758.173,powrot,powrot na start,,,w lewo 0.62 m,91.8,0.621,89.2,bok,0.188,3.384,czas,0.64,0.03,93.5324
+59,764.444,powrot,powrot na start,,,ukosnie w tyl i w lewo 0.57 m,137.6,0.568,137.8,skos,0.135,4.281,czas,0.68,-0.02,90.8867
+60,768.481,powrot,powrot na start,,,do tylu 0.58 m,179.1,0.581,178.8,tyl,0.243,2.468,czas,0.62,-0.01,68.6839
+61,771.706,powrot,powrot na start,,,do tylu 0.41 m,-178.5,0.411,-176.3,tyl,0.248,1.752,czas,0.41,-0.02,53.641
+62,774.629,powrot,powrot na start,,,w prawo 0.17 m,-90.1,0.17,-90.7,bok,0.19,1.001,czas,0.15,0.0,59.4058
+63,778.003,powrot,powrot na start,,,do tylu 0.45 m,-177.5,0.45,-179.2,tyl,0.247,1.922,czas,0.49,-0.01,54.3831
+64,780.59,powrot,powrot na start,,,do tylu 0.26 m,-178.2,0.26,-177.9,tyl,0.253,1.122,czas,0.25,-0.01,53.4474
+65,782.862,powrot,powrot na start,,,w lewo 0.14 m,94.0,0.14,95.5,bok,0.182,0.86,czas,0.13,0.02,48.2553
+66,784.733,powrot,powrot na start,,,w lewo 0.06 m,72.6,0.064,74.4,bok,0.177,0.465,czas,0.03,-0.02,52.5699
+67,787.166,powrot,odjazd od przeszkody,,,w prawo 0.16 m,-93.1,0.161,-90.7,bok,0.177,1.014,czas,0.16,0.0,56.2132
+68,789.111,powrot,powrot na start,,,do przodu 0.10 m,-0.8,0.1,1.4,przod,0.231,0.533,czas,0.11,0.0,52.5332

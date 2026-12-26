@@ -1,0 +1,203 @@
+{
+  "data": "2026-12-26T17:29:54",
+  "argumenty": {
+    "krokowo": false,
+    "tak": false,
+    "max_czas": 15.0,
+    "bez_powrotu": false,
+    "bez_domykania": false,
+    "podglad": false,
+    "bez_kalibracji": false,
+    "kierunki": 8,
+    "margines": 0.08,
+    "max_odcinek": 0.6,
+    "max_promien": 8.0,
+    "zasieg": 3.0,
+    "dane": "/home/tymon/FARO/src/dane",
+    "max_temp": 75.0
+  },
+  "ustawienia": {
+    "MOC": 0.5,
+    "KP_KURSU": 0.012,
+    "PROG_OBROTU": 3.0,
+    "SPOKOJ": 0.25,
+    "SKAN": 0.8,
+    "SKAN_DOKLADNY": 1.6,
+    "MARGINES_BOCZNY": 0.02,
+    "WYPRZEDZENIE": 0.12
+  },
+  "robot": {
+    "KAT_PRZODU": 180.0,
+    "LIDAR_ZGODNIE_Z_ZEGAREM": true,
+    "KOR": [
+      1.05,
+      0.95,
+      1.05,
+      0.95
+    ],
+    "BALANS": {
+      "przod": 0.0,
+      "tyl": 0.0057
+    },
+    "PRZOD_OD_LIDARU": 0.04,
+    "OBRYS_BEZPIECZNY": [
+      -0.16,
+      0.16,
+      -0.16,
+      0.16
+    ],
+    "DLUGOSC_ROBOTA": 0.2,
+    "SZEROKOSC_ROBOTA": 0.22
+  },
+  "planowanie": {
+    "MARGINES": 0.08,
+    "R_OBSERWACJI": 1.0,
+    "KAT_WGLADU": 60.0,
+    "MAX_ODCINEK": 0.6,
+    "KIERUNKI": 8,
+    "MAX_PROMIEN": 8.0,
+    "ZASIEG_MAPY": 3.0,
+    "PROMIEN_ODWIEDZIN": 0.5,
+    "MIN_PLAMA": 0.25,
+    "R_DOKLADNIE": 1.0,
+    "MAX_PROB": 1
+  },
+  "wyniki": {
+    "powod": "mapa kompletna: pozostale fragmenty (1 granic, 0 przeszkod) nie do obejrzenia z miejsc, gdzie robot sie miesci",
+    "t_ref_monotonic": 376.22351197,
+    "kalibracja_jazdy": {
+      "balans_poczatkowy": {
+        "przod": 0.0,
+        "tyl": 0.0
+      },
+      "prog_st_s": 0.3,
+      "pary": [
+        {
+          "nr": 1,
+          "balans_przod": 0.0,
+          "balans_tyl": 0.0,
+          "w_przod_st_s": 1.126,
+          "skret_przod_st": 1.11,
+          "powod_przod": "czas",
+          "w_tyl_st_s": -1.254,
+          "skret_tyl_st": -1.28,
+          "powod_tyl": "czas"
+        },
+        {
+          "nr": 2,
+          "balans_przod": 0.0051,
+          "balans_tyl": 0.0057,
+          "w_przod_st_s": 2.35,
+          "skret_przod_st": 2.42,
+          "powod_przod": "czas",
+          "w_tyl_st_s": -0.448,
+          "skret_tyl_st": -1.4,
+          "powod_tyl": "czas"
+        },
+        {
+          "nr": 3,
+          "balans_przod": 0.0158,
+          "balans_tyl": 0.0089,
+          "w_przod_st_s": 1.962,
+          "skret_przod_st": 1.88,
+          "powod_przod": "czas",
+          "w_tyl_st_s": null,
+          "skret_tyl_st": 0.0,
+          "powod_tyl": "za malo miejsca"
+        }
+      ],
+      "status": "przerwana (tyl: za malo miejsca)",
+      "balans": {
+        "przod": 0.0,
+        "tyl": 0.0057
+      },
+      "g_st_s": {
+        "przod": -110.0,
+        "tyl": 141.4
+      },
+      "skret_najmniejszy_st_s": {
+        "przod": 1.126,
+        "tyl": 0.448
+      }
+    },
+    "bias_zyro_dps": -0.9858,
+    "domykanie": {
+      "powod": "pokrycie domkniete: 1 miejsc niepewnych i 0 przeszkod nie da sie obejrzec z miejsc, gdzie robot sie miesci",
+      "postojow": 22,
+      "czas_s": 127.6,
+      "pozostale": [
+        {
+          "typ": "niepewne",
+          "x": 1.37,
+          "y": -0.91,
+          "rozmiar": 0.5
+        }
+      ]
+    },
+    "powrot": "robot przy starcie (0.12 m od startu, blizej sie nie da)",
+    "throttled_po": "throttled=0x0",
+    "temp_max_C": 55.306,
+    "postojow": 54,
+    "odcinkow": 53,
+    "czas_s": 262.8,
+    "droga_m": 22.55,
+    "predkosci_mps": {
+      "przod": 0.253,
+      "tyl": 0.24,
+      "bok": 0.171,
+      "skos": 0.153
+    },
+    "restarty_lidaru": 0,
+    "bledy_i2c": 0,
+    "lidar_przerwy_ponad_0.3_s": 0,
+    "lidar_najdluzsza_przerwa_s": 0.06,
+    "czekanie_na_lidar_przed_jazda_s": [],
+    "odrzucone_cele": [
+      {
+        "faza": "eksploracja",
+        "plan": 4,
+        "typ": "przeszkoda",
+        "x": -0.59,
+        "y": 1.94,
+        "rozmiar": 0.2,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 9,
+        "typ": "przeszkoda",
+        "x": 1.55,
+        "y": -0.86,
+        "rozmiar": 0.35,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 10,
+        "typ": "przeszkoda",
+        "x": 3.29,
+        "y": -1.72,
+        "rozmiar": 0.2,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 13,
+        "typ": "przeszkoda",
+        "x": 3.28,
+        "y": -2.52,
+        "rozmiar": 0.25,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      },
+      {
+        "faza": "eksploracja",
+        "plan": 20,
+        "typ": "przeszkoda",
+        "x": 2.43,
+        "y": 1.98,
+        "rozmiar": 0.45,
+        "powod": "nadal widziana tylko z daleka albo pod katem"
+      }
+    ]
+  }
+}

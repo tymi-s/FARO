@@ -2,8 +2,7 @@
 *.ovpn
 
 # pliki lokalne, na razie poza repo: recenzje i skille
-src/.claude/skills/skills/
-src/.claude/skills/thesis-review/
+src/.claude/
 
 # praca dyplomowa innej osoby - poza repo
 DOCS/Praca inżynierska Patrycja Szlachta*.docx

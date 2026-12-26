@@ -1,0 +1,192 @@
+{
+  "data": "2026-12-26T12:10:02",
+  "argumenty": {
+    "eksploracja": null,
+    "tylko_plan": false,
+    "krok": 0.5,
+    "krok_x": null,
+    "krok_y": null,
+    "start": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "probki": 10,
+    "odstep": 0.5,
+    "interfejs": "wlan0",
+    "bez_pingu": false,
+    "iperf": "192.168.227.44",
+    "skan_sieci": true,
+    "tolerancja": 0.05,
+    "krokowo": false,
+    "tak": false,
+    "max_czas": 60.0,
+    "bez_powrotu": false,
+    "podglad": false,
+    "bez_kalibracji": false,
+    "kierunki": 8,
+    "margines": 0.08,
+    "max_odcinek": 0.6,
+    "max_promien": 8.0,
+    "zasieg": 3.0,
+    "dane": "/home/tymon/FARO/src/dane",
+    "max_temp": 75.0
+  },
+  "ustawienia": {
+    "MOC": 0.5,
+    "KP_KURSU": 0.012,
+    "PROG_OBROTU": 3.0,
+    "SPOKOJ": 0.25,
+    "SKAN": 0.8,
+    "SKAN_DOKLADNY": 1.6,
+    "MARGINES_BOCZNY": 0.02,
+    "WYPRZEDZENIE": 0.12
+  },
+  "robot": {
+    "KAT_PRZODU": 180.0,
+    "LIDAR_ZGODNIE_Z_ZEGAREM": true,
+    "KOR": [
+      1.05,
+      0.95,
+      1.05,
+      0.95
+    ],
+    "BALANS": {
+      "przod": 0.0,
+      "tyl": 0.0
+    },
+    "PRZOD_OD_LIDARU": 0.04,
+    "OBRYS_BEZPIECZNY": [
+      -0.16,
+      0.16,
+      -0.16,
+      0.16
+    ],
+    "DLUGOSC_ROBOTA": 0.2,
+    "SZEROKOSC_ROBOTA": 0.22
+  },
+  "planowanie": {
+    "MARGINES": 0.08,
+    "R_OBSERWACJI": 1.0,
+    "KAT_WGLADU": 60.0,
+    "MAX_ODCINEK": 0.6,
+    "KIERUNKI": 8,
+    "MAX_PROMIEN": 8.0,
+    "ZASIEG_MAPY": 3.0,
+    "PROMIEN_ODWIEDZIN": 0.5,
+    "MIN_PLAMA": 0.25,
+    "R_DOKLADNIE": 1.0,
+    "MAX_PROB": 1
+  },
+  "wyniki": {
+    "powod": "wszystkie wezly odwiedzone",
+    "t_ref_monotonic": 1295.226723141,
+    "kalibracja_jazdy": {
+      "balans_poczatkowy": {
+        "przod": 0.0,
+        "tyl": 0.0
+      },
+      "prog_st_s": 0.3,
+      "pary": [
+        {
+          "nr": 1,
+          "balans_przod": 0.0,
+          "balans_tyl": 0.0,
+          "w_przod_st_s": null,
+          "skret_przod_st": 0.0,
+          "powod_przod": "za malo miejsca"
+        }
+      ],
+      "status": "przerwana (przod: za malo miejsca)",
+      "balans": {
+        "przod": 0.0,
+        "tyl": 0.0
+      },
+      "g_st_s": {
+        "przod": -110.0,
+        "tyl": 110.0
+      },
+      "skret_najmniejszy_st_s": {
+        "przod": null,
+        "tyl": null
+      }
+    },
+    "bias_zyro_dps": -0.9877,
+    "powrot": "robot na starcie",
+    "throttled_po": "throttled=0x0",
+    "temp_max_C": 59.072,
+    "postojow": 58,
+    "odcinkow": 57,
+    "czas_s": 445.6,
+    "droga_m": 18.79,
+    "predkosci_mps": {
+      "przod": 0.26,
+      "tyl": 0.255,
+      "bok": 0.18,
+      "skos": 0.142
+    },
+    "restarty_lidaru": 0,
+    "bledy_i2c": 0,
+    "lidar_przerwy_ponad_0.3_s": 0,
+    "lidar_najdluzsza_przerwa_s": 0.04,
+    "czekanie_na_lidar_przed_jazda_s": [],
+    "odrzucone_cele": []
+  },
+  "wifi": {
+    "eksploracja": "eksploracja_20261226_115922",
+    "eksploracja_sciezka": "/home/tymon/FARO/src/dane/eksploracja_20261226_115922",
+    "miernik": {
+      "interfejs": "wlan0",
+      "iw": "/usr/sbin/iw",
+      "ping_do": "192.168.227.1",
+      "iperf_do": "192.168.227.44",
+      "skan_sieci": true
+    },
+    "probki_na_wezel": 10,
+    "odstep_s": 0.5,
+    "tolerancja_m": 0.05,
+    "max_odleglosc_pomiaru_m": 0.2,
+    "start": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "wezlow_w_planie": 23,
+    "nieosiagalne": [],
+    "kolejnosc": [
+      14,
+      13,
+      18,
+      22,
+      21,
+      20,
+      19,
+      12,
+      11,
+      10,
+      9,
+      8,
+      7,
+      6,
+      3,
+      1,
+      2,
+      4,
+      5,
+      16,
+      15,
+      17,
+      23
+    ],
+    "dlugosc_trasy_plan_m": 16.81,
+    "zmierzonych": 23,
+    "pominietych": 0,
+    "bssid": [
+      "54:db:a2:8b:2a:9c"
+    ],
+    "odl_od_wezla_m": {
+      "mediana": 0.029,
+      "max": 0.048
+    }
+  }
+}

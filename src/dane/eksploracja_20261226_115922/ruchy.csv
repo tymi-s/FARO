@@ -1,0 +1,32 @@
+nr,t_s,faza,plan,cel_x,cel_y,opis,kierunek_deg,dlugosc_plan_m,beta_deg,klasa,v_model,czas_jazdy_s,powod_stopu,droga_m,w_bok_m,t_planu_ms
+0,8.32,eksploracja,do granicy,1.15,-0.01,w prawo 0.58 m,-87.5,0.576,-87.5,bok,0.22,2.701,czas,0.46,0.0,317.7514
+1,13.242,eksploracja,obejrzenie przeszkody,-0.95,1.99,w lewo 0.58 m,89.5,0.585,89.2,bok,0.198,3.059,czas,0.58,-0.03,444.4394
+2,16.639,eksploracja,obejrzenie przeszkody,-0.95,2.03,ukosnie w przod i w lewo 0.30 m,43.0,0.301,43.8,skos,0.18,1.764,czas,0.27,0.0,234.3079
+3,21.23,eksploracja,do granicy,1.72,1.02,ukosnie w przod i w lewo 0.45 m,44.9,0.455,45.6,skos,0.17,2.756,czas,0.44,-0.01,431.3707
+4,25.886,eksploracja,do granicy,0.72,1.9,w lewo 0.57 m,89.6,0.568,90.1,bok,0.196,2.994,czas,0.58,-0.02,280.7302
+5,28.428,eksploracja,do granicy,0.71,1.9,do przodu 0.23 m,-3.1,0.23,-1.8,przod,0.28,0.919,czas,0.21,0.01,221.8142
+6,31.412,eksploracja,do granicy,0.67,1.9,ukosnie w przod i w lewo 0.22 m,39.3,0.219,39.1,skos,0.167,1.406,czas,0.2,0.02,224.1833
+7,37.019,eksploracja,do granicy,1.07,-1.05,ukosnie w tyl i w prawo 0.58 m,-136.3,0.584,-136.8,skos,0.159,3.757,czas,0.55,-0.02,433.9572
+8,42.409,eksploracja,do granicy,-2.02,-0.47,ukosnie w tyl i w prawo 0.56 m,-136.6,0.565,-135.5,skos,0.156,3.712,czas,0.55,-0.03,246.6128
+9,47.088,eksploracja,do granicy,-2.02,-0.47,w prawo 0.58 m,-89.0,0.582,-86.5,bok,0.198,3.037,czas,0.53,0.0,228.6514
+10,52.513,eksploracja,do granicy,-2.02,-0.47,ukosnie w tyl i w prawo 0.57 m,-134.8,0.567,-134.2,skos,0.155,3.753,czas,0.6,-0.02,221.2765
+11,57.815,eksploracja,do granicy,-2.0,-0.47,ukosnie w tyl i w prawo 0.57 m,-136.6,0.568,-134.0,skos,0.157,3.697,czas,0.6,-0.02,220.7672
+12,64.063,domykanie,domykanie: nieodwiedzone miejsce,-1.57,-0.94,ukosnie w tyl i w prawo 0.43 m,-136.9,0.428,-138.2,skos,0.16,2.769,czas,0.42,0.02,397.1095
+13,70.375,domykanie,domykanie: nieodwiedzone miejsce,1.39,-0.61,ukosnie w przod i w lewo 0.56 m,47.1,0.559,45.2,skos,0.159,3.616,czas,0.57,0.0,415.0119
+14,75.712,domykanie,domykanie: nieodwiedzone miejsce,1.39,-0.61,do przodu 0.59 m,-0.8,0.592,-1.1,przod,0.265,2.339,czas,0.58,0.03,431.1372
+15,80.849,domykanie,domykanie: nieodwiedzone miejsce,1.37,-0.61,do przodu 0.61 m,1.9,0.612,-0.8,przod,0.261,2.43,czas,0.6,0.04,411.0059
+16,84.588,domykanie,domykanie: nieodwiedzone miejsce,1.5,-0.63,do przodu 0.11 m,5.2,0.114,7.3,przod,0.258,0.527,czas,0.1,-0.01,412.9978
+17,87.226,domykanie,domykanie: nieodwiedzone miejsce,1.5,-0.63,w prawo 0.04 m,-71.5,0.041,-72.0,bok,0.192,0.009,przeszkoda na drodze,0.0,0.0,414.8154
+18,89.923,domykanie,domykanie: nieodwiedzone miejsce,1.5,-0.63,w prawo 0.04 m,-71.5,0.041,-72.0,bok,0.192,0.018,przeszkoda na drodze,0.0,0.0,408.931
+19,92.598,domykanie,domykanie: nieodwiedzone miejsce,1.5,-0.63,w prawo 0.04 m,-71.5,0.041,-72.0,bok,0.192,0.013,przeszkoda na drodze,0.0,0.0,421.0289
+20,95.274,domykanie,domykanie: nieodwiedzone miejsce,1.51,-0.67,w prawo 0.04 m,-71.5,0.041,-72.0,bok,0.192,0.006,przeszkoda na drodze,0.0,0.0,415.2049
+21,100.62,domykanie,domykanie: nieodwiedzone miejsce,-0.37,1.3,do tylu 0.59 m,178.9,0.587,178.5,tyl,0.28,2.191,czas,0.54,0.01,821.1784
+22,107.039,domykanie,domykanie: nieodwiedzone miejsce,-0.37,1.3,ukosnie w tyl i w lewo 0.57 m,134.0,0.571,134.9,skos,0.16,3.679,czas,0.53,0.03,410.8978
+23,112.38,domykanie,domykanie: nieodwiedzone miejsce,-0.37,1.3,w lewo 0.50 m,90.8,0.501,89.6,bok,0.192,2.701,czas,0.51,-0.02,400.7487
+24,117.92,domykanie,domykanie: nieodwiedzone miejsce,-0.35,1.41,w lewo 0.54 m,92.1,0.541,91.6,bok,0.193,2.9,czas,0.54,-0.01,393.9678
+25,123.488,domykanie,domykanie: nieodwiedzone miejsce,-0.37,1.64,w lewo 0.55 m,91.0,0.55,90.7,bok,0.192,2.963,czas,0.58,-0.01,394.9024
+26,129.711,domykanie,domykanie: przeszkoda z bliska,-0.55,2.43,ukosnie w przod i w prawo 0.54 m,-44.2,0.545,-43.6,skos,0.156,3.593,czas,0.5,0.0,383.0762
+27,134.622,domykanie,domykanie: przeszkoda z bliska,-0.55,2.43,do przodu 0.53 m,2.0,0.532,2.3,przod,0.248,2.228,czas,0.54,0.01,397.668
+28,140.693,powrot,powrot na start,,,ukosnie w tyl i w prawo 0.58 m,-134.8,0.578,-137.5,skos,0.152,3.89,czas,0.61,0.02,71.1314
+29,145.864,powrot,powrot na start,,,w prawo 0.61 m,-89.2,0.613,-87.7,bok,0.195,3.229,czas,0.6,0.01,50.901
+30,147.995,powrot,powrot na start,,,do tylu 0.16 m,-175.2,0.16,-174.9,tyl,0.268,0.704,czas,0.14,-0.01,47.8842
